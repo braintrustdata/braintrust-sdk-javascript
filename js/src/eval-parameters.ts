@@ -56,13 +56,11 @@ export async function validateParameters<
   }
 
   if (RemoteEvalParameters.isParameters(resolvedSchema)) {
-    const mergedParameters =
-      parameters && Object.keys(parameters).length > 0
-        ? {
-            ...resolvedSchema.data,
-            ...parameters,
-          }
-        : resolvedSchema.data;
+    // AJV applies defaults and type coercion in place.
+    const mergedParameters = structuredClone({
+      ...resolvedSchema.data,
+      ...parameters,
+    });
 
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     return validateParametersWithJsonSchema(

@@ -202,6 +202,53 @@ test("remote prompt parameter is rehydrated correctly", async () => {
   });
 });
 
+test("remote eval parameters are isolated from validation and other runs", async () => {
+  const parameters = new RemoteEvalParameters({
+    id: "11111111-1111-4111-8111-111111111111",
+    _xact_id: "v1",
+    project_id: "22222222-2222-4222-8222-222222222222",
+    name: "Saved parameters",
+    slug: "saved-parameters",
+    function_type: "parameters",
+    function_data: {
+      type: "parameters",
+      data: { settings: { count: "5" } },
+      __schema: {
+        type: "object",
+        properties: {
+          settings: {
+            type: "object",
+            properties: {
+              count: { type: "number" },
+              enabled: { type: "boolean", default: true },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  const first = await validateParameters<
+    Record<string, never>,
+    {
+      settings: { count: number; enabled: boolean };
+    }
+  >({}, parameters);
+  expect(first.settings).toEqual({ count: 5, enabled: true });
+  expect(parameters.data).toEqual({ settings: { count: "5" } });
+
+  first.settings.count = 9;
+  await expect(validateParameters({}, parameters)).resolves.toEqual({
+    settings: { count: 5, enabled: true },
+  });
+
+  const overrides = { settings: { count: "7" } };
+  await expect(validateParameters(overrides, parameters)).resolves.toEqual({
+    settings: { count: 7, enabled: true },
+  });
+  expect(overrides).toEqual({ settings: { count: "7" } });
+});
+
 test("custom parameter values override defaults", async () => {
   const result = await runEvaluator(
     null,
