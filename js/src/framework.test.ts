@@ -964,6 +964,59 @@ describe("runEvaluator", () => {
       expect(vi.getTimerCount()).toBe(0);
     });
 
+    test("waits for active trials and drops queued trials when the data iterator fails", async () => {
+      const error = new Error("dataset page failed");
+      const taskCompletions = new Set<number>();
+      const taskInputs: number[] = [];
+      let taskSignal: AbortSignal | undefined;
+
+      async function* data() {
+        yield { input: 0 };
+        yield { input: 1 };
+        await sleep(10);
+        throw error;
+      }
+
+      const { outcome, done } = track(
+        runEvaluator(
+          null,
+          {
+            projectName: "proj",
+            evalName: "eval",
+            data: data(),
+            task: async (input: number, { signal }) => {
+              taskSignal = signal;
+              taskInputs.push(input);
+              await sleep(100);
+              taskCompletions.add(input);
+              return input;
+            },
+            scores: [],
+            maxConcurrency: 1,
+            timeout: 50,
+          },
+          new NoopProgressReporter(),
+          undefined,
+        ),
+        taskCompletions,
+      );
+
+      await vi.advanceTimersByTimeAsync(10);
+      expect(taskInputs).toEqual([0]);
+      expect(taskSignal?.reason).toBe(error);
+      expect(outcome.settled).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(60);
+      expect(taskSignal?.reason).toBe(error);
+      expect(outcome.settled).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(30);
+      await done;
+      expect(outcome.error).toBe(error);
+      expect(outcome.completionsAtSettle).toEqual(new Set([0]));
+      expect(taskInputs).toEqual([0]);
+    });
+
     test("times out immediately with a timeout of 0", async () => {
       const task = vi.fn(async (input: number) => input);
 

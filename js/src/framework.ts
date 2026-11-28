@@ -162,7 +162,8 @@ export interface EvalHooks<
    */
   tags: string[] | undefined;
   /**
-   * Aborted when the evaluation times out or its `signal` is aborted.
+   * Aborted when the evaluation times out, its `signal` is aborted, or the
+   * data source throws.
    * Cancellation is cooperative: pass this to the APIs you call or check
    * `signal.aborted` to stop work early.
    */
@@ -1651,6 +1652,11 @@ async function runEvaluatorInternal(
         await enqueuePromise;
       } catch (e) {
         if (!abortSignal.aborted) {
+          q.kill();
+          abortController.abort(e);
+          if (!q.idle()) {
+            await q.drain();
+          }
           throw e;
         }
         queueErrors.push(e);
@@ -1677,7 +1683,6 @@ async function runEvaluatorInternal(
         );
       }
     } catch (e) {
-      // If the data loop failed, drop the trials that are still queued.
       q.kill();
       throw e;
     } finally {
