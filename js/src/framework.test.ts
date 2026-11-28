@@ -31,6 +31,7 @@ import { configureNode } from "./node/config";
 import type { ProgressReporter } from "./reporters/types";
 import { InternalAbortError } from "./util";
 import { getEventListeners } from "node:events";
+import { runInNewContext } from "node:vm";
 
 // SDK initialization can exceed the default hook timeout on Windows CI.
 beforeAll(() => {
@@ -1351,6 +1352,24 @@ test("per-input trialCount works without global trialCount", async () => {
     .map((d) => d.trialIndex)
     .sort();
   expect(input2Trials).toEqual([0, 1, 2]);
+});
+
+test("Eval accepts a data promise from another JavaScript context", async () => {
+  const data: Promise<{ input: number; expected: number }[]> = runInNewContext(
+    "Promise.resolve([{ input: 2, expected: 4 }])",
+  );
+
+  const result = await Eval(
+    "cross-context-data",
+    {
+      data,
+      task: (input) => input * 2,
+      scores: [({ output, expected }) => Number(output === expected)],
+    },
+    { noSendLogs: true, enableCache: false },
+  );
+
+  expect(result.results).toMatchObject([{ input: 2, output: 4 }]);
 });
 
 test("Eval with noSendLogs: true runs locally without creating experiment", async () => {

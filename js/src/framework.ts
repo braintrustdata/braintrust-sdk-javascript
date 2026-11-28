@@ -644,8 +644,7 @@ export async function _internalResolveEvaluatorData(
     }).asDataset();
   }
 
-  const resolvedDataResult =
-    dataResult instanceof Promise ? await dataResult : dataResult;
+  const resolvedDataResult = await dataResult;
   if (isAsyncIterable<EvalCase<any, any, any>>(resolvedDataResult)) {
     return resolvedDataResult;
   }
