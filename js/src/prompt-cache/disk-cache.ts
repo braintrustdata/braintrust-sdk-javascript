@@ -88,9 +88,17 @@ export class DiskCache<T> {
     try {
       const filePath = this.getEntryPath(key);
       const data = await iso.gunzip!(await iso.readFile!(filePath));
-      // Update both access and modification times.
-      await iso.utimes!(filePath, new Date(), new Date());
-      return JSON.parse(data.toString());
+      const value = JSON.parse(data.toString());
+      // A valid read still counts as a hit when the filesystem cannot update LRU metadata.
+      try {
+        const now = new Date();
+        await iso.utimes!(filePath, now, now);
+      } catch (e) {
+        if (this.logWarnings) {
+          debugLogger.warn("Failed to update disk cache timestamps", e);
+        }
+      }
+      return value;
     } catch (e) {
       // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
       if ((e as NodeJS.ErrnoException).code === "ENOENT") {

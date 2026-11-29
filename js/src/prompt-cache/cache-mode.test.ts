@@ -208,6 +208,30 @@ describe("prompt and parameters cache modes", () => {
     ).toBeUndefined();
   });
 
+  it("disk mode returns cached data when file timestamps cannot be updated", async () => {
+    process.env.BRAINTRUST_CACHE_LOCATION = "disk";
+    await configureCacheDirs();
+
+    const state = new BraintrustState({});
+    await getLoaderCaches(state).promptCache.set(promptKey, testPrompt);
+    await getLoaderCaches(state).parametersCache.set(
+      parametersKey,
+      testParameters,
+    );
+
+    vi.spyOn(iso, "utimes").mockRejectedValue(
+      Object.assign(new Error("read-only file system"), { code: "EROFS" }),
+    );
+
+    const nextState = new BraintrustState({});
+    expect(await getLoaderCaches(nextState).promptCache.get(promptKey)).toEqual(
+      testPrompt,
+    );
+    expect(
+      await getLoaderCaches(nextState).parametersCache.get(parametersKey),
+    ).toEqual(testParameters);
+  });
+
   it("none mode disables all cache reads and writes", async () => {
     process.env.BRAINTRUST_CACHE_LOCATION = "none";
     const { promptDir, parametersDir } = await configureCacheDirs();
