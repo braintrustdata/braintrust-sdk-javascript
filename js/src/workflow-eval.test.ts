@@ -213,6 +213,30 @@ describe("workflow eval stores", () => {
 });
 
 describe("defineWorkflowEval", () => {
+  test("treats undefined case metadata as absent in workflow runs", async () => {
+    const f = workflowEval("poll");
+    const data = [
+      { id: "one", input: 1, expected: 2, metadata: undefined },
+      { id: "two", input: 2, expected: 4 },
+    ];
+    const definition = defineWorkflowEval("optional-metadata", {
+      store: new WorkflowEvalMemoryStore(),
+      data,
+      task: f.task,
+    });
+
+    const { runId } = await definition.start({ noSendLogs: true });
+    expect(f.taskSubmit.mock.calls.map(([item]) => item.metadata)).toEqual([
+      {},
+      {},
+    ]);
+    f.ready.add("task-one:trial:0");
+    f.ready.add("task-two:trial:0");
+    await expect(definition.poll({ runId })).resolves.toMatchObject({
+      status: "completed",
+    });
+  });
+
   test.each(["poll", "rejected poll", "collect"])(
     "a scorer %s failure does not block other cases",
     async (failure) => {

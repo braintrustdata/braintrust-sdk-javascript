@@ -2283,16 +2283,17 @@ async function materializeCases<
     if (!Number.isInteger(trialCount) || trialCount < 1) {
       throw new Error(`Invalid trialCount for workflow eval case ${caseId}`);
     }
+    const metadata = "metadata" in datum ? datum.metadata : undefined;
     for (let trialIndex = 0; trialIndex < trialCount; trialIndex++) {
       records.push({
         id: `${caseId}:trial:${trialIndex}`,
         caseId,
         trialIndex,
         datum: assertJsonValue(datum, `case ${caseId}`),
-        metadata: assertJsonValue(
-          "metadata" in datum ? datum.metadata : {},
-          `metadata for ${caseId}`,
-        ),
+        metadata:
+          metadata === undefined
+            ? {}
+            : assertJsonValue(metadata, `metadata for ${caseId}`),
         tags: datum.tags,
         taskComplete: false,
         taskLogged: false,
