@@ -70,6 +70,37 @@ describe("renderTemplateContent", () => {
   });
 
   describe("mustache", () => {
+    test("keeps section scopes and the current context in strict mode", () => {
+      const options = { strict: true };
+      expect(
+        renderTemplateContent(
+          "{{#items}}{{name}}{{/items}}",
+          { items: [{ name: "A" }, { name: "B" }] },
+          escape,
+          options,
+        ),
+      ).toBe("AB");
+      expect(
+        renderTemplateContent(
+          "{{#scores}}{{.}}{{/scores}} {{value}}",
+          { scores: [1, 2], value: 3 },
+          escape,
+          options,
+        ),
+      ).toBe("12 3");
+      expect(
+        renderTemplateContent("{{.}}", { value: 3 }, escape, options),
+      ).toBe('{"value":3}');
+      expect(
+        renderTemplateContent(
+          "{{item.label}}",
+          { item: Object.create({ label: "Inherited" }) },
+          escape,
+          options,
+        ),
+      ).toBe("Inherited");
+    });
+
     test("renders basic template", () => {
       const result = renderTemplateContent(
         "Hello {{name}}!",

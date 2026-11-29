@@ -1,17 +1,17 @@
-import { getObjValueByPath } from "../../util/index";
 import Mustache from "mustache";
 
 export function lintTemplate(
   template: string,
   context: Record<string, unknown>,
 ): void {
-  const variables = getMustacheVars(template);
-  for (const variable of variables) {
-    const arrPathsReplaced = variable[1].replaceAll(/\.\d+/g, ".0");
-    const fieldExists =
-      getObjValueByPath(context, arrPathsReplaced.split(".")) !== undefined;
-    if (!fieldExists) {
-      throw new Error(`Variable '${variable[1]}' does not exist.`);
+  for (const [, name] of getMustacheVars(template)) {
+    if (name === ".") continue;
+    let value: unknown = context;
+    for (const key of name.split(".")) {
+      value = value == null ? undefined : Reflect.get(Object(value), key);
+    }
+    if (value === undefined) {
+      throw new Error(`Variable '${name}' does not exist.`);
     }
   }
 }

@@ -4,6 +4,39 @@ import { Prompt } from "./logger/prompts";
 import { type PromptDataType as PromptData } from "./generated_types";
 
 describe("prompt strict mode", () => {
+  test("validates the indexed Mustache variable that the prompt renders", () => {
+    const prompt = new Prompt(
+      {
+        id: "1",
+        _xact_id: "xact_123",
+        project_id: "project_123",
+        name: "test",
+        slug: "test",
+        prompt_data: {
+          options: { model: "gpt-4o" },
+          prompt: {
+            type: "chat",
+            messages: [{ role: "user", content: "Answer: {{items.1.answer}}" }],
+          },
+        },
+      },
+      {},
+      true,
+    );
+
+    expect(
+      prompt.build({ items: [{}, { answer: "second" }] }, { strict: true })
+        .messages[0].content,
+    ).toBe("Answer: second");
+    expect(() =>
+      prompt.build({ items: [{ answer: "first" }] }, { strict: true }),
+    ).toThrow("Variable 'items.1.answer' does not exist.");
+    expect(
+      prompt.build({ items: [{ answer: "first" }] }, { strict: false })
+        .messages[0].content,
+    ).toBe("Answer: ");
+  });
+
   test("strict mode", () => {
     for (const strict of [true, false]) {
       for (const shouldFail of [true, false]) {
