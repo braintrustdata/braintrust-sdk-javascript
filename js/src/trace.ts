@@ -803,7 +803,10 @@ export class LocalTrace implements Trace {
     const cacheKey = options?.preprocessor ?? "project_default";
 
     if (!this.threadCache.has(cacheKey)) {
-      const promise = this.fetchThread(options);
+      const promise = this.fetchThread(options).catch((error) => {
+        this.threadCache.delete(cacheKey);
+        throw error;
+      });
       this.threadCache.set(cacheKey, promise);
     }
 

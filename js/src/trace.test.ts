@@ -793,6 +793,33 @@ describe("LocalTrace.getThread", () => {
     expect(result1).toEqual(result2);
   });
 
+  test("retries a failed preprocessor request without caching its rejection", async () => {
+    const failure = new Error("preprocessor unavailable");
+    const recoveredThread = [{ role: "user", content: "Recovered" }];
+    mockedInvoke
+      .mockRejectedValueOnce(failure)
+      .mockResolvedValue(recoveredThread);
+
+    const trace = new LocalTrace({
+      objectType: "experiment",
+      objectId: "exp-123",
+      rootSpanId: "root-456",
+      state: _internalGetGlobalState(),
+    });
+
+    await expect(
+      Promise.allSettled([trace.getThread(), trace.getThread()]),
+    ).resolves.toEqual([
+      { status: "rejected", reason: failure },
+      { status: "rejected", reason: failure },
+    ]);
+    expect(mockedInvoke).toHaveBeenCalledTimes(1);
+
+    await expect(trace.getThread()).resolves.toEqual(recoveredThread);
+    await expect(trace.getThread()).resolves.toEqual(recoveredThread);
+    expect(mockedInvoke).toHaveBeenCalledTimes(2);
+  });
+
   test("should cache separately for different preprocessors", async () => {
     const defaultThread = [{ role: "user", content: "Default" }];
     const customThread = [{ role: "user", content: "Custom" }];
