@@ -78,12 +78,7 @@ async function getBaseBranchAncestor(remote: string | undefined = undefined) {
   const { remote: remoteName, branch: baseBranch } =
     await getBaseBranch(remote);
 
-  const isDirty =
-    (
-      await runGitCommand(["diff", "--name-only"], {
-        cwd: repoPath,
-      })
-    ).trim().length > 0;
+  const isDirty = await hasTrackedChanges(repoPath);
   const head = isDirty ? "HEAD" : "HEAD^";
 
   try {
@@ -176,6 +171,14 @@ async function currentRepoPath(): Promise<string | undefined> {
   );
 }
 
+async function hasTrackedChanges(repoPath: string): Promise<boolean> {
+  const status = await runGitCommand(
+    ["status", "--porcelain", "--untracked-files=no"],
+    { cwd: repoPath },
+  );
+  return status.trim().length > 0;
+}
+
 async function repoInfo() {
   const repoPath = await currentRepoPath();
   if (!repoPath) {
@@ -193,7 +196,7 @@ async function repoInfo() {
 
   const runGit = async (args: string[]) =>
     await runGitCommand(args, { cwd: repoPath });
-  const dirty = (await runGit(["diff", "--name-only"])).trim().length > 0;
+  const dirty = await hasTrackedChanges(repoPath);
 
   commit = await attempt(async () =>
     (await runGit(["rev-parse", "HEAD"])).trim(),
