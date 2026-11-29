@@ -282,6 +282,92 @@ describe("defineWorkflowEval", () => {
     });
   });
 
+  test("polling retries an interrupted write of the completed run", async () => {
+    const store = new WorkflowEvalMemoryStore();
+    const f = workflowEval("poll", store);
+    const { runId } = await f.definition.start({ noSendLogs: true });
+    f.poll.mockResolvedValue({ status: "complete" });
+    await f.definition.poll({ runId });
+
+    const write = store.write.bind(store);
+    let interrupted = false;
+    vi.spyOn(store, "write").mockImplementation(async (key, value) => {
+      const record = JSON.parse(new TextDecoder().decode(value));
+      if (!interrupted && record.status === "completed") {
+        interrupted = true;
+        throw new Error("store unavailable");
+      }
+      await write(key, value);
+    });
+
+    await expect(f.definition.poll({ runId })).rejects.toThrow(
+      "store unavailable",
+    );
+    await expect(f.definition.status({ runId })).resolves.toMatchObject({
+      status: "waiting",
+      pending: { poll: 0, webhook: 0 },
+    });
+    const resumed = workflowEval("poll", store);
+    await expect(resumed.definition.poll({ runId })).resolves.toMatchObject({
+      status: "completed",
+    });
+    expect(f.taskCollect).toHaveBeenCalledTimes(3);
+    expect(f.scoreCollect).toHaveBeenCalledTimes(3);
+    expect(resumed.poll).not.toHaveBeenCalled();
+  });
+
+  test("concurrent terminal polls persist the same completed summary", async () => {
+    const store = new WorkflowEvalMemoryStore();
+    const f = workflowEval("poll", store);
+    const { runId } = await f.definition.start({ noSendLogs: true });
+    f.poll.mockResolvedValue({ status: "complete" });
+    await f.definition.poll({ runId });
+
+    // Complete provider work before letting either poll finalize the run.
+    const getSetSize = store.getSetSize.bind(store);
+    const progress = vi
+      .spyOn(store, "getSetSize")
+      .mockImplementation((key) =>
+        key.endsWith("/progress/cases") ? Promise.resolve(0) : getSetSize(key),
+      );
+    await f.definition.poll({ runId });
+    progress.mockRestore();
+
+    const getOrSet = store.getOrSet.bind(store);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let finishers = 0;
+    vi.spyOn(store, "getOrSet").mockImplementation(async (key, value) => {
+      if (key.endsWith("/summary")) {
+        if (++finishers === 2) release();
+        await gate;
+      }
+      return getOrSet(key, value);
+    });
+
+    const writes = vi.spyOn(store, "write");
+    const resumed = workflowEval("poll", store);
+    const [first, second] = await Promise.all([
+      f.definition.poll({ runId }),
+      resumed.definition.poll({ runId }),
+    ]);
+    expect(finishers).toBe(2);
+    expect(first).toMatchObject({ status: "completed" });
+    expect(first).toEqual(second);
+    await expect(resumed.definition.status({ runId })).resolves.toEqual(first);
+    expect(f.scoreCollect).toHaveBeenCalledTimes(3);
+    expect(f.localScore).toHaveBeenCalledTimes(3);
+    expect(resumed.poll).not.toHaveBeenCalled();
+    expect(resumed.localScore).not.toHaveBeenCalled();
+    expect(
+      writes.mock.calls.map(
+        ([, value]) => JSON.parse(new TextDecoder().decode(value)).status,
+      ),
+    ).toEqual(["completed", "completed"]);
+  });
+
   test.each([undefined, 1, 3])(
     "bounds submission and polling concurrency at %s",
     async (maxConcurrency) => {

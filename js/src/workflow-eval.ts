@@ -1393,12 +1393,21 @@ async function advanceWorkflowEval<
     return currentStatus(definition, state);
   }
 
-  if (!(await claimAction(store, key, "finish"))) {
-    const latest = await readJson<WorkflowRunRecord>(store, key);
-    return currentStatus(definition, latest ?? state);
-  }
   state = (await readRunState(definition, store, key))!;
-  state.summary = await finishExperiment(definition, state, experiment);
+  if (state.status === "completed") return currentStatus(definition, state);
+
+  // Persist the chosen summary instead of a claim that can outlive a failed write.
+  const summaryKey = `${key}/summary`;
+  let summary = await readJson<ExperimentSummary>(store, summaryKey);
+  if (summary === undefined) {
+    const computed = await finishExperiment(definition, state, experiment);
+    const { value } = await store.getOrSet(
+      summaryKey,
+      encoder.encode(stableStringify(computed)),
+    );
+    summary = JSON.parse(decoder.decode(value)) as ExperimentSummary;
+  }
+  state.summary = summary;
   state.status = "completed";
   await writeRunRecord(store, key, state);
   return currentStatus(definition, state);
