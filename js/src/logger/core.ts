@@ -66,6 +66,7 @@ import {
   SpanType,
   SpanTypeAttribute,
   TransactionId,
+  uint8ArrayToBase64,
   VALID_SOURCES,
 } from "../util";
 import {
@@ -2206,8 +2207,8 @@ export class ReadonlyAttachment {
    * @returns The attachment contents as a base64-encoded URL.
    */
   async asBase64Url(): Promise<string> {
-    const buf = await (await this.data()).arrayBuffer();
-    const base64 = Buffer.from(buf).toString("base64");
+    const data = await (await this.data()).arrayBuffer();
+    const base64 = uint8ArrayToBase64(new Uint8Array(data));
     return `data:${this.reference.content_type};base64,${base64}`;
   }
 
