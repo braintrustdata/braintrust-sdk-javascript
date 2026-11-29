@@ -293,6 +293,7 @@ export function initFunction({
       slug,
       version,
       input,
+      state,
     });
   };
 

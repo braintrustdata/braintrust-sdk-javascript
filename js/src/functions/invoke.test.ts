@@ -1,6 +1,17 @@
-import { describe, expect, test, beforeEach, afterEach } from "vite-plus/test";
+import {
+  describe,
+  expect,
+  test,
+  beforeEach,
+  afterEach,
+  vi,
+} from "vite-plus/test";
 import { initFunction } from "./invoke";
-import { _internalGetGlobalState } from "../logger/core";
+import {
+  _internalGetGlobalState,
+  BraintrustState,
+  HTTPConnection,
+} from "../logger/core";
 import { _exportsForTestingOnly } from "../logger/testing";
 import { configureNode } from "../node/config";
 
@@ -11,6 +22,7 @@ describe("initFunction", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     _exportsForTestingOnly.clearTestBackgroundLogger();
   });
 
@@ -47,6 +59,40 @@ describe("initFunction", () => {
     });
 
     expect(fn.name).toBe("initFunction-my-project-my-scorer-latest");
+  });
+
+  test("invokes the function through the configured state", async () => {
+    const fallbackFetch = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () => Response.json("default"));
+    const fallback = _internalGetGlobalState();
+    vi.spyOn(fallback, "login").mockResolvedValue();
+    vi.spyOn(fallback, "proxyConn").mockReturnValue(
+      new HTTPConnection("https://default.test", fallbackFetch),
+    );
+
+    const scopedFetch = vi
+      .fn<typeof fetch>()
+      .mockImplementation(async () => Response.json("configured"));
+    const state = new BraintrustState({
+      fetch: scopedFetch,
+      noExitFlush: true,
+    });
+    state.apiUrl = "https://configured.test";
+    vi.spyOn(state, "login").mockResolvedValue();
+
+    const fn = initFunction({
+      projectName: "my-project",
+      slug: "my-scorer",
+      state,
+    });
+
+    await expect(fn({ input: "question" })).resolves.toBe("configured");
+    expect(scopedFetch).toHaveBeenCalledWith(
+      "https://configured.test/function/invoke",
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect(fallbackFetch).not.toHaveBeenCalled();
   });
 });
 
