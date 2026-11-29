@@ -11,7 +11,7 @@
 
 import iso from "#braintrust-platform";
 import { debugLogger } from "./debug-logger";
-import { mergeDicts } from "../util/object_util";
+import { copyPlainRecord, mergeDicts } from "../util/object_util";
 
 // Global registry of active span caches for process exit cleanup
 const activeCaches = new Set<SpanCache>();
@@ -367,14 +367,16 @@ export class SpanCache {
       if (record.rootSpanId !== rootSpanId) {
         continue;
       }
+      // Buffered records can share nested data with the background logger.
+      const data = copyPlainRecord(record.data);
       const existing = spanMap.get(record.spanId);
       if (existing) {
         mergeDicts(
           existing as unknown as Record<string, unknown>,
-          record.data as unknown as Record<string, unknown>,
+          data as unknown as Record<string, unknown>,
         );
       } else {
-        spanMap.set(record.spanId, record.data);
+        spanMap.set(record.spanId, data);
       }
     }
 

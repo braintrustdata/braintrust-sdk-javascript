@@ -1,5 +1,40 @@
 import { isArray, isObject, isObjectOrArray } from "./type_util";
 
+// Accept null-prototype objects and objects from any realm's Object.prototype.
+// Reject custom prototypes, including classes extending null.
+export function isPlainRecord(
+  value: unknown,
+): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype === null) return true;
+  const constructor = Object.getOwnPropertyDescriptor(
+    prototype,
+    "constructor",
+  )?.value;
+  return (
+    Object.getPrototypeOf(prototype) === null &&
+    typeof constructor === "function" &&
+    Function.prototype.toString.call(constructor) ===
+      Function.prototype.toString.call(Object)
+  );
+}
+
+// Preserve SDK objects such as Attachments and copy only plain containers.
+export function copyPlainValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(copyPlainValue);
+  if (isPlainRecord(value)) return copyPlainRecord(value);
+  return value;
+}
+
+export function copyPlainRecord<T extends object>(record: T): T {
+  return Object.fromEntries(
+    Object.entries(record).map(([key, item]) => [key, copyPlainValue(item)]),
+  ) as T;
+}
+
 // Fields that automatically use set-union merge semantics (unless in mergePaths).
 const SET_UNION_FIELDS = new Set(["tags"]);
 

@@ -53,6 +53,29 @@ describe("SpanCache (disk-based)", () => {
       expect(spans).toContainEqual(span2);
     });
 
+    test("reading and editing cached spans does not mutate pending writes", async () => {
+      const initial = {
+        span_id: "span-1",
+        metadata: { details: { original: true } },
+        tags: ["recorded"],
+      };
+      cache.queueWrite("root", initial.span_id, initial);
+      cache.queueWrite("root", initial.span_id, {
+        span_id: initial.span_id,
+        metadata: { details: { updated: true } },
+      });
+
+      const span = cache.getByRootSpanId("root")?.[0];
+      expect(span?.metadata).toEqual({
+        details: { original: true, updated: true },
+      });
+      expect.soft(initial.metadata).toEqual({ details: { original: true } });
+      span?.tags?.push("local edit");
+
+      await cache.waitForPendingWrites();
+      expect(cache.getByRootSpanId("root")?.[0].tags).toEqual(["recorded"]);
+    });
+
     test("writes each queued record once during a synchronous burst", async () => {
       const appendFile = vi.fn(async (_lines: string, _encoding: string) => {});
       const close = vi.fn(async () => {});

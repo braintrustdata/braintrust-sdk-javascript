@@ -10,6 +10,11 @@ import {
   TRANSACTION_ID_FIELD,
 } from "../util/db_fields";
 import { mergeRowBatch } from "../util/merge_row_batch";
+import {
+  copyPlainRecord,
+  copyPlainValue,
+  isPlainRecord,
+} from "../util/object_util";
 import { isPromiseLike } from "../util/type_util";
 import type { SpanCustomizer, SpanExportData } from "./instrumentation/config";
 
@@ -95,40 +100,6 @@ export function createMaskingCustomizer(
   };
 }
 
-// Accept null-prototype objects and objects from any realm's Object.prototype
-// (e.g. node:vm). Reject custom prototypes, including classes extending null.
-function isPlainRecord(value: unknown): value is SpanExportData {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    return false;
-  }
-  const prototype = Object.getPrototypeOf(value);
-  if (prototype === null) return true;
-  const constructor = Object.getOwnPropertyDescriptor(
-    prototype,
-    "constructor",
-  )?.value;
-  return (
-    Object.getPrototypeOf(prototype) === null &&
-    typeof constructor === "function" &&
-    Function.prototype.toString.call(constructor) ===
-      Function.prototype.toString.call(Object)
-  );
-}
-
-// Only plain containers are copied deeply; payloads may contain SDK objects such
-// as Attachments that must retain their identity and serialization behavior.
-function copyProtocolValue(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(copyProtocolValue);
-  if (isPlainRecord(value)) return copyPlainRecord(value);
-  return value;
-}
-
-function copyPlainRecord(record: SpanExportData): SpanExportData {
-  return Object.fromEntries(
-    Object.entries(record).map(([key, item]) => [key, copyProtocolValue(item)]),
-  );
-}
-
 function restoreProtocolFields(
   data: SpanExportData,
   protectedFields: SpanExportData,
@@ -146,7 +117,7 @@ function restoreProtocolFields(
   }
   for (const key of Object.keys(protectedFields)) {
     // Give each callback its own protocol arrays/objects, never the snapshot.
-    restored[key] = copyProtocolValue(protectedFields[key]);
+    restored[key] = copyPlainValue(protectedFields[key]);
   }
   return restored;
 }
@@ -172,7 +143,7 @@ function stripFailedRecord(original: SpanExportData): SpanExportData {
   const stripped: SpanExportData = {};
   for (const key of PROTECTED_FIELDS) {
     if (Object.prototype.hasOwnProperty.call(original, key)) {
-      stripped[key] = copyProtocolValue(original[key]);
+      stripped[key] = copyPlainValue(original[key]);
     }
   }
   // Native records represent duration with start/end timestamps. Preserve only
@@ -245,7 +216,7 @@ export function customizeSpanExport(
       const snapshot = copyPlainRecord(original);
       for (const key of PROTECTED_FIELDS) {
         if (Object.prototype.hasOwnProperty.call(snapshot, key)) {
-          protectedFields[key] = copyProtocolValue(snapshot[key]);
+          protectedFields[key] = copyPlainValue(snapshot[key]);
         }
       }
       return snapshot;
