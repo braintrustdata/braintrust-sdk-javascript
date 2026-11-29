@@ -2174,7 +2174,7 @@ export class ReadonlyAttachment {
    */
   readonly reference: AttachmentReference;
 
-  private readonly _data: LazyValue<Blob>;
+  private _data?: Promise<Blob>;
   private readonly state?: BraintrustState;
 
   /**
@@ -2188,7 +2188,6 @@ export class ReadonlyAttachment {
   constructor(reference: AttachmentReference, state?: BraintrustState) {
     this.reference = reference;
     this.state = state;
-    this._data = this.initDownloader();
   }
 
   /**
@@ -2196,7 +2195,10 @@ export class ReadonlyAttachment {
    * contents from the object store on first access.
    */
   async data(): Promise<Blob> {
-    return this._data.get();
+    return (this._data ??= this.download().catch((error) => {
+      this._data = undefined;
+      throw error;
+    }));
   }
 
   /**
@@ -2246,26 +2248,22 @@ export class ReadonlyAttachment {
     return (await this.metadata()).status;
   }
 
-  private initDownloader(): LazyValue<Blob> {
-    const download = async () => {
-      const { downloadUrl, status } = await this.metadata();
+  private async download(): Promise<Blob> {
+    const { downloadUrl, status } = await this.metadata();
 
-      if (status.upload_status !== "done") {
-        throw new Error(
-          `Expected attachment status "done", got "${status.upload_status}"`,
-        );
-      }
+    if (status.upload_status !== "done") {
+      throw new Error(
+        `Expected attachment status "done", got "${status.upload_status}"`,
+      );
+    }
 
-      const objResponse = await fetch(downloadUrl);
-      if (objResponse.status !== 200) {
-        const error = await objResponse.text();
-        throw new Error(`Couldn't download attachment: ${error}`);
-      }
+    const objResponse = await fetch(downloadUrl);
+    if (objResponse.status !== 200) {
+      const error = await objResponse.text();
+      throw new Error(`Couldn't download attachment: ${error}`);
+    }
 
-      return await objResponse.blob();
-    };
-
-    return new LazyValue(download);
+    return await objResponse.blob();
   }
 }
 

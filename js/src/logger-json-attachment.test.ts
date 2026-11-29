@@ -3,6 +3,7 @@ import {
   Attachment,
   BraintrustState,
   BaseAttachment,
+  ReadonlyAttachment,
 } from "./logger/core";
 import { _exportsForTestingOnly } from "./logger/testing";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
@@ -294,6 +295,75 @@ describe("JSONAttachment", () => {
     const parsed = JSON.parse(text);
 
     expect(parsed).toEqual(testData);
+  });
+});
+
+describe("ReadonlyAttachment", () => {
+  it("can download on a later read once the attachment is available", async () => {
+    let metadataReads = 0;
+    let downloads = 0;
+    const fetch = vi.fn<typeof globalThis.fetch>(async (url) => {
+      const path = new URL(String(url)).pathname;
+      if (path === "/api/apikey/login") {
+        return Response.json({
+          org_info: [
+            { id: "org", name: "org", api_url: "https://attachments.test" },
+          ],
+        });
+      }
+      if (path === "/attachment") {
+        return Response.json({
+          downloadUrl: "https://storage.test/trace.txt",
+          status: {
+            upload_status: ++metadataReads === 1 ? "uploading" : "done",
+          },
+        });
+      }
+      if (path === "/trace.txt") {
+        downloads++;
+        return new Response("recorded trace");
+      }
+      throw new Error(`Unexpected request ${path}`);
+    });
+    vi.stubGlobal("fetch", fetch);
+
+    const state = new BraintrustState({ noExitFlush: true });
+    await state.login({
+      apiKey: "test-key",
+      appUrl: "https://attachments.test",
+      orgName: "org",
+      fetch,
+    });
+    const attachment = new ReadonlyAttachment(
+      {
+        type: "braintrust_attachment",
+        filename: "trace.txt",
+        content_type: "text/plain",
+        key: "trace.txt",
+      },
+      state,
+    );
+
+    const firstReads = await Promise.allSettled([
+      attachment.data(),
+      attachment.data(),
+    ]);
+    for (const read of firstReads) {
+      expect(read).toMatchObject({
+        status: "rejected",
+        reason: expect.objectContaining({
+          message: 'Expected attachment status "done", got "uploading"',
+        }),
+      });
+    }
+    expect(metadataReads).toBe(1);
+    expect(downloads).toBe(0);
+
+    const blob = await attachment.data();
+    await expect(blob.text()).resolves.toBe("recorded trace");
+    await expect(attachment.data()).resolves.toBe(blob);
+    expect(metadataReads).toBe(2);
+    expect(downloads).toBe(1);
   });
 });
 
