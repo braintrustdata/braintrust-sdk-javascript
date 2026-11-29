@@ -5,17 +5,17 @@ import { runGitCommand } from "./git-command";
 const COMMON_BASE_BRANCHES = ["main", "master", "develop"];
 
 let _baseBranch: {
+  repoPath: string;
+  requestedRemote: string | undefined;
   remote: string;
   branch: string;
 } | null = null;
 
-async function getBaseBranch(remote: string | undefined = undefined) {
-  if (_baseBranch === null) {
-    const repoPath = await currentRepoPath();
-    if (!repoPath) {
-      throw new Error("Not in a git repo");
-    }
-
+async function getBaseBranch(repoPath: string, remote?: string) {
+  if (
+    _baseBranch?.repoPath !== repoPath ||
+    _baseBranch.requestedRemote !== remote
+  ) {
     const runGit = async (args: string[]) =>
       await runGitCommand(args, { cwd: repoPath });
     const remoteName =
@@ -63,20 +63,22 @@ async function getBaseBranch(remote: string | undefined = undefined) {
       }
     }
 
-    _baseBranch = { remote: remoteName, branch };
+    _baseBranch = {
+      repoPath,
+      requestedRemote: remote,
+      remote: remoteName,
+      branch,
+    };
   }
 
   return _baseBranch;
 }
 
-async function getBaseBranchAncestor(remote: string | undefined = undefined) {
-  const repoPath = await currentRepoPath();
-  if (!repoPath) {
-    throw new Error("Not in a git repo");
-  }
-
-  const { remote: remoteName, branch: baseBranch } =
-    await getBaseBranch(remote);
+async function getBaseBranchAncestor(repoPath: string, remote?: string) {
+  const { remote: remoteName, branch: baseBranch } = await getBaseBranch(
+    repoPath,
+    remote,
+  );
 
   const isDirty =
     (
@@ -113,7 +115,7 @@ export async function getPastNAncestors(
 
   let ancestor = undefined;
   try {
-    ancestor = await getBaseBranchAncestor(remote);
+    ancestor = await getBaseBranchAncestor(repoPath, remote);
   } catch (e) {
     debugLogger.warn(
       "Skipping git metadata. This is likely because the repository has not been published to a remote yet.",
