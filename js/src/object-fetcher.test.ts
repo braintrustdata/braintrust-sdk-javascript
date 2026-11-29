@@ -63,6 +63,34 @@ function getBtqlQuery(
   return requestBody.query;
 }
 
+test("does not repopulate the cache from a read started before clearCache", async () => {
+  let markStarted: () => void = () => {};
+  const started = new Promise<void>((resolve) => {
+    markStarted = resolve;
+  });
+  let releaseStaleRead: () => void = () => {};
+  const staleRead = new Promise<void>((resolve) => {
+    releaseStaleRead = resolve;
+  });
+  const postMock = createPostMock({ data: [{ id: "fresh" }] });
+  postMock.mockImplementationOnce(async () => {
+    markStarted();
+    await staleRead;
+    return createPostResponse({ data: [{ id: "stale" }] });
+  });
+  const fetcher = new TestObjectFetcher(postMock);
+
+  const first = fetcher.fetchedData();
+  await started;
+  fetcher.clearCache();
+  expect(await fetcher.fetchedData()).toEqual([{ id: "fresh" }]);
+
+  releaseStaleRead();
+  expect(await first).toEqual([{ id: "stale" }]);
+  expect(await fetcher.fetchedData()).toEqual([{ id: "fresh" }]);
+  expect(postMock).toHaveBeenCalledTimes(2);
+});
+
 describe("ObjectFetcher internal BTQL limit handling", () => {
   test.each([
     ["default", undefined, true],

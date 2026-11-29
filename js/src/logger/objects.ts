@@ -14,6 +14,7 @@ export class ObjectFetcher<RecordType> implements AsyncIterable<
   WithTransactionId<RecordType>
 > {
   private _fetchedData: WithTransactionId<RecordType>[] | undefined = undefined;
+  private cacheGeneration = 0;
 
   constructor(
     private objectType:
@@ -167,17 +168,23 @@ export class ObjectFetcher<RecordType> implements AsyncIterable<
   async fetchedData(options?: {
     batchSize?: number;
   }): Promise<WithTransactionId<RecordType>[]> {
-    if (this._fetchedData === undefined) {
-      const data: WithTransactionId<RecordType>[] = [];
-      for await (const record of this.fetchRecordsFromApi(options?.batchSize)) {
-        data.push(record);
-      }
+    if (this._fetchedData !== undefined) {
+      return this._fetchedData;
+    }
+
+    const generation = this.cacheGeneration;
+    const data: WithTransactionId<RecordType>[] = [];
+    for await (const record of this.fetchRecordsFromApi(options?.batchSize)) {
+      data.push(record);
+    }
+    if (generation === this.cacheGeneration) {
       this._fetchedData = data;
     }
-    return this._fetchedData || [];
+    return data;
   }
 
   clearCache(): void {
+    this.cacheGeneration++;
     this._fetchedData = undefined;
   }
 
