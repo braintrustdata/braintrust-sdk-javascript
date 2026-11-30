@@ -2,6 +2,8 @@
 
 ## 4.0.0
 
+See the [v4 migration guide](https://github.com/braintrustdata/braintrust-sdk-javascript/blob/main/docs/migration-v3-to-v4.md) for upgrade instructions.
+
 ### Major Changes
 
 - feat(v4)!: Add Node Engine to package json (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2378)
@@ -48,11 +50,11 @@
 - fix(logger): Keep automatic attachment uploads enabled after a failure (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2837)
 - fix(tracing): Wait for promises from other JavaScript contexts (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2850)
 - fix(genkit): Record cached and reasoning tokens under the canonical prompt_cached_tokens and completion_reasoning_tokens metric names Thanks @pcbeingused333! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2813)
-- fix(langchain): Record tool and agent action spans with the tool span type LangChain tool runs and agent actions were previously typed as `llm` spans. They now use the `tool` type, matching the Python SDK. (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2779)
+- fix(langchain): Record tool and agent action spans with the tool span type (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2779)
 - fix: record prompt audio tokens for livekit realtime and openai agents Thanks @devin-ai-integration! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2828)
 - feat(livekit): emit completion_audio_tokens for realtime model spans Thanks @devin-ai-integration! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2830)
 - fix(openai-agents): Record reasoning tokens as metric Thanks @dylanpulver! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2805)
-- feat: emit prompt_cached_audio_tokens in sdk integrations Google GenAI, Google ADK, and LiveKit with OpenAI Realtime now report cached audio tokens separately when the provider includes a count. Thanks @devin-ai-integration! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2829)
+- feat: emit prompt_cached_audio_tokens in sdk integrations Thanks @devin-ai-integration! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2829)
 - fix: serialize span-cache disk flushes so each queued record is written once and waiting for pending writes covers the whole drain. Thanks @sivadheeraj5356! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2767)
 - fix: Don't crash the process when the span cache can't write its temp file during an eval Thanks @gshost1! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2804)
 
