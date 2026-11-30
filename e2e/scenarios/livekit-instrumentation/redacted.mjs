@@ -9,5 +9,6 @@ const job = {
   room: { isConnected: false },
   simulationContext: () => undefined,
   _otelMetadata: () => ({}),
+  _initRecording: async () => {},
 };
 await runWithJobContextAsync(job, () => import("./scenario.mjs"));
