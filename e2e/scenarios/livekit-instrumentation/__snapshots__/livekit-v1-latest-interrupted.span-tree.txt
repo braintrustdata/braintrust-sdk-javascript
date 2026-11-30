@@ -536,6 +536,8 @@ span_tree:
                   "contrib.livekit.eou.endpointing_delay": 0,
                   "contrib.livekit.eou.from_cache": false,
                   "contrib.livekit.eou.language": "",
+                  "contrib.livekit.eou.model": "turn-detector-v1-mini",
+                  "contrib.livekit.eou.provider": "livekit",
                   "contrib.livekit.eou.source": "manual",
                   "scenario": "livekit-instrumentation",
                   "testRunId": "<run:1>",

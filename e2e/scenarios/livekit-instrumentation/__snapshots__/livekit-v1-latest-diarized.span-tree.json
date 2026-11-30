@@ -218,7 +218,7 @@
                 "contrib.livekit.language": "en",
                 "contrib.livekit.provider_request_id": "session_fixture_1",
                 "contrib.livekit.speaker_id": "1",
-                "contrib.livekit.transcript_confidence": 1,
+                "contrib.livekit.transcript_confidence": 0.99902344,
                 "model": "deepgram/nova-3",
                 "provider": "livekit",
                 "scenario": "livekit-instrumentation",
@@ -324,7 +324,7 @@
               },
               {
                 "received_at": 0,
-                "transcript_length": 24,
+                "transcript_length": 20,
                 "type": "interim_transcript"
               },
               {
@@ -378,7 +378,7 @@
                 "type": "final_transcript"
               }
             ],
-            "contrib.livekit.transcript_confidence": 0.9994140679999999,
+            "contrib.livekit.transcript_confidence": 0.999218756,
             "contrib.livekit.transcription_delay": 0,
             "gen_ai.provider.name": "livekit",
             "gen_ai.request.model": "deepgram/nova-3",
@@ -438,7 +438,7 @@
                   "children": [],
                   "metadata": {
                     "contrib.livekit.provider_request_ids": [
-                      "chatcmpl-EdfLzUW91M0k4r3I9GcqV6FhJAC3N"
+                      "chatcmpl-EpmDaPRh5ieH73h3ofrHDaHoCxvcS"
                     ],
                     "contrib.livekit.retry_count": 0,
                     "scenario": "livekit-instrumentation",
@@ -581,7 +581,7 @@
                   "children": [],
                   "metadata": {
                     "contrib.livekit.provider_request_ids": [
-                      "chatcmpl-EdfM0UB4rfCyVDVb2FThIQ08lgjzP"
+                      "chatcmpl-EpmDbsiuHJJAf4aD9HBPU290ijSpc"
                     ],
                     "contrib.livekit.retry_count": 0,
                     "scenario": "livekit-instrumentation",
@@ -617,12 +617,12 @@
                 {
                   "content": "{\"order_id\":\"demo one zero four two\",\"status\":\"in_transit\",\"delivery\":\"Friday\"}",
                   "role": "tool",
-                  "tool_call_id": "call_o51XTQQhCMCPy3dK55DZsr8L"
+                  "tool_call_id": "call_856OVdqpjWZTHjV6J1mq0Don"
                 }
               ],
               "output": [
                 {
-                  "content": "Your order demo one zero four two is scheduled for delivery on Friday.",
+                  "content": "Your order “demo one zero four two” is scheduled for delivery on **Friday**.",
                   "role": "assistant"
                 }
               ],
@@ -728,10 +728,10 @@
                 "turn.reply_to": "<span:2>"
               },
               "metrics": {
-                "completion_tokens": 17,
+                "completion_tokens": 21,
                 "prompt_tokens": 248,
                 "time_to_first_token": 0,
-                "tokens": 265
+                "tokens": 269
               }
             },
             {
@@ -751,7 +751,7 @@
                 "contrib.livekit.function_tool.name": "lookup_order",
                 "gen_ai.agent.name": "default_agent",
                 "gen_ai.operation.name": "execute_tool",
-                "gen_ai.tool.call.id": "call_o51XTQQhCMCPy3dK55DZsr8L",
+                "gen_ai.tool.call.id": "call_856OVdqpjWZTHjV6J1mq0Don",
                 "gen_ai.tool.name": "lookup_order",
                 "gen_ai.tool.type": "function",
                 "links": [
@@ -807,7 +807,7 @@
                             "contrib.livekit.tts_metrics": {
                               "audioDurationMs": 0,
                               "cancelled": false,
-                              "charactersCount": 70,
+                              "charactersCount": 72,
                               "durationMs": 0,
                               "inputTokens": 0,
                               "label": "openai.TTS",
@@ -881,7 +881,7 @@
               "children": [],
               "output": [
                 {
-                  "content": "Your order demo one zero four two is scheduled for delivery on Friday.",
+                  "content": "Your order “demo one zero four two” is scheduled for delivery on **Friday**.",
                   "role": "assistant"
                 }
               ],
