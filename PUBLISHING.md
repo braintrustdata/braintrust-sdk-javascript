@@ -9,7 +9,7 @@ All package publishing happens in GitHub Actions. Do not publish from your local
 - For a stable release:
   - Run **Prepare Release** from `main`. For a maintenance release, set `source_branch` (for example, `v3`).
   - Review the generated prepare release PR.
-  - Run **Publish Release** with the `source_branch` and `release_sha` shown in the prepare workflow summary and leave `prerelease` unchecked.
+  - Run **Publish Release** with the `source_branch` from the prepare workflow summary and the full SHA of the release PR commit you want to publish and leave `prerelease` unchecked.
   - Approve the `npm-publish` environment.
   - The publish workflow builds, packs, and attests the packages _before_ the gate, then (after approval) publishes from the exact commit SHA, creates tags and GitHub Releases for that commit, and comments on issues closed by released PRs.
   - Merge the prepare release PR after publishing succeeds.
@@ -49,7 +49,7 @@ This is the normal production release flow.
 6. Approve the `npm-publish` environment when GitHub asks.
 7. Merge the prepare release PR after publishing succeeds.
 
-The stable publish workflow checks out `release_sha` exactly. It checks that the commit belongs to the source branch or is the version commit on its prepare release branch.
+The stable publish workflow checks out `release_sha` exactly. It checks that the commit belongs to the source branch or is on its prepare release branch. You can select the generated version commit or a later commit on that branch, even after you push more commits.
 
 The workflow runs in stages, and the `npm-publish` approval gate sits _after_ the build so nothing is published until a reviewer approves:
 
