@@ -547,6 +547,31 @@ describe("tracing", () => {
     expect(wrapper.metadata).not.toHaveProperty("gen_ai.response.id");
   });
 
+  test.each(["exception", "status"] as const)(
+    "realtime request failures reported by %s appear on the model span",
+    async (path) => {
+      const root = start("agent_session");
+      const agent = start("agent_turn", root);
+      const inference = start("realtime_inference", agent);
+      if (path === "exception")
+        inference.recordException(new Error("realtime request failed"));
+      else inference.setStatus({ code: 2, message: "realtime request failed" });
+      inference.end([2, 0]);
+      for (const span of [agent, root]) span.end([3, 0]);
+
+      const { all } = await rows();
+      const errorOf = (name: string) =>
+        all.find(
+          (row) =>
+            row.span_attributes?.name === name && row.error !== undefined,
+        )?.error;
+      for (const name of ["llm_response", "livekit.llm_response"])
+        expect(String(errorOf(name)), name).toContain(
+          "realtime request failed",
+        );
+    },
+  );
+
   test("realtime speech and tool calls link to the response that generated them", async () => {
     const root = start("agent_session");
     const agent = start("agent_turn", root);

@@ -635,10 +635,14 @@ class LiveKitTracing {
       },
       recordException(this: LiveKitSpan, error: unknown, time?: SpanTime) {
         recordException.call(this, error, time);
-        if (!row.ended)
-          row.span.log({
+        if (!row.ended) {
+          const logged = {
             error: piiAllowed() ? error : REDACTED_EXCEPTION_MESSAGE,
-          });
+          };
+          row.span.log(logged);
+          // A failed model request is also visible on the model span.
+          row.model?.log(logged);
+        }
       },
       setAttribute(this: LiveKitSpan, key: string, value: unknown) {
         const result = setAttribute.call(this, key, value);
@@ -913,7 +917,7 @@ class LiveKitTracing {
     const state = this.sessions.get(row.session);
     if (!row.owner) {
       if (row.model) {
-        row.model.log(modelEvent(attrs));
+        row.model.log({ ...modelEvent(attrs), ...statusError(row) });
         row.model.end({ endTime: row.end });
       }
       row.span.log(endEvent(row, attrs, events));
@@ -2155,9 +2159,7 @@ function endEvent(
     ...(typeof toolName === "string"
       ? { span_attributes: { name: toolName, type: "tool" as const } }
       : {}),
-    ...(row.status.code === 2
-      ? { error: row.status.message ?? "LiveKit operation failed" }
-      : {}),
+    ...statusError(row),
     ...content(row.name, attrs),
   };
 }
@@ -2328,6 +2330,13 @@ function messages(value: unknown): Message[] | undefined {
       ? [{ role: item.role, content: text(item.content) || null }]
       : [];
   });
+}
+
+/** The error a native span's failed status reports, if any. */
+function statusError(row: Row) {
+  return row.status.code === 2
+    ? { error: row.status.message ?? "LiveKit operation failed" }
+    : {};
 }
 
 /** A model span's usage, identity, and native usage fields. */
