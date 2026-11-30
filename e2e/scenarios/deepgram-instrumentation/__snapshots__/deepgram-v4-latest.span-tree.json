@@ -84,6 +84,9 @@
                 "model": "general-nova-3",
                 "provider": "deepgram",
                 "request_id": "<uuid:1>"
+              },
+              "metrics": {
+                "usage_seconds": 1.8111875
               }
             }
           ],
@@ -177,6 +180,9 @@
                 "model": "general-nova-3",
                 "provider": "deepgram",
                 "request_id": "<uuid:1>"
+              },
+              "metrics": {
+                "usage_seconds": 1.8111875
               }
             }
           ],
@@ -601,6 +607,9 @@
                 "model": "general-nova-3",
                 "provider": "deepgram",
                 "request_id": "<uuid:1>"
+              },
+              "metrics": {
+                "usage_seconds": 25.933313
               }
             }
           ],

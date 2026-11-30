@@ -551,6 +551,9 @@ span_tree:
     │         "model": "scribe_v2",
     │         "provider": "elevenlabs"
     │       }
+    │       metrics: {
+    │         "usage_seconds": 1.439625
+    │       }
     ├── untraced-apis
     │   metadata: {
     │     "operation": "untraced-apis",

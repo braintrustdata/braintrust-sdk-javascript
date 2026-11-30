@@ -570,6 +570,32 @@ describe("Deepgram instrumentation", () => {
     expect(JSON.stringify(rows)).not.toContain("must not log");
   });
 
+  it("records transcription audio duration as metered usage seconds", async () => {
+    await deepgramChannels.transcribeUrl.invoke(
+      async () => transcription,
+      undefined,
+      [{ url: "https://example.com/audio.wav", model: "nova-3" }],
+      {},
+    );
+    const rows = (await logger.drain()) as Record<string, any>[];
+    expect(rows.find((row) => row.output)?.metrics).toMatchObject({
+      usage_seconds: 0.5,
+    });
+  });
+
+  it("omits usage seconds for text analysis", async () => {
+    await deepgramChannels.analyze.invoke(
+      async () => ({ metadata: { duration: 1, request_id: "request" } }),
+      undefined,
+      [{ body: { text: "Hi" }, sentiment: true }],
+      {},
+    );
+    const rows = (await logger.drain()) as Record<string, any>[];
+    expect(rows.some((row) => row.metrics?.usage_seconds !== undefined)).toBe(
+      false,
+    );
+  });
+
   it("omits inline URLs when audio capture is disabled", async () => {
     vi.stubEnv("BRAINTRUST_CAPTURE_USER_AUDIO_ATTACHMENTS", "false");
     await deepgramChannels.transcribeUrl.invoke(

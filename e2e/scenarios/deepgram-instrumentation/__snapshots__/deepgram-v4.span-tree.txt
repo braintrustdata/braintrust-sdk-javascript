@@ -94,6 +94,9 @@ span_tree:
     │         "provider": "deepgram",
     │         "request_id": "<uuid:1>"
     │       }
+    │       metrics: {
+    │         "usage_seconds": 1.8111875
+    │       }
     ├── transcribe-stream
     │   metadata: {
     │     "operation": "transcribe",
@@ -178,6 +181,9 @@ span_tree:
     │         "model": "general-nova-3",
     │         "provider": "deepgram",
     │         "request_id": "<uuid:1>"
+    │       }
+    │       metrics: {
+    │         "usage_seconds": 1.8111875
     │       }
     ├── transcribe-url
     │   metadata: {
@@ -594,6 +600,9 @@ span_tree:
     │         "model": "general-nova-3",
     │         "provider": "deepgram",
     │         "request_id": "<uuid:1>"
+    │       }
+    │       metrics: {
+    │         "usage_seconds": 25.933313
     │       }
     ├── speech-stream
     │   metadata: {

@@ -90,6 +90,14 @@ function mediaAttachment(
 function mediaUsage(usage: unknown): Record<string, number> {
   if (!isObject(usage)) return {};
   const metrics: Record<string, number> = {};
+  // Duration-billed transcription models report metered audio seconds.
+  if (
+    usage.type === "duration" &&
+    typeof usage.seconds === "number" &&
+    Number.isFinite(usage.seconds) &&
+    usage.seconds >= 0
+  )
+    metrics.usage_seconds = usage.seconds;
   for (const [source, dest] of [
     ["input_tokens", "prompt_tokens"],
     ["output_tokens", "completion_tokens"],

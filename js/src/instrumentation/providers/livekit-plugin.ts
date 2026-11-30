@@ -112,7 +112,8 @@ const SPANS = new Map<string, { name: string; type: "task" | "llm" | "tool" }>([
   ["user_speaking", { name: "user_speech", type: "task" }],
   ["agent_speaking", { name: "agent_speech", type: "task" }],
   ["llm_node", { name: "llm_response", type: "task" }],
-  ["realtime_inference", { name: "livekit.realtime_inference", type: "llm" }],
+  // A realtime response's framework wrapper; its `livekit.llm_response` child owns usage.
+  ["realtime_inference", { name: "llm_response", type: "task" }],
   ["tts_node", { name: "tts", type: "task" }],
   ["function_tool", { name: "function_tool", type: "tool" }],
 ]);
@@ -121,17 +122,18 @@ const METRICS = {
   prompt_tokens: "gen_ai.usage.input_tokens",
   completion_tokens: "gen_ai.usage.output_tokens",
   completion_audio_tokens: "gen_ai.usage.audio.output_tokens",
-  cache_read_input_tokens: "gen_ai.usage.cache_read.input_tokens",
-  cache_creation_input_tokens: "gen_ai.usage.cache_write.input_tokens",
-  reasoning_tokens: "gen_ai.usage.reasoning.output_tokens",
+  prompt_cached_tokens: "gen_ai.usage.cache_read.input_tokens",
+  prompt_cache_creation_tokens: "gen_ai.usage.cache_write.input_tokens",
+  completion_reasoning_tokens: "gen_ai.usage.reasoning.output_tokens",
   prompt_audio_tokens: "gen_ai.usage.audio.input_tokens",
   time_to_first_token: "contrib.livekit.response.ttft",
 } as const;
-// Spans that report model usage. Realtime usage arrives on `realtime_inference`,
-// or on a `realtime_metrics` child when that span has already ended.
-const REALTIME_MODEL_SPANS = new Set([
-  "realtime_inference",
-  "realtime_metrics",
+// Native spans exported as `llm_response`.
+const MODEL_RESPONSES = new Set(["llm_node", "realtime_inference"]);
+// Native realtime usage and response identity, retained on the model span that owns them.
+const REALTIME_USAGE_FIELDS = new Set([
+  "contrib.livekit.realtime_model_metrics",
+  "gen_ai.response.id",
 ]);
 
 class LiveKitInstrumentationConsumer {
@@ -214,7 +216,10 @@ class LiveKitInstrumentationConsumer {
       runInstrumentation(() =>
         tracing.observeRealtimeUsage(self as AgentActivity, args[0]),
       );
-      return Reflect.apply(target, self, args);
+      // The response's speech and tool calls are produced within its generation.
+      return tracing.scope(args[0]?.inferenceSpan, () =>
+        Reflect.apply(target, self, args),
+      );
     });
     livekitChannels.pipeline.intercept((target, self, args) => {
       runInstrumentation(() => {
@@ -323,6 +328,13 @@ type Row = {
   id: string;
   name: string;
   span: Span;
+  /**
+   * The `llm` child of a framework response wrapper. It owns the response's
+   * usage, model identity, and native usage; the wrapper records only timing.
+   * Realtime usage arrives on `realtime_inference`, or on a `realtime_metrics`
+   * child when that span has already ended.
+   */
+  model?: Span;
   /** Set when this native span folds into an exported ancestor. */
   owner?: Row;
   parent?: Row;
@@ -550,7 +562,7 @@ class LiveKitTracing {
     const activity = this.realtimeActivities.get(realtime);
     const row = this.rowOf(activity?.realtimeSpans?.get(response.id));
     if (row?.name === "realtime_inference")
-      row.span.log({ metrics: { prompt_cached_audio_tokens: audio } });
+      row.model?.log({ metrics: { prompt_cached_audio_tokens: audio } });
   }
 
   /** Observe LiveKit's span API without installing or changing an OTel provider. */
@@ -756,6 +768,21 @@ class LiveKitTracing {
       events: [],
       status: { code: 0 },
     };
+    if (name === "realtime_inference" && args)
+      row.model = withInstrumentationContentPolicy(
+        this.policy(() => row),
+        () =>
+          row.span.startSpan(
+            withSpanInstrumentationName(
+              {
+                name: "livekit.llm_response",
+                type: "llm" as const,
+                startTime: start,
+              },
+              INSTRUMENTATION_NAMES.LIVEKIT,
+            ),
+          ),
+      );
     if (name === "agent_session") {
       const rows = new Map<string, Row>();
       const relationships = new Relationships();
@@ -775,7 +802,7 @@ class LiveKitTracing {
         this.piiAllowed(row),
       );
       row.span.log({
-        metadata: { ...audio.session(), "audio.schema.version": "3.1.0" },
+        metadata: audio.session(),
       });
       const transcripts: SessionState["transcripts"] = new Map();
       this.sessions.set(id, {
@@ -841,7 +868,11 @@ class LiveKitTracing {
         state.relationships.link(row.span, generator.span, "generated_by");
     }
     const current = scope?.row?.session === row.session ? scope.row : undefined;
-    if (name === "function_tool" && current?.name === "llm_node")
+    if (
+      name === "function_tool" &&
+      current &&
+      MODEL_RESPONSES.has(current.name)
+    )
       state.relationships.link(row.span, current.span, "requested_by");
     if (name === "agent_turn" && current?.name === "user_turn")
       row.replyTo = current.span.spanId;
@@ -881,6 +912,10 @@ class LiveKitTracing {
       row.status = { ...row.status, message: REDACTED_EXCEPTION_MESSAGE };
     const state = this.sessions.get(row.session);
     if (!row.owner) {
+      if (row.model) {
+        row.model.log(modelEvent(attrs));
+        row.model.end({ endTime: row.end });
+      }
       row.span.log(endEvent(row, attrs, events));
       if (state && row.name === "eou_wait") {
         const wait = this.waitEvent(row, native);
@@ -904,7 +939,8 @@ class LiveKitTracing {
         row.span.log({ metadata: participantIds(state, native) });
       row.span.end({ endTime: this.waitEnd(row) ?? row.end });
     } else if (row.name === "realtime_metrics") {
-      row.span.log(modelFields(attrs));
+      // Late reports belong to the model span that incurred the usage.
+      row.owner.model?.log(modelEvent(attrs));
     }
     row.attributes = new Map();
     row.events = [];
@@ -1248,7 +1284,7 @@ class LiveKitTracing {
     // A model response starts its own inference; its synthesis belongs to the reply's.
     const inference =
       found && found.name !== "tts_node"
-        ? { model: found.name === "llm_node" ? found : undefined }
+        ? { model: MODEL_RESPONSES.has(found.name) ? found : undefined }
         : (outer?.inference ?? (found ? { tts: [found] } : {}));
     return this.context.run(
       { native, row, inference, request: request ?? outer?.request },
@@ -2094,11 +2130,15 @@ function endEvent(
   attrs: Record<string, unknown>,
   events: Row["events"],
 ) {
-  const { metadata: model, metrics } = modelFields(attrs);
+  const { metadata: model } = modelFields(attrs);
   const toolName = attrs["contrib.livekit.function_tool.name"];
   return {
     metadata: {
-      ...metadataFields(attrs),
+      ...Object.fromEntries(
+        Object.entries(metadataFields(attrs)).filter(
+          ([key]) => !row.model || !REALTIME_USAGE_FIELDS.has(key),
+        ),
+      ),
       ...(events.length
         ? {
             "contrib.livekit.events": events.map((event) => ({
@@ -2112,7 +2152,6 @@ function endEvent(
         : {}),
       ...model,
     },
-    ...(REALTIME_MODEL_SPANS.has(row.name) ? { metrics } : {}),
     ...(typeof toolName === "string"
       ? { span_attributes: { name: toolName, type: "tool" as const } }
       : {}),
@@ -2289,6 +2328,20 @@ function messages(value: unknown): Message[] | undefined {
       ? [{ role: item.role, content: text(item.content) || null }]
       : [];
   });
+}
+
+/** A model span's usage, identity, and native usage fields. */
+function modelEvent(attrs: Record<string, unknown>) {
+  const { metrics, metadata } = modelFields(attrs);
+  return {
+    metrics,
+    metadata: {
+      ...metadata,
+      ...Object.fromEntries(
+        Object.entries(attrs).filter(([key]) => REALTIME_USAGE_FIELDS.has(key)),
+      ),
+    },
+  };
 }
 
 function modelFields(attrs: Record<string, unknown>) {
