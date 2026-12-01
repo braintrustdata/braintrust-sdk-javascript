@@ -1,3 +1,4 @@
+import { pickExtractionProperties } from "./extraction-properties";
 import { serviceTierMetadata } from "../core/service-tier";
 import { aiSDKServiceTierMetadata } from "./ai-sdk-service-tier";
 import { traceAISDKCodeMode } from "./ai-sdk-code-mode";
@@ -282,7 +283,7 @@ class AISDKInstrumentationConsumer {
                   resolveDenyOutputPaths(event, denyOutputPaths),
                 ),
           extractMetrics: (result) => extractTokenMetrics(result),
-          extractMetadata: (result) => extractGatewayRoutingInfo(result),
+          extractMetadata: extractionResultMetadata,
         },
       ),
     );
@@ -1024,10 +1025,20 @@ function interceptAISDKEvaluate(defaultDenyOutputPaths: string[]): () => void {
 export function processAISDKExtractionInput(params: AISDKExtractionInput) {
   return prepareTypedAttachments({
     state: params.state,
-    fields: addFieldIds(params.fields),
-    referenceDate: params.referenceDate,
-    reasoning: params.reasoning,
-    maxOutputTokens: params.maxOutputTokens,
+    fields: Object.entries(params.fields).map(([id, field]) => ({
+      id,
+      ...pickExtractionProperties(field, [
+        "type",
+        "instructions",
+        "unit",
+        "integer",
+        "decimals",
+        "items",
+      ]),
+    })),
+    ...(params.referenceDate !== undefined
+      ? { reference_date: params.referenceDate }
+      : {}),
   });
 }
 
@@ -1035,7 +1046,57 @@ export function processAISDKExtractionOutput(
   result: AISDKExtractionResult,
   denyOutputPaths: string[],
 ) {
-  return omit({ answers: addFieldIds(result.answers) }, denyOutputPaths);
+  const answers = Object.entries(result.answers).map(([id, answer]) => {
+    const properties = pickExtractionProperties(answer, [
+      "type",
+      "value",
+      "confidence",
+    ]);
+    if (!isObject(answer)) return { id, ...properties };
+    if (answer.pNull !== undefined) properties.p_null = answer.pNull;
+    if (answer.type === "list") {
+      if (answer.items !== undefined) {
+        properties.items = Array.isArray(answer.items)
+          ? answer.items.map((item) => {
+              if (!isObject(item)) return item;
+              return {
+                ...pickExtractionProperties(item, ["confidence"]),
+                ...(item.source !== undefined
+                  ? { source: extractionSource(item.source) }
+                  : {}),
+              };
+            })
+          : answer.items;
+      }
+    } else {
+      if (answer.guess !== undefined) properties.guess = answer.guess;
+      if (answer.source !== undefined)
+        properties.source = extractionSource(answer.source);
+    }
+    return { id, ...properties };
+  });
+  return omit({ answers }, denyOutputPaths);
+}
+
+function extractionSource(source: unknown): unknown {
+  if (!isObject(source)) return source;
+  return pickExtractionProperties(
+    source,
+    source.type === "file"
+      ? ["type", "part"]
+      : ["type", "part", "start", "end"],
+  );
+}
+
+export function extractionResultMetadata(result: AISDKExtractionResult) {
+  const routing = extractGatewayRoutingInfo(result);
+  const modelId = routing?.model ?? result.response?.modelId;
+  return {
+    ...(typeof modelId === "string"
+      ? { model: serializeModelWithProvider(modelId).model }
+      : {}),
+    ...(routing?.provider ? { provider: routing.provider } : {}),
+  };
 }
 
 /** Keep the decision envelope intact; automatic uploads run after customizers. */
@@ -1044,7 +1105,7 @@ export function processAISDKDecisionInput(
 ) {
   return prepareTypedAttachments({
     state: params.state,
-    questions: addFieldIds(params.questions),
+    questions: addEvaluationIds(params.questions),
   }) as { state: unknown; questions: unknown };
 }
 
@@ -1070,7 +1131,7 @@ export function processAISDKDecisionResult(
   return {
     output: prepareTypedAttachments(
       omit(
-        { answers: addFieldIds(value.answers, confidence) },
+        { answers: addEvaluationIds(value.answers, confidence) },
         denyOutputPaths,
       ),
     ),
@@ -1083,7 +1144,10 @@ export function processAISDKDecisionResult(
   };
 }
 
-function addFieldIds(value: unknown, confidence: unknown = undefined): unknown {
+function addEvaluationIds(
+  value: unknown,
+  confidence: unknown = undefined,
+): unknown {
   if (!isObject(value)) {
     return value;
   }
@@ -4970,7 +5034,7 @@ function parseGatewayModelString(modelString: string): {
   return { model: modelString };
 }
 
-export function extractGatewayRoutingInfo(result: AISDKResult): {
+function extractGatewayRoutingInfo(result: AISDKResult): {
   model?: string;
   provider?: string;
 } | null {

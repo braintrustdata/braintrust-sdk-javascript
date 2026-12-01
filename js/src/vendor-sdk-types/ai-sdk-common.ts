@@ -83,8 +83,6 @@ export interface AISDKExtractionInput {
   state: unknown;
   fields: Record<string, unknown>;
   referenceDate?: string;
-  maxOutputTokens?: number;
-  reasoning?: string;
 }
 
 export interface AISDKExtractParams extends AISDKExtractionInput {

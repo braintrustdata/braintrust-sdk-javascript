@@ -27,21 +27,44 @@ test("keeps list and missing answers and omits inline document bytes", async () 
         data: new Uint8Array([1, 2]),
         mediaType: "application/pdf",
       },
+      { type: "text", text: "A😀" },
     ],
+    referenceDate: "2026-12-01",
+    reasoning: "low",
+    maxOutputTokens: 10,
     fields: {
       contacts: { type: "list", items: "text" },
-      vendor: { type: "text" },
+      vendor: {
+        type: "text",
+        private: "private",
+        instructions: { example: "data:image/png;base64,AQID" },
+      },
     },
     headers: { authorization: "private" },
   };
   const result = {
+    response: { modelId: "scaledown/resolved-model" },
     answers: {
       contacts: {
         type: "list",
-        value: ["Ana"],
-        items: [{ value: "Ana", confidence: 0.9 }],
+        value: ["Ana", "Bo", "Jo"],
+        items: [
+          {
+            value: "private",
+            confidence: 0,
+            source: { type: "file", part: 0, private: "private" },
+          },
+          {},
+          { source: null },
+        ],
       },
-      vendor: { type: "text", value: null },
+      vendor: {
+        type: "text",
+        value: null,
+        pNull: 0,
+        guess: "A😀",
+        source: { type: "text", part: 1, start: 0, end: 3 },
+      },
     },
   };
   const promise = Promise.resolve(result);
@@ -52,17 +75,47 @@ test("keeps list and missing answers and omits inline document bytes", async () 
   expect(extract.mock.calls[0][0]).toBe(params);
   const [span] = await logger.drain();
   expect(span).toMatchObject({
+    metadata: { model: "resolved-model" },
     input: {
+      reference_date: "2026-12-01",
+      fields: [
+        { id: "contacts", type: "list", items: "text" },
+        { id: "vendor", type: "text", instructions: { example: "<omitted>" } },
+      ],
       state: [
         { type: "file", data: "<omitted>", mediaType: "application/pdf" },
+        { type: "text", text: "A😀" },
       ],
     },
     output: {
       answers: [
-        { ...result.answers.contacts, id: "contacts" },
-        { ...result.answers.vendor, id: "vendor" },
+        {
+          type: "list",
+          id: "contacts",
+          value: ["Ana", "Bo", "Jo"],
+          items: [
+            { confidence: 0, source: { type: "file", part: 0 } },
+            {},
+            { source: null },
+          ],
+        },
+        {
+          type: "text",
+          id: "vendor",
+          value: null,
+          guess: "A😀",
+          p_null: 0,
+          source: { type: "text", part: 1, start: 0, end: 3 },
+        },
       ],
     },
   });
-  expect(JSON.stringify(span)).not.toContain("private");
+  for (const key of [
+    "private",
+    "referenceDate",
+    "maxOutputTokens",
+    "reasoning",
+    "pNull",
+  ])
+    expect(JSON.stringify(span)).not.toContain(key);
 });

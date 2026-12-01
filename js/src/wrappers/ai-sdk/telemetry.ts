@@ -28,7 +28,7 @@ import {
   DEFAULT_DENY_OUTPUT_PATHS,
   extractWorkflowMetadataFromCallParams,
   extractTokenMetrics,
-  extractGatewayRoutingInfo,
+  extractionResultMetadata,
   processAISDKCallInput,
   processAISDKExtractionInput,
   processAISDKExtractionOutput,
@@ -502,7 +502,7 @@ export function braintrustAISDKTelemetry(): any {
               }
             : {}),
           metrics: extractTokenMetrics(result),
-          metadata: extractGatewayRoutingInfo(result) ?? undefined,
+          metadata: extractionResultMetadata(result),
         });
         state.span.end();
         deleteOperation(state.operationKey);
