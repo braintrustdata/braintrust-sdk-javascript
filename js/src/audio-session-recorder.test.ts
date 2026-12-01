@@ -45,7 +45,7 @@ test("describes a session without audio: schema, sources and timeline, and no fi
     onFile,
   });
   expect(audioSession.session()).toEqual({
-    "audio.schema.version": "3.0.0",
+    "audio.schema.version": "3.2.0",
     "audio.sources": SOURCES,
     "audio.timeline": { origin_unix_ms: 5 },
   });

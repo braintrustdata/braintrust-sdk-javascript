@@ -219,6 +219,23 @@ describe("ElevenLabs instrumentation", () => {
     },
   );
 
+  it("records speech-to-text audio duration as metered usage seconds", async () => {
+    await elevenLabsChannels.transcribe.invoke(
+      async () => ({
+        text: "Hello",
+        languageCode: "en",
+        audioDurationSecs: 1.5325,
+      }),
+      undefined,
+      [{ modelId: "scribe_v2", cloudStorageUrl: "https://example.com/a.wav" }],
+      {},
+    );
+    const rows = (await logger.drain()) as Record<string, any>[];
+    expect(rows.find((row) => row.output)?.metrics).toMatchObject({
+      usage_seconds: 1.5325,
+    });
+  });
+
   it("copies Node audio before data listeners mutate chunks", async () => {
     const stream = Readable.from([Buffer.from([1, 2, 3])]);
     await elevenLabsChannels.convert.invoke(

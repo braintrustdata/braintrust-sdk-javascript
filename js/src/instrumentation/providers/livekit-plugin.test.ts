@@ -175,7 +175,7 @@ test.each([
     session.end();
 
     const { one } = await rows();
-    const metrics = one("livekit.realtime_inference").metrics;
+    const metrics = one("livekit.llm_response").metrics;
     if (expected === undefined) {
       expect(metrics).not.toHaveProperty("prompt_cached_audio_tokens");
     } else {
@@ -236,9 +236,17 @@ describe("tracing", () => {
 
     const { one } = await rows();
     const turnRow = one("agent_turn");
-    const modelRow = one("livekit.realtime_inference");
-    expect(modelRow).toMatchObject({
+    const wrapper = one("llm_response");
+    const modelRow = one("livekit.llm_response");
+    expect(wrapper).toMatchObject({
       span_parents: [turnRow.span_id],
+      span_attributes: { type: "task" },
+      metadata: { model: "gpt-realtime", provider: "openai" },
+    });
+    // The wrapper records its own timing, not usage.
+    expect(Object.keys(wrapper.metrics ?? {}).sort()).toEqual(["end", "start"]);
+    expect(modelRow).toMatchObject({
+      span_parents: [wrapper.span_id],
       span_attributes: { type: "llm" },
       metrics: {
         prompt_tokens: 10,
@@ -454,7 +462,7 @@ describe("tracing", () => {
     for (const span of [agent, root]) span.end([3, 0]);
 
     const { named, one } = await rows();
-    expect(named("livekit.realtime_inference")).toMatchObject([
+    expect(named("livekit.llm_response")).toMatchObject([
       {
         metrics: {
           prompt_tokens: 40,
@@ -462,7 +470,7 @@ describe("tracing", () => {
           tokens: 47,
           prompt_audio_tokens: 30,
           completion_audio_tokens: 5,
-          cache_read_input_tokens: 0,
+          prompt_cached_tokens: 0,
         },
         metadata: { model: "gpt-realtime-mini", provider: "openai" },
       },
@@ -481,8 +489,118 @@ describe("tracing", () => {
       },
     ]);
     expect(named("livekit.realtime_metrics")).toHaveLength(0);
+    for (const wrapper of named("llm_response")) {
+      expect(wrapper.span_attributes.type).toBe("task");
+      expect(wrapper.metrics.prompt_tokens).toBeUndefined();
+    }
     expect(one("agent_turn").metrics.prompt_audio_tokens).toBeUndefined();
     expect(one("agent_turn").metrics.completion_audio_tokens).toBeUndefined();
+  });
+
+  test("realtime responses keep native usage and canonical cache and reasoning metrics on the model span", async () => {
+    const native = JSON.stringify({ type: "realtime_model_metrics" });
+    const root = start("agent_session");
+    const agent = start("agent_turn", root);
+    const inference = start("realtime_inference", agent, {
+      "gen_ai.request.model": "gpt-realtime-mini",
+      "gen_ai.provider.name": "openai",
+    });
+    inference.setAttributes({
+      "lk.realtime_model_metrics": native,
+      "gen_ai.response.id": "resp-1",
+      "gen_ai.usage.input_tokens": 20,
+      "gen_ai.usage.output_tokens": 6,
+      "gen_ai.usage.cache_read.input_tokens": 12,
+      "gen_ai.usage.cache_write.input_tokens": 0,
+      "gen_ai.usage.reasoning.output_tokens": 2,
+    });
+    inference.end([2, 0]);
+    for (const span of [agent, root]) span.end([3, 0]);
+
+    const { one } = await rows();
+    const wrapper = one("llm_response");
+    const model = one("livekit.llm_response");
+    expect(model.metrics).toMatchObject({
+      prompt_tokens: 20,
+      completion_tokens: 6,
+      tokens: 26,
+      prompt_cached_tokens: 12,
+      prompt_cache_creation_tokens: 0,
+      completion_reasoning_tokens: 2,
+      end: 2,
+    });
+    for (const legacy of [
+      "cache_read_input_tokens",
+      "cache_creation_input_tokens",
+      "reasoning_tokens",
+    ])
+      expect(model.metrics).not.toHaveProperty(legacy);
+    expect(model.metadata).toMatchObject({
+      model: "gpt-realtime-mini",
+      provider: "openai",
+      "contrib.livekit.realtime_model_metrics": native,
+      "gen_ai.response.id": "resp-1",
+    });
+    expect(wrapper.metadata).not.toHaveProperty(
+      "contrib.livekit.realtime_model_metrics",
+    );
+    expect(wrapper.metadata).not.toHaveProperty("gen_ai.response.id");
+  });
+
+  test.each(["exception", "status"] as const)(
+    "realtime request failures reported by %s appear on the model span",
+    async (path) => {
+      const root = start("agent_session");
+      const agent = start("agent_turn", root);
+      const inference = start("realtime_inference", agent);
+      if (path === "exception")
+        inference.recordException(new Error("realtime request failed"));
+      else inference.setStatus({ code: 2, message: "realtime request failed" });
+      inference.end([2, 0]);
+      for (const span of [agent, root]) span.end([3, 0]);
+
+      const { all } = await rows();
+      const errorOf = (name: string) =>
+        all.find(
+          (row) =>
+            row.span_attributes?.name === name && row.error !== undefined,
+        )?.error;
+      for (const name of ["llm_response", "livekit.llm_response"])
+        expect(String(errorOf(name)), name).toContain(
+          "realtime request failed",
+        );
+    },
+  );
+
+  test("realtime speech and tool calls link to the response that generated them", async () => {
+    const root = start("agent_session");
+    const agent = start("agent_turn", root);
+    const inference = start("realtime_inference", agent);
+    let speech!: NativeSpan;
+    let tool!: NativeSpan;
+    tracing.scope(inference, () => {
+      speech = start("agent_speaking", agent);
+      tool = start("function_tool", agent, {
+        "lk.function_tool.name": "lookup_order",
+      });
+    });
+    for (const span of [tool, speech, inference, agent, root]) span.end([3, 0]);
+
+    const { one } = await rows();
+    const response = one("llm_response");
+    const linked = (row: any, type: string) =>
+      (row.metadata?.links ?? [])
+        .filter(
+          (link: any) =>
+            link.attributes["braintrust.relationship.type"] === type,
+        )
+        .map((link: any) => link.context.spanId);
+    expect(linked(one("agent_speech"), "generated_by")).toEqual([
+      response.span_id,
+    ]);
+    expect(linked(one("lookup_order"), "requested_by")).toEqual([
+      response.span_id,
+    ]);
   });
 
   test("links requests, tool results, transcribed context and generated speech", async () => {
@@ -1405,7 +1523,7 @@ describe("eou_wait audio schema", () => {
     expect(one("eou_wait").metadata).not.toHaveProperty(
       "eou.detection_methods",
     );
-    expect(one("session").metadata["audio.schema.version"]).toBe("3.1.0");
+    expect(one("session").metadata["audio.schema.version"]).toBe("3.2.0");
   });
 
   test("resume then later pause commits; rearms and speculative work do not create or end waits", async () => {
@@ -2394,7 +2512,7 @@ describe("recording", () => {
     await playOneFrame(sink, origin);
     // The session is still described; no audio is recorded.
     expect((await close()).audio).toEqual({
-      "schema.version": "3.1.0",
+      "schema.version": "3.2.0",
       sources: SESSION_SOURCES,
       timeline: { origin_unix_ms: origin },
     });
@@ -3375,7 +3493,7 @@ describe("recording files", () => {
   test("empty calls publish sources and timeline without segments or attachments", async () => {
     const { r, audio, origin, finish, files } = recording();
     expect(audio.session()).toEqual({
-      "audio.schema.version": "3.0.0",
+      "audio.schema.version": "3.2.0",
       "audio.sources": SESSION_SOURCES,
       "audio.timeline": { origin_unix_ms: origin },
     });

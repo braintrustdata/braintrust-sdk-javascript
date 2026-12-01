@@ -1750,7 +1750,7 @@
         }
       },
       "metadata": {
-        "audio.schema.version": "3.1.0",
+        "audio.schema.version": "3.2.0",
         "audio.segments": {
           "part-0": {
             "attachment": {

@@ -1,7 +1,7 @@
 span_tree:
 └── session [task]
     metadata: {
-      "audio.schema.version": "3.1.0",
+      "audio.schema.version": "3.2.0",
       "audio.sources": {
         "agent-output": {
           "label": "Agent audio"

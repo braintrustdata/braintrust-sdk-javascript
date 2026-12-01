@@ -21,6 +21,7 @@ export interface ElevenLabsTranscription {
   languageCode?: string;
   words?: unknown[];
   transcripts?: ElevenLabsTranscription[];
+  audioDurationSecs?: number;
 }
 
 export interface ElevenLabsTimestampAudio {

@@ -132,6 +132,12 @@ export function registerElevenLabsInstrumentation(): void {
                     : undefined),
               },
             },
+            // Speech-to-text is metered by the processed audio duration.
+            ...(typeof result.audioDurationSecs === "number" &&
+            Number.isFinite(result.audioDurationSecs) &&
+            result.audioDurationSecs >= 0
+              ? { metrics: { usage_seconds: result.audioDurationSecs } }
+              : {}),
           });
           finish();
         },

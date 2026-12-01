@@ -74,7 +74,7 @@ it("preserves native promise identity and provider failures", async () => {
   );
 });
 
-it("captures streamed transcripts, omitting invented usage and control-event TTFT", async () => {
+it("captures streamed transcripts and metered duration, omitting control-event TTFT", async () => {
   async function* events() {
     yield { type: "transcript.started" };
     yield { type: "transcript.text.delta", delta: "hel" };
@@ -110,6 +110,9 @@ it("captures streamed transcripts, omitting invented usage and control-event TTF
     rows.some((row) => row.metrics?.time_to_first_token !== undefined),
   ).toBe(true);
   expect(rows.some((row) => row.metrics?.seconds !== undefined)).toBe(false);
+  expect(rows.find((row) => row.metrics?.usage_seconds)?.metrics).toMatchObject(
+    { usage_seconds: 5 },
+  );
 });
 
 it("does not upload incomplete speech and preserves response identity", async () => {
