@@ -28,7 +28,10 @@ import {
   DEFAULT_DENY_OUTPUT_PATHS,
   extractWorkflowMetadataFromCallParams,
   extractTokenMetrics,
+  extractGatewayRoutingInfo,
   processAISDKCallInput,
+  processAISDKExtractionInput,
+  processAISDKExtractionOutput,
   processAISDKDecisionInput,
   processAISDKDecisionResult,
   processAISDKEmbeddingOutput,
@@ -40,6 +43,7 @@ import {
 } from "../../instrumentation/providers/ai-sdk-instrumentation";
 import type {
   AISDKCallParams,
+  AISDKExtractionResult,
   AISDKEvaluationResult,
   AISDKEmbeddingResult,
   AISDKModel,
@@ -48,6 +52,7 @@ import type {
 } from "../../vendor-sdk-types/ai-sdk";
 import type {
   AISDKV7LanguageModelCallStartEvent,
+  AISDKV7ExtractionStartEvent,
   AISDKV7DecisionStartEvent,
   AISDKV7OperationEvent,
   AISDKV7ProviderToolPart,
@@ -485,6 +490,25 @@ export function braintrustAISDKTelemetry(): any {
         return;
       }
 
+      if (state.operationName === "extract") {
+        const result = event as AISDKV7OperationEvent & AISDKExtractionResult;
+        state.span.log({
+          ...(state.recordOutputs !== false && shouldRecordOutputs(event)
+            ? {
+                output: processAISDKExtractionOutput(
+                  result,
+                  DEFAULT_DENY_OUTPUT_PATHS,
+                ),
+              }
+            : {}),
+          metrics: extractTokenMetrics(result),
+          metadata: extractGatewayRoutingInfo(result) ?? undefined,
+        });
+        state.span.end();
+        deleteOperation(state.operationKey);
+        return;
+      }
+
       if (state.operationName === "evaluate") {
         const { output, ...resultLog } = processAISDKDecisionResult(
           event as AISDKV7OperationEvent & AISDKEvaluationResult,
@@ -544,24 +568,34 @@ export function braintrustAISDKTelemetry(): any {
     });
   };
 
-  const onDecisionStart = (event: AISDKV7DecisionStartEvent) => {
+  const onTypedStart = (
+    event: AISDKV7OperationEvent,
+    operationName: "extract" | "evaluate",
+    input: () => unknown,
+  ) => {
     if (isAutoInstrumentationSuppressed()) return;
-    runSafely("onDecisionStart", () => {
-      // Keep question span names stable across the evaluate -> decide rename.
-      const operationKey = createOperationKey(event, "evaluate");
+    runSafely(operationName, () => {
+      const operationKey = createOperationKey(event, operationName);
       const span = startSpan(
         withSpanInstrumentationName(
           {
-            name: "evaluate",
-            spanAttributes: { type: "question" },
+            name: operationName,
+            spanAttributes: {
+              type:
+                operationName === "extract"
+                  ? SpanTypeAttribute.EXTRACTION
+                  : "question",
+            },
             event: {
-              ...(shouldRecordInputs(event)
-                ? { input: processAISDKDecisionInput(event) }
-                : {}),
+              ...(shouldRecordInputs(event) ? { input: input() } : {}),
               metadata: {
                 ...createAISDKIntegrationMetadata(),
-                model: event.modelId,
-                provider: event.provider,
+                ...(operationName === "extract"
+                  ? serializeModelWithProvider({
+                      modelId: event.modelId,
+                      provider: event.provider,
+                    })
+                  : { model: event.modelId, provider: event.provider }),
               },
             },
           },
@@ -571,7 +605,7 @@ export function braintrustAISDKTelemetry(): any {
       registerOperation({
         callId: event.callId,
         operationKey,
-        operationName: "evaluate",
+        operationName,
         ownsSpan: true,
         span,
         hadModelChild: false,
@@ -584,7 +618,14 @@ export function braintrustAISDKTelemetry(): any {
     });
   };
 
+  // Keep question span names stable across the evaluate -> decide rename.
+  const onDecisionStart = (event: AISDKV7DecisionStartEvent) =>
+    onTypedStart(event, "evaluate", () => processAISDKDecisionInput(event));
+
   return {
+    experimental_onExtractStart: (event: AISDKV7ExtractionStartEvent) =>
+      onTypedStart(event, "extract", () => processAISDKExtractionInput(event)),
+    experimental_onExtractEnd: onEnd,
     [BRAINTRUST_AI_SDK_V7_TELEMETRY]: true,
     experimental_onEvaluateStart: onDecisionStart,
     experimental_onEvaluateEnd: onEnd,

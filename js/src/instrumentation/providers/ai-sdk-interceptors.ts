@@ -6,6 +6,8 @@ import type {
   AISDKCallParams,
   AISDKEmbedParams,
   AISDKEmbeddingResult,
+  AISDKExtractParams,
+  AISDKExtractionResult,
   AISDKEvaluateParams,
   AISDKEvaluationResult,
   AISDKGenerateImageParams,
@@ -62,6 +64,11 @@ export const aiSDKChannels = defineInterceptor("ai", {
   >({
     channelName: "model.doStream",
   }),
+  extract: channel<
+    [AISDKExtractParams],
+    PromiseLike<AISDKExtractionResult>,
+    AISDKChannelContext
+  >({ channelName: "extract" }),
   evaluate: channel<
     [AISDKEvaluateParams],
     PromiseLike<AISDKEvaluationResult>,

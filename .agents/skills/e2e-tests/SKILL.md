@@ -18,7 +18,7 @@ Read first:
 
 ## Workflow
 
-1. Start from the closest existing scenario and keep its structure unless the new case clearly needs a new pattern.
+1. Look for an existing scenario that covers the provider, integration, or feature. Add new tests and cases to its runner, assertions, and version matrix when available. Create a scenario directory only when no existing scenario fits.
 2. Default to module-scope setup with `prepareScenarioDir({ scenarioDir: resolveScenarioDir(import.meta.url) })`. This copies the scenario into an isolated temp directory and installs any scenario-local dependencies before the test bodies run.
 3. Use `withScenarioHarness(...)` for every scenario test. Pick the runner that matches the real entrypoint:
    - `runScenarioDir()` for default `tsx`-driven TypeScript scenarios

@@ -1,4 +1,7 @@
 import type {
+  AISDKExtractParams,
+  AISDKExtractionResult,
+  AISDKExtractionInput,
   AISDKEvaluateParams,
   AISDKEvaluationResult,
   AISDKAgentClass,
@@ -42,6 +45,9 @@ import type {
 export type AISDK = AISDKNamespaceBase;
 
 export type {
+  AISDKExtractParams,
+  AISDKExtractionResult,
+  AISDKExtractionInput,
   AISDKEvaluateParams,
   AISDKEvaluationResult,
   AISDKAgentClass,

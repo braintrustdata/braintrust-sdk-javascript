@@ -79,6 +79,8 @@ import type {
   AISDK,
   AISDKCallParams,
   AISDKEmbedParams,
+  AISDKExtractionInput,
+  AISDKExtractionResult,
   AISDKEvaluateParams,
   AISDKEvaluationResult,
   AISDKEmbeddingResult,
@@ -186,6 +188,8 @@ const AI_SDK_V7_TELEMETRY_CALLBACKS = [
   "onEmbedEnd",
   "onRerankStart",
   "onRerankEnd",
+  "experimental_onExtractStart",
+  "experimental_onExtractEnd",
   "experimental_onEvaluateStart",
   "experimental_onEvaluateEnd",
   "experimental_onDecideStart",
@@ -251,6 +255,37 @@ class AISDKInstrumentationConsumer {
     );
     interceptAISDKV7TelemetryDispatcher();
     interceptAISDKEvaluate(denyOutputPaths);
+    aiSDKChannels.extract.intercept((target, receiver, args, additional) =>
+      traceAsyncCall<typeof aiSDKChannels.extract>(
+        () =>
+          runWithAutoInstrumentationSuppressed(() =>
+            Reflect.apply(target, receiver, args),
+          ),
+        { ...additional, arguments: args, self: receiver },
+        {
+          instrumentationName: INSTRUMENTATION_NAMES.AI_SDK,
+          name: "extract",
+          type: SpanTypeAttribute.EXTRACTION,
+          shouldTrace: () => args[0].telemetry?.isEnabled !== false,
+          extractInput: ([params]) => ({
+            input:
+              params.telemetry?.recordInputs === false
+                ? undefined
+                : processAISDKExtractionInput(params),
+            metadata: extractBaseMetadata(params.model),
+          }),
+          extractOutput: (result, event) =>
+            args[0].telemetry?.recordOutputs === false
+              ? undefined
+              : processAISDKExtractionOutput(
+                  result,
+                  resolveDenyOutputPaths(event, denyOutputPaths),
+                ),
+          extractMetrics: (result) => extractTokenMetrics(result),
+          extractMetadata: (result) => extractGatewayRoutingInfo(result),
+        },
+      ),
+    );
     interceptAISDKModelGenerate(denyOutputPaths);
     interceptAISDKModelStream(denyOutputPaths);
     subscribeToHarnessAgentCreateSession();
@@ -986,13 +1021,30 @@ function interceptAISDKEvaluate(defaultDenyOutputPaths: string[]): () => void {
   );
 }
 
+export function processAISDKExtractionInput(params: AISDKExtractionInput) {
+  return prepareTypedAttachments({
+    state: params.state,
+    fields: addFieldIds(params.fields),
+    referenceDate: params.referenceDate,
+    reasoning: params.reasoning,
+    maxOutputTokens: params.maxOutputTokens,
+  });
+}
+
+export function processAISDKExtractionOutput(
+  result: AISDKExtractionResult,
+  denyOutputPaths: string[],
+) {
+  return omit({ answers: addFieldIds(result.answers) }, denyOutputPaths);
+}
+
 /** Keep the decision envelope intact; automatic uploads run after customizers. */
 export function processAISDKDecisionInput(
   params: Pick<AISDKEvaluateParams, "state" | "questions">,
 ) {
   return prepareTypedAttachments({
     state: params.state,
-    questions: addEvaluationIds(params.questions),
+    questions: addFieldIds(params.questions),
   }) as { state: unknown; questions: unknown };
 }
 
@@ -1018,7 +1070,7 @@ export function processAISDKDecisionResult(
   return {
     output: prepareTypedAttachments(
       omit(
-        { answers: addEvaluationIds(value.answers, confidence) },
+        { answers: addFieldIds(value.answers, confidence) },
         denyOutputPaths,
       ),
     ),
@@ -1031,10 +1083,7 @@ export function processAISDKDecisionResult(
   };
 }
 
-function addEvaluationIds(
-  value: unknown,
-  confidence: unknown = undefined,
-): unknown {
+function addFieldIds(value: unknown, confidence: unknown = undefined): unknown {
   if (!isObject(value)) {
     return value;
   }
@@ -4921,7 +4970,7 @@ function parseGatewayModelString(modelString: string): {
   return { model: modelString };
 }
 
-function extractGatewayRoutingInfo(result: AISDKResult): {
+export function extractGatewayRoutingInfo(result: AISDKResult): {
   model?: string;
   provider?: string;
 } | null {

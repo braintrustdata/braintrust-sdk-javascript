@@ -3175,6 +3175,94 @@ span_tree:
     │             "toolCallId": "<toolCallId:1>",
     │             "toolName": "web_search"
     │           }
+    ├── ai-sdk-wrapped-extract-operation
+    │   metadata: {
+    │     "operation": "wrapped-extract",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── extract [extraction]
+    │       input: {
+    │         "fields": [
+    │           {
+    │             "instructions": "The invoice number",
+    │             "type": "text"
+    │           }
+    │         ],
+    │         "state": "Invoice number: INV-2041."
+    │       }
+    │       output: {
+    │         "answers": [
+    │           {
+    │             "confidence": 1,
+    │             "source": {
+    │               "end": 0,
+    │               "part": 0,
+    │               "start": 0,
+    │               "type": "text"
+    │             },
+    │             "type": "text",
+    │             "value": "INV-2041"
+    │           }
+    │         ]
+    │       }
+    │       metadata: {
+    │         "braintrust": {
+    │           "integration_name": "ai-sdk",
+    │           "sdk_language": "typescript"
+    │         },
+    │         "model": "extract-1",
+    │         "provider": "scaledown"
+    │       }
+    │       metrics: {
+    │         "completion_tokens": 0,
+    │         "estimated_cost": 0.00001045,
+    │         "prompt_tokens": 209,
+    │         "tokens": 209
+    │       }
+    ├── ai-sdk-extract-operation
+    │   metadata: {
+    │     "operation": "extract",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── extract [extraction]
+    │       input: {
+    │         "fields": [
+    │           {
+    │             "instructions": "The invoice number",
+    │             "type": "text"
+    │           }
+    │         ],
+    │         "state": "Invoice number: INV-2041."
+    │       }
+    │       output: {
+    │         "answers": [
+    │           {
+    │             "confidence": 1,
+    │             "source": {
+    │               "end": 0,
+    │               "part": 0,
+    │               "start": 0,
+    │               "type": "text"
+    │             },
+    │             "type": "text",
+    │             "value": "INV-2041"
+    │           }
+    │         ]
+    │       }
+    │       metadata: {
+    │         "braintrust": {
+    │           "integration_name": "ai-sdk",
+    │           "sdk_language": "typescript"
+    │         },
+    │         "model": "extract-1",
+    │         "provider": "scaledown"
+    │       }
+    │       metrics: {
+    │         "completion_tokens": 0,
+    │         "estimated_cost": 0.00001045,
+    │         "prompt_tokens": 209,
+    │         "tokens": 209
+    │       }
     ├── ai-sdk-evaluate-operation
     │   metadata: {
     │     "operation": "evaluate",

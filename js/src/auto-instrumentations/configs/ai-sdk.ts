@@ -37,6 +37,19 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
     },
     functionQuery: { functionName: "runCodeMode" },
   },
+  // Extraction gained telemetry callbacks in 7.0.178.
+  {
+    channelName: aiSDKChannels.extract.channelName,
+    module: {
+      name: "ai",
+      versionRange: ">=7.0.176 <7.0.178",
+      filePath: "dist/index.js",
+    },
+    functionQuery: {
+      functionName: "experimental_extract",
+      isExportAlias: true,
+    },
+  },
   // Older evaluation releases have no telemetry callbacks. Newer versions use
   // the telemetry dispatcher below, including the renamed decision API.
   {
