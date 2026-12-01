@@ -1,11 +1,15 @@
 import { registerInstrumentation } from "../instrumentation/registrations/livekit";
 /* eslint-disable @typescript-eslint/consistent-type-assertions -- vendored LiveKit boundaries. */
 import { debugLogger } from "../debug-logger";
-import { livekitChannels } from "../instrumentation/providers/livekit-interceptors";
+import {
+  livekitChannels,
+  livekitOpenAIChannels,
+} from "../instrumentation/providers/livekit-interceptors";
 import type {
   AgentActivity,
   AgentSession,
   LiveKitModule,
+  LiveKitOpenAIPlugin,
 } from "../vendor-sdk-types/livekit";
 
 const wrapped = Symbol.for("braintrust.livekit.wrapped");
@@ -37,10 +41,6 @@ function wrapMethod<Args extends unknown[], Result>(
 
 function wrapActivity(activity: AgentActivity | undefined) {
   if (!activity) return;
-  if (activity.agent) {
-    wrapMethod(activity.agent, "llmNode", livekitChannels.inference);
-    wrapMethod(activity.agent, "ttsNode", livekitChannels.inference);
-  }
   // The recognizer exists once the activity starts, before it receives audio.
   wrapMethod(activity, "attachAudioInput", livekitChannels.input, () => {
     if (activity.audioRecognition) {
@@ -88,16 +88,69 @@ function wrapActivity(activity: AgentActivity | undefined) {
 function wrapSession(session: AgentSession): AgentSession {
   wrapMethod(session, "_startImpl", livekitChannels.start);
   wrapMethod(session, "closeImpl", livekitChannels.close);
-  // AgentActivity is not exported. LiveKit reports each new activity's handoff
-  // item through _conversationItemAdded before activity.start(), so that is the
-  // first call where the activity exists and none of its hooks have run yet.
-  wrapMethod(
-    session,
-    "_conversationItemAdded",
-    livekitChannels.conversation,
-    () => wrapActivity(session.activity),
+  // The public conversation_item_added event reports handoffs before the new
+  // activity starts. Observe emit rather than the private insertion helper so
+  // automatic and manual entrypoints share the same public event boundary.
+  wrapMethod(session, "emit", livekitChannels.sessionEvent, () =>
+    wrapActivity(session.activity),
   );
   return session;
+}
+
+/** Mechanical constructor hooks; actual client ownership is recorded by the plugin. */
+function wrapOpenAIPlugin<T extends object>(
+  module: T,
+  plugin: LiveKitOpenAIPlugin,
+): T {
+  const constructors = new Map<PropertyKey, unknown>();
+  for (const [kind, name] of [
+    ["llm", "LLM"],
+    ["stt", "STT"],
+    ["tts", "TTS"],
+  ] as const) {
+    const original = plugin[name];
+    if (Reflect.get(original, wrapped)) {
+      constructors.set(name, original);
+      continue;
+    }
+    const proxy = new Proxy(original, {
+      construct(target, args, newTarget) {
+        return livekitOpenAIChannels[kind].invoke(
+          (...forwarded) => Reflect.construct(target, forwarded, newTarget),
+          target,
+          args,
+          {},
+        );
+      },
+      get(target, key, receiver) {
+        if (key === wrapped) return true;
+        // Static factories close over the original constructor. Observe their
+        // public options and result through the same construction channel too.
+        const value = Reflect.get(target, key, receiver);
+        if (
+          typeof key !== "string" ||
+          !key.startsWith("with") ||
+          typeof value !== "function"
+        )
+          return value;
+        return (...args: unknown[]) =>
+          livekitOpenAIChannels[kind].invoke(
+            (...forwarded) => Reflect.apply(value, target, forwarded),
+            target,
+            args,
+            {},
+          );
+      },
+    });
+    constructors.set(name, proxy);
+  }
+  return new Proxy(module, {
+    get(target, key, receiver) {
+      return constructors.has(key)
+        ? constructors.get(key)
+        : Reflect.get(target, key, receiver);
+    },
+  });
 }
 
 /**
@@ -109,16 +162,30 @@ function wrapSession(session: AgentSession): AgentSession {
  * BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS for agent audio. Recordings are
  * Ogg Opus when @braintrust/audio is installed, and raw PCM otherwise. Wrap the module before constructing
  * sessions; only sessions created through the wrapped module are traced.
+ * Also wrap the `@livekit/agents-plugin-openai` module before constructing its
+ * cascade adapters, so SDK ownership is observed through public client options.
+ * Enable/wrap the OpenAI integration alongside LiveKit for OpenAI SDK model spans.
  *
  * @example
  * ```ts
  * import * as agents from "@livekit/agents";
  * const { voice } = wrapLiveKit(agents);
- * const session = new voice.AgentSession({ stt, llm, tts });
+ * import * as openaiPlugin from "@livekit/agents-plugin-openai";
+ * const openai = wrapLiveKit(openaiPlugin);
+ * const client = wrapOpenAI(new OpenAI());
+ * const session = new voice.AgentSession({ stt: new openai.STT({ client }), llm, tts });
  * ```
  */
 export function wrapLiveKit<T extends object>(module: T): T {
   registerInstrumentation();
+  const plugin = module as unknown as Partial<LiveKitOpenAIPlugin> | undefined;
+  if (
+    plugin &&
+    typeof plugin.LLM === "function" &&
+    typeof plugin.STT === "function" &&
+    typeof plugin.TTS === "function"
+  )
+    return wrapOpenAIPlugin(module, plugin as LiveKitOpenAIPlugin);
   const livekit = module as unknown as Partial<LiveKitModule> | undefined;
   if (
     !livekit ||

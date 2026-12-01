@@ -98,10 +98,20 @@ span_tree:
       "scenario": "livekit-instrumentation",
       "testRunId": "<run:1>"
     }
+    context: {
+      "caller_filename": "<node-internal>",
+      "caller_functionname": "<node-internal>",
+      "caller_lineno": 0
+    }
     ├── livekit.session_start [task]
     │   metadata: {
     │     "scenario": "livekit-instrumentation",
     │     "testRunId": "<run:1>"
+    │   }
+    │   context: {
+    │     "caller_filename": "<node-internal>",
+    │     "caller_functionname": "<node-internal>",
+    │     "caller_lineno": 0
     │   }
     │   └── livekit.start_agent_activity [task]
     │       metadata: {
@@ -115,16 +125,31 @@ span_tree:
     │         "scenario": "livekit-instrumentation",
     │         "testRunId": "<run:1>"
     │       }
+    │       context: {
+    │         "caller_filename": "<node-internal>",
+    │         "caller_functionname": "<node-internal>",
+    │         "caller_lineno": 0
+    │       }
     │       ├── livekit.setup_toolsets [task]
     │       │   metadata: {
     │       │     "scenario": "livekit-instrumentation",
     │       │     "testRunId": "<run:1>"
+    │       │   }
+    │       │   context: {
+    │       │     "caller_filename": "<node-internal>",
+    │       │     "caller_functionname": "<node-internal>",
+    │       │     "caller_lineno": 0
     │       │   }
     │       └── livekit.on_enter [task]
     │           metadata: {
     │             "contrib.livekit.agent_label": "default_agent",
     │             "scenario": "livekit-instrumentation",
     │             "testRunId": "<run:1>"
+    │           }
+    │           context: {
+    │             "caller_filename": "<node-internal>",
+    │             "caller_functionname": "<node-internal>",
+    │             "caller_lineno": 0
     │           }
     ├── agent_turn [task]
     │   input: [
@@ -172,7 +197,12 @@ span_tree:
     │     "testRunId": "<run:1>",
     │     "turn.id": "<span:1>"
     │   }
-    │   ├── llm_response [llm]
+    │   context: {
+    │     "caller_filename": "<node-internal>",
+    │     "caller_functionname": "<node-internal>",
+    │     "caller_lineno": 0
+    │   }
+    │   ├── llm_response [task]
     │   │   input: [
     │   │     {
     │   │       "content": "You help customers check orders. Always call lookup_order when an order number is supplied. Answer with one short sentence giving the delivery day.",
@@ -201,13 +231,11 @@ span_tree:
     │   │   ]
     │   │   metadata: {
     │   │     "contrib.livekit.function_tools": "[\"lookup_order\"]",
-    │   │     "contrib.livekit.response.ttft": 0,
     │   │     "gen_ai.operation.name": "chat",
     │   │     "gen_ai.request.stream": true,
     │   │     "gen_ai.response.finish_reasons": [
     │   │       "tool_call"
     │   │     ],
-    │   │     "gen_ai.response.time_to_first_chunk": 0,
     │   │     "model": "gpt-5.4-nano",
     │   │     "provider": "<provider-host>",
     │   │     "scenario": "livekit-instrumentation",
@@ -236,23 +264,103 @@ span_tree:
     │   │     ],
     │   │     "turn.id": "<span:1>"
     │   │   }
-    │   │   metrics: {
-    │   │     "completion_tokens": 19,
-    │   │     "prompt_tokens": 168,
-    │   │     "time_to_first_token": 0,
-    │   │     "tokens": 187
+    │   │   context: {
+    │   │     "caller_filename": "<node-internal>",
+    │   │     "caller_functionname": "<node-internal>",
+    │   │     "caller_lineno": 0
     │   │   }
-    │   │   └── livekit.llm_request_run [task]
+    │   │   ├── livekit.llm_request_run [task]
+    │   │   │   metadata: {
+    │   │   │     "contrib.livekit.provider_request_ids": [
+    │   │   │       "chatcmpl-EdgQ4AZsryA19PGhWUtDu5VcknW1D"
+    │   │   │     ],
+    │   │   │     "contrib.livekit.retry_count": 0,
+    │   │   │     "scenario": "livekit-instrumentation",
+    │   │   │     "testRunId": "<run:1>",
+    │   │   │     "turn.id": "<span:1>"
+    │   │   │   }
+    │   │   │   context: {
+    │   │   │     "caller_filename": "<node-internal>",
+    │   │   │     "caller_functionname": "<node-internal>",
+    │   │   │     "caller_lineno": 0
+    │   │   │   }
+    │   │   └── Chat Completion [llm]
+    │   │       input: [
+    │   │         {
+    │   │           "content": "You help customers check orders. Always call lookup_order when an order number is supplied. Answer with one short sentence giving the delivery day.",
+    │   │           "role": "system"
+    │   │         },
+    │   │         {
+    │   │           "content": "Hi, could you check order 1042 for me?",
+    │   │           "role": "user"
+    │   │         }
+    │   │       ]
+    │   │       output: [
+    │   │         {
+    │   │           "finish_reason": "tool_calls",
+    │   │           "index": 0,
+    │   │           "logprobs": null,
+    │   │           "message": {
+    │   │             "role": "assistant",
+    │   │             "tool_calls": [
+    │   │               {
+    │   │                 "function": {
+    │   │                   "arguments": "{\"order_id\":\"1042\"}",
+    │   │                   "name": "lookup_order"
+    │   │                 },
+    │   │                 "id": "<span:1>",
+    │   │                 "type": "function"
+    │   │               }
+    │   │             ]
+    │   │           }
+    │   │         }
+    │   │       ]
     │   │       metadata: {
-    │   │         "contrib.livekit.provider_request_ids": [
-    │   │           "chatcmpl-EdgQ4AZsryA19PGhWUtDu5VcknW1D"
-    │   │         ],
-    │   │         "contrib.livekit.retry_count": 0,
+    │   │         "model": "gpt-5.4-nano",
+    │   │         "parallel_tool_calls": true,
+    │   │         "provider": "openai",
     │   │         "scenario": "livekit-instrumentation",
+    │   │         "served_service_tier": "default",
+    │   │         "stream": true,
+    │   │         "stream_options": {
+    │   │           "include_usage": true
+    │   │         },
     │   │         "testRunId": "<run:1>",
-    │   │         "turn.id": "<span:1>"
+    │   │         "tools": [
+    │   │           {
+    │   │             "function": {
+    │   │               "description": "Look up an order delivery status.",
+    │   │               "name": "lookup_order",
+    │   │               "parameters": {
+    │   │                 "additionalProperties": false,
+    │   │                 "properties": {
+    │   │                   "order_id": {
+    │   │                     "type": "string"
+    │   │                   }
+    │   │                 },
+    │   │                 "required": [
+    │   │                   "order_id"
+    │   │                 ],
+    │   │                 "type": "object"
+    │   │               }
+    │   │             },
+    │   │             "type": "function"
+    │   │           }
+    │   │         ]
     │   │       }
-    │   ├── llm_response [llm]
+    │   │       metrics: {
+    │   │         "completion_accepted_prediction_tokens": 0,
+    │   │         "completion_audio_tokens": 0,
+    │   │         "completion_reasoning_tokens": 0,
+    │   │         "completion_rejected_prediction_tokens": 0,
+    │   │         "completion_tokens": 19,
+    │   │         "prompt_audio_tokens": 0,
+    │   │         "prompt_cached_tokens": 0,
+    │   │         "prompt_tokens": 168,
+    │   │         "time_to_first_token": 0,
+    │   │         "tokens": 187
+    │   │       }
+    │   ├── llm_response [task]
     │   │   input: [
     │   │     {
     │   │       "content": "You help customers check orders. Always call lookup_order when an order number is supplied. Answer with one short sentence giving the delivery day.",
@@ -290,13 +398,11 @@ span_tree:
     │   │   ]
     │   │   metadata: {
     │   │     "contrib.livekit.function_tools": "[\"lookup_order\"]",
-    │   │     "contrib.livekit.response.ttft": 0,
     │   │     "gen_ai.operation.name": "chat",
     │   │     "gen_ai.request.stream": true,
     │   │     "gen_ai.response.finish_reasons": [
     │   │       "stop"
     │   │     ],
-    │   │     "gen_ai.response.time_to_first_chunk": 0,
     │   │     "links": [
     │   │       {
     │   │         "attributes": {
@@ -338,21 +444,111 @@ span_tree:
     │   │     ],
     │   │     "turn.id": "<span:1>"
     │   │   }
-    │   │   metrics: {
-    │   │     "completion_tokens": 14,
-    │   │     "prompt_tokens": 215,
-    │   │     "time_to_first_token": 0,
-    │   │     "tokens": 229
+    │   │   context: {
+    │   │     "caller_filename": "<node-internal>",
+    │   │     "caller_functionname": "<node-internal>",
+    │   │     "caller_lineno": 0
     │   │   }
-    │   │   └── livekit.llm_request_run [task]
+    │   │   ├── livekit.llm_request_run [task]
+    │   │   │   metadata: {
+    │   │   │     "contrib.livekit.provider_request_ids": [
+    │   │   │       "chatcmpl-EdgQ5l7I7Z62wYuP4uU3atQmDCDP8"
+    │   │   │     ],
+    │   │   │     "contrib.livekit.retry_count": 0,
+    │   │   │     "scenario": "livekit-instrumentation",
+    │   │   │     "testRunId": "<run:1>",
+    │   │   │     "turn.id": "<span:1>"
+    │   │   │   }
+    │   │   │   context: {
+    │   │   │     "caller_filename": "<node-internal>",
+    │   │   │     "caller_functionname": "<node-internal>",
+    │   │   │     "caller_lineno": 0
+    │   │   │   }
+    │   │   └── Chat Completion [llm]
+    │   │       input: [
+    │   │         {
+    │   │           "content": "You help customers check orders. Always call lookup_order when an order number is supplied. Answer with one short sentence giving the delivery day.",
+    │   │           "role": "system"
+    │   │         },
+    │   │         {
+    │   │           "content": "Hi, could you check order 1042 for me?",
+    │   │           "role": "user"
+    │   │         },
+    │   │         {
+    │   │           "role": "assistant",
+    │   │           "tool_calls": [
+    │   │             {
+    │   │               "function": {
+    │   │                 "arguments": "{\"order_id\":\"1042\"}",
+    │   │                 "name": "lookup_order"
+    │   │               },
+    │   │               "id": "<span:1>",
+    │   │               "type": "function"
+    │   │             }
+    │   │           ]
+    │   │         },
+    │   │         {
+    │   │           "content": "{\"order_id\":\"1042\",\"status\":\"in_transit\",\"delivery\":\"Friday\"}",
+    │   │           "role": "tool",
+    │   │           "tool_call_id": "call_SIFYmf1xyKiBaOGllH31caTL"
+    │   │         }
+    │   │       ]
+    │   │       output: [
+    │   │         {
+    │   │           "finish_reason": "stop",
+    │   │           "index": 0,
+    │   │           "logprobs": null,
+    │   │           "message": {
+    │   │             "content": "Order 1042 is scheduled for delivery on Friday.",
+    │   │             "role": "assistant"
+    │   │           }
+    │   │         }
+    │   │       ]
     │   │       metadata: {
-    │   │         "contrib.livekit.provider_request_ids": [
-    │   │           "chatcmpl-EdgQ5l7I7Z62wYuP4uU3atQmDCDP8"
-    │   │         ],
-    │   │         "contrib.livekit.retry_count": 0,
+    │   │         "model": "gpt-5.4-nano",
+    │   │         "parallel_tool_calls": true,
+    │   │         "provider": "openai",
     │   │         "scenario": "livekit-instrumentation",
+    │   │         "served_service_tier": "default",
+    │   │         "stream": true,
+    │   │         "stream_options": {
+    │   │           "include_usage": true
+    │   │         },
     │   │         "testRunId": "<run:1>",
-    │   │         "turn.id": "<span:1>"
+    │   │         "tool_choice": "auto",
+    │   │         "tools": [
+    │   │           {
+    │   │             "function": {
+    │   │               "description": "Look up an order delivery status.",
+    │   │               "name": "lookup_order",
+    │   │               "parameters": {
+    │   │                 "additionalProperties": false,
+    │   │                 "properties": {
+    │   │                   "order_id": {
+    │   │                     "type": "string"
+    │   │                   }
+    │   │                 },
+    │   │                 "required": [
+    │   │                   "order_id"
+    │   │                 ],
+    │   │                 "type": "object"
+    │   │               }
+    │   │             },
+    │   │             "type": "function"
+    │   │           }
+    │   │         ]
+    │   │       }
+    │   │       metrics: {
+    │   │         "completion_accepted_prediction_tokens": 0,
+    │   │         "completion_audio_tokens": 0,
+    │   │         "completion_reasoning_tokens": 0,
+    │   │         "completion_rejected_prediction_tokens": 0,
+    │   │         "completion_tokens": 14,
+    │   │         "prompt_audio_tokens": 0,
+    │   │         "prompt_cached_tokens": 0,
+    │   │         "prompt_tokens": 215,
+    │   │         "time_to_first_token": 0,
+    │   │         "tokens": 229
     │   │       }
     │   ├── lookup_order [tool]
     │   │   input: {
@@ -387,6 +583,11 @@ span_tree:
     │   │     "testRunId": "<run:1>",
     │   │     "turn.id": "<span:1>"
     │   │   }
+    │   │   context: {
+    │   │     "caller_filename": "<node-internal>",
+    │   │     "caller_functionname": "<node-internal>",
+    │   │     "caller_lineno": 0
+    │   │   }
     │   ├── tts [task]
     │   │   metadata: {
     │   │     "contrib.livekit.response.ttfb": 0,
@@ -410,75 +611,148 @@ span_tree:
     │   │     "testRunId": "<run:1>",
     │   │     "turn.id": "<span:3>"
     │   │   }
-    │   │   └── livekit.tts_request [task]
-    │   │       metadata: {
-    │   │         "contrib.livekit.tts.label": "openai.TTS",
-    │   │         "contrib.livekit.tts.streaming": true,
-    │   │         "contrib.livekit.tts_metrics": {
-    │   │           "audioDurationMs": 0,
-    │   │           "cancelled": false,
-    │   │           "charactersCount": 47,
-    │   │           "durationMs": 0,
-    │   │           "inputTokens": 0,
-    │   │           "label": "openai.TTS",
-    │   │           "metadata": {
-    │   │             "modelName": "gpt-4o-mini-tts",
-    │   │             "modelProvider": "<provider-host>"
-    │   │           },
-    │   │           "outputTokens": 0,
-    │   │           "requestId": "<native:4>",
-    │   │           "streamed": true,
-    │   │           "timestamp": 0,
-    │   │           "ttfbMs": 0,
-    │   │           "type": "tts_metrics"
+    │   │   context: {
+    │   │     "caller_filename": "<node-internal>",
+    │   │     "caller_functionname": "<node-internal>",
+    │   │     "caller_lineno": 0
+    │   │   }
+    │   │   ├── livekit.tts_request [task]
+    │   │   │   metadata: {
+    │   │   │     "contrib.livekit.tts.label": "openai.TTS",
+    │   │   │     "contrib.livekit.tts.streaming": true,
+    │   │   │     "contrib.livekit.tts_metrics": {
+    │   │   │       "audioDurationMs": 0,
+    │   │   │       "cancelled": false,
+    │   │   │       "charactersCount": 47,
+    │   │   │       "durationMs": 0,
+    │   │   │       "inputTokens": 0,
+    │   │   │       "label": "openai.TTS",
+    │   │   │       "metadata": {
+    │   │   │         "modelName": "gpt-4o-mini-tts",
+    │   │   │         "modelProvider": "<provider-host>"
+    │   │   │       },
+    │   │   │       "outputTokens": 0,
+    │   │   │       "requestId": "<native:4>",
+    │   │   │       "streamed": true,
+    │   │   │       "timestamp": 0,
+    │   │   │       "ttfbMs": 0,
+    │   │   │       "type": "tts_metrics"
+    │   │   │     },
+    │   │   │     "scenario": "livekit-instrumentation",
+    │   │   │     "testRunId": "<run:1>",
+    │   │   │     "turn.id": "<span:1>"
+    │   │   │   }
+    │   │   │   context: {
+    │   │   │     "caller_filename": "<node-internal>",
+    │   │   │     "caller_functionname": "<node-internal>",
+    │   │   │     "caller_lineno": 0
+    │   │   │   }
+    │   │   │   └── livekit.tts_request_run [task]
+    │   │   │       metadata: {
+    │   │   │         "contrib.livekit.provider_request_ids": [
+    │   │   │           "<native:4>"
+    │   │   │         ],
+    │   │   │         "contrib.livekit.retry_count": 0,
+    │   │   │         "scenario": "livekit-instrumentation",
+    │   │   │         "testRunId": "<run:1>",
+    │   │   │         "turn.id": "<span:1>"
+    │   │   │       }
+    │   │   │       context: {
+    │   │   │         "caller_filename": "<node-internal>",
+    │   │   │         "caller_functionname": "<node-internal>",
+    │   │   │         "caller_lineno": 0
+    │   │   │       }
+    │   │   │       └── livekit.tts_request [task]
+    │   │   │           metadata: {
+    │   │   │             "contrib.livekit.tts.label": "openai.TTS",
+    │   │   │             "contrib.livekit.tts.streaming": false,
+    │   │   │             "contrib.livekit.tts_metrics": {
+    │   │   │               "audioDurationMs": 0,
+    │   │   │               "cancelled": false,
+    │   │   │               "charactersCount": 47,
+    │   │   │               "durationMs": 0,
+    │   │   │               "inputTokens": 0,
+    │   │   │               "label": "openai.TTS",
+    │   │   │               "metadata": {
+    │   │   │                 "modelName": "gpt-4o-mini-tts",
+    │   │   │                 "modelProvider": "<provider-host>"
+    │   │   │               },
+    │   │   │               "outputTokens": 0,
+    │   │   │               "requestId": "<native:4>",
+    │   │   │               "streamed": false,
+    │   │   │               "timestamp": 0,
+    │   │   │               "ttfbMs": 0,
+    │   │   │               "type": "tts_metrics"
+    │   │   │             },
+    │   │   │             "scenario": "livekit-instrumentation",
+    │   │   │             "testRunId": "<run:1>",
+    │   │   │             "turn.id": "<span:1>"
+    │   │   │           }
+    │   │   │           context: {
+    │   │   │             "caller_filename": "<node-internal>",
+    │   │   │             "caller_functionname": "<node-internal>",
+    │   │   │             "caller_lineno": 0
+    │   │   │           }
+    │   │   │           └── livekit.tts_request_run [task]
+    │   │   │               metadata: {
+    │   │   │                 "contrib.livekit.retry_count": 0,
+    │   │   │                 "scenario": "livekit-instrumentation",
+    │   │   │                 "testRunId": "<run:1>",
+    │   │   │                 "turn.id": "<span:1>"
+    │   │   │               }
+    │   │   │               context: {
+    │   │   │                 "caller_filename": "<node-internal>",
+    │   │   │                 "caller_functionname": "<node-internal>",
+    │   │   │                 "caller_lineno": 0
+    │   │   │               }
+    │   │   └── openai.audio.speech.create [llm]
+    │   │       input: {
+    │   │         "operation": "speech",
+    │   │         "parameters": {
+    │   │           "format": "pcm",
+    │   │           "speed": 1,
+    │   │           "voice": "alloy"
     │   │         },
-    │   │         "scenario": "livekit-instrumentation",
-    │   │         "testRunId": "<run:1>",
-    │   │         "turn.id": "<span:1>"
+    │   │         "prompt": "Order 1042 is scheduled for delivery on Friday."
     │   │       }
-    │   │       └── livekit.tts_request_run [task]
-    │   │           metadata: {
-    │   │             "contrib.livekit.provider_request_ids": [
-    │   │               "<native:4>"
-    │   │             ],
-    │   │             "contrib.livekit.retry_count": 0,
-    │   │             "scenario": "livekit-instrumentation",
-    │   │             "testRunId": "<run:1>",
-    │   │             "turn.id": "<span:1>"
+    │   │       output: {
+    │   │         "content": [
+    │   │           {
+    │   │             "file": {
+    │   │               "byte_size": 36638,
+    │   │               "file_data": {
+    │   │                 "content_type": "audio/ogg",
+    │   │                 "filename": "speech.ogg",
+    │   │                 "key": "<uuid:1>",
+    │   │                 "type": "braintrust_attachment"
+    │   │               },
+    │   │               "filename": "speech.ogg"
+    │   │             },
+    │   │             "type": "file"
     │   │           }
-    │   │           └── livekit.tts_request [task]
-    │   │               metadata: {
-    │   │                 "contrib.livekit.tts.label": "openai.TTS",
-    │   │                 "contrib.livekit.tts.streaming": false,
-    │   │                 "contrib.livekit.tts_metrics": {
-    │   │                   "audioDurationMs": 0,
-    │   │                   "cancelled": false,
-    │   │                   "charactersCount": 47,
-    │   │                   "durationMs": 0,
-    │   │                   "inputTokens": 0,
-    │   │                   "label": "openai.TTS",
-    │   │                   "metadata": {
-    │   │                     "modelName": "gpt-4o-mini-tts",
-    │   │                     "modelProvider": "<provider-host>"
-    │   │                   },
-    │   │                   "outputTokens": 0,
-    │   │                   "requestId": "<native:4>",
-    │   │                   "streamed": false,
-    │   │                   "timestamp": 0,
-    │   │                   "ttfbMs": 0,
-    │   │                   "type": "tts_metrics"
-    │   │                 },
-    │   │                 "scenario": "livekit-instrumentation",
-    │   │                 "testRunId": "<run:1>",
-    │   │                 "turn.id": "<span:1>"
-    │   │               }
-    │   │               └── livekit.tts_request_run [task]
-    │   │                   metadata: {
-    │   │                     "contrib.livekit.retry_count": 0,
-    │   │                     "scenario": "livekit-instrumentation",
-    │   │                     "testRunId": "<run:1>",
-    │   │                     "turn.id": "<span:1>"
-    │   │                   }
+    │   │         ]
+    │   │       }
+    │   │       metadata: {
+    │   │         "contrib.audio.encodings": [
+    │   │           {
+    │   │             "original": {
+    │   │               "content_type": "audio/pcm",
+    │   │               "filename": "speech.pcm"
+    │   │             },
+    │   │             "stored": {
+    │   │               "content_type": "audio/ogg",
+    │   │               "filename": "speech.ogg"
+    │   │             }
+    │   │           }
+    │   │         ],
+    │   │         "model": "gpt-4o-mini-tts",
+    │   │         "provider": "openai",
+    │   │         "scenario": "livekit-instrumentation",
+    │   │         "testRunId": "<run:1>"
+    │   │       }
+    │   │       metrics: {
+    │   │         "time_to_first_token": 0
+    │   │       }
     │   └── agent_speech [task]
     │       metadata: {
     │         "audio.selections": {
@@ -508,6 +782,11 @@ span_tree:
     │         "testRunId": "<run:1>",
     │         "turn.id": "<span:3>"
     │       }
+    │       context: {
+    │         "caller_filename": "<node-internal>",
+    │         "caller_functionname": "<node-internal>",
+    │         "caller_lineno": 0
+    │       }
     ├── livekit.session_close [task]
     │   metadata: {
     │     "contrib.livekit.close.drain": false,
@@ -515,17 +794,32 @@ span_tree:
     │     "scenario": "livekit-instrumentation",
     │     "testRunId": "<run:1>"
     │   }
+    │   context: {
+    │     "caller_filename": "<node-internal>",
+    │     "caller_functionname": "<node-internal>",
+    │     "caller_lineno": 0
+    │   }
     │   └── livekit.drain_agent_activity [task]
     │       metadata: {
     │         "contrib.livekit.agent_label": "default_agent",
     │         "scenario": "livekit-instrumentation",
     │         "testRunId": "<run:1>"
     │       }
+    │       context: {
+    │         "caller_filename": "<node-internal>",
+    │         "caller_functionname": "<node-internal>",
+    │         "caller_lineno": 0
+    │       }
     │       └── livekit.on_exit [task]
     │           metadata: {
     │             "contrib.livekit.agent_label": "default_agent",
     │             "scenario": "livekit-instrumentation",
     │             "testRunId": "<run:1>"
+    │           }
+    │           context: {
+    │             "caller_filename": "<node-internal>",
+    │             "caller_functionname": "<node-internal>",
+    │             "caller_lineno": 0
     │           }
     └── user_turn [task]
         metadata: {
@@ -535,6 +829,11 @@ span_tree:
           "scenario": "livekit-instrumentation",
           "testRunId": "<run:1>",
           "turn.id": "<span:1>"
+        }
+        context: {
+          "caller_filename": "<node-internal>",
+          "caller_functionname": "<node-internal>",
+          "caller_lineno": 0
         }
         └── livekit.eou_wait [task]
             metadata: {
@@ -549,6 +848,11 @@ span_tree:
               "testRunId": "<run:1>",
               "turn.id": "<span:1>"
             }
+            context: {
+              "caller_filename": "<node-internal>",
+              "caller_functionname": "<node-internal>",
+              "caller_lineno": 0
+            }
             └── livekit.eou_detection [task]
                 metadata: {
                   "contrib.livekit.eou.endpointing_delay": 0,
@@ -558,4 +862,9 @@ span_tree:
                   "scenario": "livekit-instrumentation",
                   "testRunId": "<run:1>",
                   "turn.id": "<span:1>"
+                }
+                context: {
+                  "caller_filename": "<node-internal>",
+                  "caller_functionname": "<node-internal>",
+                  "caller_lineno": 0
                 }

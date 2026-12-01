@@ -97,6 +97,7 @@ jobs:
           set -euo pipefail
 
           branch="$SOURCE_BRANCH"
+          previous_ref="HEAD^"
           on_release_branch=false
           if [[ "$PRERELEASE" == true ]]; then
             branch="$(git branch -r --contains HEAD --format='%(refname:short)' | sed '/^origin\/HEAD$/d; s|^origin/||' | sed -n '1p')"
@@ -105,14 +106,27 @@ jobs:
             git check-ref-format "refs/heads/$branch"
             source_ref="refs/remotes/origin/$branch"
             if ! git merge-base --is-ancestor HEAD "$source_ref"; then
-              # Before the PR merges, its version commit is one commit ahead of the source.
-              parent="$(git rev-parse --short=12 HEAD^)"
-              prepared_ref="refs/remotes/origin/prepare-release/$branch-$parent"
-              if [[ "$branch" == main ]] && ! git show-ref --verify --quiet "$prepared_ref"; then
-                prepared_ref="refs/remotes/origin/prepare-release/$parent"
-              fi
-              if ! git merge-base --is-ancestor HEAD^ "$source_ref" ||
-                 [[ "$(git rev-parse --verify "$prepared_ref" || true)" != "$(git rev-parse HEAD)" ]]; then
+              # The prepare branch name records its source commit, even after more commits are pushed.
+              prefix="refs/remotes/origin/prepare-release/"
+              previous_ref=""
+              while IFS= read -r ref; do
+                name="${ref#"$prefix"}"
+                if [[ "$name" == "$branch-"* ]]; then
+                  short_sha="${name#"$branch-"}"
+                elif [[ "$branch" == main ]]; then
+                  short_sha="$name" # Legacy main branch naming.
+                else
+                  continue
+                fi
+                [[ "$short_sha" =~ ^[0-9a-f]{12,40}$ ]] || continue
+                base="$(git rev-parse --verify "$short_sha^{commit}")" || continue
+                if git merge-base --is-ancestor "$base" "$source_ref" &&
+                   git merge-base --is-ancestor "$base" HEAD; then
+                  previous_ref="$base"
+                  break
+                fi
+              done < <(git for-each-ref --contains=HEAD --format='%(refname)' "$prefix")
+              if [[ -z "$previous_ref" ]]; then
                 echo "Release SHA does not belong to $branch or its prepare release PR." >&2
                 exit 1
               fi
@@ -130,7 +144,7 @@ jobs:
             on_release_branch=true
           fi
 
-          previous_version="$(git show HEAD^:js/package.json 2>/dev/null | jq -er .version || true)"
+          previous_version="$(git show "$previous_ref:js/package.json" 2>/dev/null | jq -er .version || true)"
           previous="braintrust@$previous_version"
           if git show-ref --verify --quiet "refs/tags/$previous"; then
             echo "SDK changes: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$previous..$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"

@@ -1,8 +1,11 @@
 import type { InstrumentationConfig } from "../orchestrion-js";
-import { livekitChannels } from "../../instrumentation/providers/livekit-interceptors";
+import {
+  livekitChannels,
+  livekitOpenAIChannels,
+} from "../../instrumentation/providers/livekit-interceptors";
 
 // Private lifecycle hooks: widen only after validating the supported release matrix.
-const versionRange = ">=1.9.1 <1.11.0";
+const versionRange = ">=1.9.1 <1.12.0";
 const targets: [
   keyof typeof livekitChannels,
   string,
@@ -19,9 +22,9 @@ const targets: [
     { className: "AgentSession", methodName: "closeImpl" },
   ],
   [
-    "conversation",
+    "sessionEvent",
     "voice/agent_session",
-    { className: "AgentSession", methodName: "_conversationItemAdded" },
+    { className: "AgentSession", methodName: "emit" },
   ],
   [
     "activity",
@@ -95,10 +98,6 @@ const targets: [
   ],
   // LiveKit reads its project redaction setting from the job context.
   ["jobContext", "job", { functionName: "getJobContext" }],
-  // These factories create the async inference workers inside the scoped call.
-  // Suppressing here leaves tool execution and other session work instrumented.
-  ["inference", "voice/generation", { functionName: "performLLMInference" }],
-  ["inference", "voice/generation", { functionName: "performTTSInference" }],
   // Observe the native tracer at its stable function boundary; preserve providers.
   [
     "startSpan",
@@ -128,3 +127,24 @@ export const livekitConfigs: InstrumentationConfig[] = targets.map(
     functionQuery,
   }),
 );
+
+// Observe the public client injection boundary even when OpenAI tracing is off.
+for (const [kind, className] of [
+  ["llm", "LLM"],
+  ["stt", "STT"],
+  ["tts", "TTS"],
+] as const)
+  for (const extension of ["js", "cjs"])
+    livekitConfigs.push({
+      channelName: livekitOpenAIChannels[kind].channelName,
+      module: {
+        name: "@livekit/agents-plugin-openai",
+        versionRange,
+        filePath: `dist/${kind}.${extension}`,
+      },
+      functionQuery: {
+        className,
+        methodName: "constructor",
+        isExportAlias: true,
+      },
+    });

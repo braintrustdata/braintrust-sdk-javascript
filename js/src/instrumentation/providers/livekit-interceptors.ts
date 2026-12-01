@@ -1,7 +1,6 @@
 import type {
   AudioFrame,
   EndOfTurnInfo,
-  ChatMessage,
   LiveKitSpan,
   TraceOptions,
   PipelineOptions,
@@ -10,10 +9,24 @@ import type {
   SpeechEndEvent,
   VadInferenceEvent,
   EouWaitOptions,
+  AgentActivity,
 } from "../../vendor-sdk-types/livekit";
 import { channel, defineInterceptor } from "../core/interceptor-definitions";
 
 export const livekitChannels = defineInterceptor("@livekit/agents", {
+  modelEnqueue: channel<[unknown], unknown, { stream: object }>({
+    channelName: "model.enqueue",
+  }),
+  modelRun: channel<unknown[], unknown>({ channelName: "model.run" }),
+  model: channel<
+    unknown[],
+    unknown,
+    {
+      kind: "llm" | "stt" | "tts";
+      method: string;
+      activity: AgentActivity;
+    }
+  >({ channelName: "model.call" }),
   startSpan: channel<[TraceOptions], LiveKitSpan>({
     channelName: "telemetry.startSpan",
   }),
@@ -25,11 +38,8 @@ export const livekitChannels = defineInterceptor("@livekit/agents", {
     [(span: LiveKitSpan) => unknown, TraceOptions],
     unknown
   >({ channelName: "telemetry.startActiveSpanSync" }),
-  inference: channel<unknown[], unknown>({
-    channelName: "generation.inference",
-  }),
-  conversation: channel<[ChatMessage], void>({
-    channelName: "session.conversation",
+  sessionEvent: channel<[string, ...unknown[]], boolean>({
+    channelName: "session.emit",
   }),
   userCompleted: channel<[EndOfTurnInfo, unknown?], Promise<void>>({
     channelName: "activity.userCompleted",
@@ -83,3 +93,13 @@ export const livekitChannels = defineInterceptor("@livekit/agents", {
     channelName: "job.context",
   }),
 });
+
+/** Public OpenAI adapter constructors, separate from Agents invocation hooks. */
+export const livekitOpenAIChannels = defineInterceptor(
+  "@livekit/agents-plugin-openai",
+  {
+    llm: channel<unknown[], object>({ channelName: "llm.construct" }),
+    stt: channel<unknown[], object>({ channelName: "stt.construct" }),
+    tts: channel<unknown[], object>({ channelName: "tts.construct" }),
+  },
+);
