@@ -102,6 +102,44 @@ describe("LangGraph SDK instrumentation", () => {
     });
   });
 
+  it("records commands and normalized input for batch submissions", async () => {
+    const options = { metadata: { secret: "private" } };
+    const payloads = [
+      { assistantId: "agent", command: { resume: "yes" }, ...options },
+      {
+        assistantId: "agent",
+        input: { messages: [{ type: "human", content: "question" }] },
+        ...options,
+      },
+    ];
+    const acknowledgement = Promise.resolve([
+      { thread_id: "thread-1", run_id: "run-1" },
+      { thread_id: "thread-2", run_id: "run-2" },
+    ]);
+    const result = langGraphSDKChannels.createBatch.invoke(
+      (batch) => {
+        expect(batch).toBe(payloads);
+        return acknowledgement;
+      },
+      undefined,
+      [payloads],
+      {},
+    );
+    expect(result).toBe(acknowledgement);
+    const output = await result;
+    const spans = await backgroundLogger.drain();
+    expect(spans).toHaveLength(1);
+    expect(spans[0]).toHaveProperty("input", [
+      { assistant_id: "agent", command: { resume: "yes" } },
+      {
+        assistant_id: "agent",
+        input: { messages: [{ role: "user", content: "question" }] },
+      },
+    ]);
+    expect(spans[0]).toHaveProperty("output", output);
+    expect(spans[0]).toHaveProperty("metadata", { "langgraph.runs": output });
+  });
+
   it("retains joined-stream identity and finalizes on cancellation", async () => {
     const controller = new AbortController();
     const original = (async function* () {

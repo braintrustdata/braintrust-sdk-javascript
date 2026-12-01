@@ -264,9 +264,10 @@ function instrumentRun<T>(invocation: RunInvocation, invoke: () => T): T {
     const metadata: Record<string, unknown> = {};
     let input: unknown;
     if (invocation.operation === "createBatch") {
-      input = invocation.args[0].map(({ assistantId, input }) => ({
+      input = invocation.args[0].map(({ assistantId, input, command }) => ({
         assistant_id: assistantId,
         input: normalizeState(input),
+        ...(command === undefined ? {} : { command }),
       }));
     } else if (
       invocation.operation === "join" ||
