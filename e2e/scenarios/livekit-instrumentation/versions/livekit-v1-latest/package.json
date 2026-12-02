@@ -6,7 +6,7 @@
     "@livekit/agents-plugin-openai": "1.11.0",
     "@livekit/rtc-node": "1.2.2",
     "@opentelemetry/sdk-trace-node": "2.0.1",
-    "ws": "8.18.3",
+    "ws": "8.23.0",
     "zod": "3.25.76",
     "openai": "6.49.0"
   }
