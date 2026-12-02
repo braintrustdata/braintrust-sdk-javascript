@@ -165,13 +165,10 @@ function getChangesetBumpType(
  * For bulk exports (export { A, B, C }), looks up the actual declaration
  * of each symbol to get its true signature, rather than using the export statement.
  */
-function extractExportsFromDts(filePath: string): Map<string, ExportedSymbol> {
-  const program = ts.createProgram([filePath], {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    skipLibCheck: true,
-  });
+function extractExportsFromDts(
+  program: ts.Program,
+  filePath: string,
+): Map<string, ExportedSymbol> {
   const checker = program.getTypeChecker();
   const source = program.getSourceFile(filePath);
   if (!source) throw new Error(`Missing declarations: ${filePath}`);
@@ -212,14 +209,10 @@ function getNodeKind(node: ts.Node): string {
 /**
  * Extracts actual runtime exports from a JavaScript module file
  */
-async function extractRuntimeExports(modulePath: string): Promise<Set<string>> {
-  // Inspect ESM exports without executing setup entrypoints or test-runner integrations.
-  const program = ts.createProgram([modulePath], {
-    allowJs: true,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    target: ts.ScriptTarget.ES2022,
-  });
+function extractRuntimeExports(
+  program: ts.Program,
+  modulePath: string,
+): Set<string> {
   const source = program.getSourceFile(modulePath);
   if (!source) throw new Error(`Missing runtime entrypoint: ${modulePath}`);
   const checker = program.getTypeChecker();
@@ -2668,27 +2661,6 @@ describe("areConstArraySignaturesCompatible", () => {
   });
 });
 
-/**
- * Gets exports from main branch for baseline comparison.
- * Since dist/ files aren't in git, we need to build main first in CI.
- * This checks if a pre-built baseline exists from CI, otherwise returns null.
- */
-async function getMainBranchExports(
-  entrypoint: Entrypoint,
-): Promise<Map<string, ExportedSymbol> | null> {
-  const baselineRoot = path.join(
-    process.env.BASELINE_DIR || path.join(os.tmpdir(), "braintrust-baseline"),
-    "js",
-  );
-  if (!fs.existsSync(path.join(baselineRoot, "package.json"))) return null;
-  const baseline = getEntrypointsFromPackageExports(baselineRoot).find(
-    ({ name }) => name === entrypoint.name,
-  );
-  return baseline
-    ? extractExportsFromDts(path.join(baselineRoot, baseline.typesPath))
-    : null;
-}
-
 interface BreakingChanges {
   removed: ExportedSymbol[];
   modified: Array<{
@@ -2908,7 +2880,7 @@ describe("API Compatibility", () => {
     );
   });
 
-  test("should not regress public API surface for all entrypoints", async () => {
+  test("should not regress public API surface for all entrypoints", () => {
     if (!publishedVersion) {
       console.log("Skipping test: No published version available");
       return;
@@ -2917,9 +2889,51 @@ describe("API Compatibility", () => {
     // Track any failures to report them all at once
     const failures: string[] = [];
 
+    const currentRoot = path.join(__dirname, "../..");
+    const publishedRoot = path.join(tempDir, "package");
+    const baselineRoot = path.join(
+      process.env.BASELINE_DIR || path.join(os.tmpdir(), "braintrust-baseline"),
+      "js",
+    );
+    const publishedEntrypoints =
+      getEntrypointsFromPackageExports(publishedRoot);
+    const baselineEntrypoints = fs.existsSync(
+      path.join(baselineRoot, "package.json"),
+    )
+      ? getEntrypointsFromPackageExports(baselineRoot)
+      : [];
+
+    // Share dependency parsing across entrypoints, keeping each version's types isolated.
+    const compilerOptions = {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      skipLibCheck: true,
+    };
+    const declarationProgram = (root: string, entrypoints: Entrypoint[]) =>
+      ts.createProgram(
+        entrypoints.map(({ typesPath }) => path.join(root, typesPath)),
+        compilerOptions,
+      );
+    const currentProgram = declarationProgram(currentRoot, ENTRYPOINTS);
+    const publishedProgram = declarationProgram(
+      publishedRoot,
+      publishedEntrypoints,
+    );
+    const baselineProgram = declarationProgram(
+      baselineRoot,
+      baselineEntrypoints,
+    );
+    // Inspect runtime exports without executing the modules.
+    const runtimeProgram = ts.createProgram(
+      ENTRYPOINTS.map(({ runtimePath }) =>
+        path.join(currentRoot, runtimePath),
+      ).filter((file) => fs.existsSync(file)),
+      { ...compilerOptions, allowJs: true },
+    );
+
     for (const entrypoint of ENTRYPOINTS) {
-      const publishedRoot = path.join(tempDir, "package");
-      const published = getEntrypointsFromPackageExports(publishedRoot).find(
+      const published = publishedEntrypoints.find(
         ({ name }) => name === entrypoint.name,
       );
       if (!published) continue; // A new subpath has no previous contract to compare.
@@ -2945,8 +2959,14 @@ describe("API Compatibility", () => {
       }
 
       // Extract exports from both versions
-      const publishedExports = extractExportsFromDts(publishedTypesPath);
-      const currentExports = extractExportsFromDts(currentTypesPath);
+      const publishedExports = extractExportsFromDts(
+        publishedProgram,
+        publishedTypesPath,
+      );
+      const currentExports = extractExportsFromDts(
+        currentProgram,
+        currentTypesPath,
+      );
 
       console.log(
         `${entrypoint.name}: Published exports: ${publishedExports.size}, Current exports: ${currentExports.size}`,
@@ -2959,7 +2979,10 @@ describe("API Compatibility", () => {
         entrypoint.runtimePath,
       );
       if (fs.existsSync(currentMjsPath)) {
-        const runtimeExports = await extractRuntimeExports(currentMjsPath);
+        const runtimeExports = extractRuntimeExports(
+          runtimeProgram,
+          currentMjsPath,
+        );
         const runtimeErrors = verifyRuntimeMatchesTypes(
           currentExports,
           runtimeExports,
@@ -2974,7 +2997,15 @@ describe("API Compatibility", () => {
       }
 
       // Try to get main branch exports for baseline comparison
-      const mainExports = await getMainBranchExports(entrypoint);
+      const baseline = baselineEntrypoints.find(
+        ({ name }) => name === entrypoint.name,
+      );
+      const mainExports = baseline
+        ? extractExportsFromDts(
+            baselineProgram,
+            path.join(baselineRoot, baseline.typesPath),
+          )
+        : null;
 
       if (mainExports) {
         // Three-way comparison: compare both current and main against published

@@ -1,4 +1,6 @@
 import type {
+  AISDKExtractionInput,
+  AISDKExtractionResult,
   AISDKEvaluateParams,
   AISDKEvaluationResult,
 } from "./ai-sdk-common";
@@ -192,7 +194,16 @@ export interface AISDKV7DecisionStartEvent extends AISDKV7OperationEvent {
 export interface AISDKV7DecisionEndEvent
   extends AISDKV7DecisionStartEvent, AISDKEvaluationResult {}
 
+export interface AISDKV7ExtractionStartEvent
+  extends AISDKV7OperationEvent, AISDKExtractionInput {}
+
 export interface AISDKV7Telemetry {
+  experimental_onExtractStart?: (
+    event: AISDKV7ExtractionStartEvent,
+  ) => void | PromiseLike<void>;
+  experimental_onExtractEnd?: (
+    event: AISDKV7ExtractionStartEvent & AISDKExtractionResult,
+  ) => void | PromiseLike<void>;
   experimental_onEvaluateStart?: (
     event: AISDKV7DecisionStartEvent,
   ) => void | PromiseLike<void>;

@@ -30,6 +30,7 @@ runMain(async () => {
     createCohere,
     createOpenAI,
     directModelWrapping: true,
+    explicitTelemetry: true,
     maxTokensKey: "maxOutputTokens",
     openai,
     sdkVersion: await getInstalledPackageVersion(

@@ -85,6 +85,22 @@ function mapTypedPayload(
     ...("images" in value
       ? { images: mapTypedMedia(value.images, media, omitDeepValues) }
       : {}),
+    ...(Array.isArray(value.fields)
+      ? {
+          fields: value.fields.map((field) =>
+            isObject(field) && "instructions" in field
+              ? {
+                  ...field,
+                  instructions: mapTypedMedia(
+                    field.instructions,
+                    media,
+                    omitDeepValues,
+                  ),
+                }
+              : field,
+          ),
+        }
+      : {}),
     ...(Array.isArray(value.questions)
       ? {
           questions: value.questions.map((question) => {

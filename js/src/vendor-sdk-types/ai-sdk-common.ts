@@ -79,6 +79,21 @@ export interface AISDKGeneratedFile {
   [key: string]: unknown;
 }
 
+export interface AISDKExtractionInput {
+  state: unknown;
+  fields: Record<string, unknown>;
+  referenceDate?: string;
+}
+
+export interface AISDKExtractParams extends AISDKExtractionInput {
+  model: string | { modelId: string; provider: string };
+  telemetry?: AISDKEvaluateParams["telemetry"];
+}
+
+export interface AISDKExtractionResult extends AISDKResult {
+  answers: Record<string, unknown>;
+}
+
 export interface AISDKEvaluateParams {
   telemetry?: {
     isEnabled?: boolean;
@@ -446,6 +461,9 @@ export interface AISDKNamespaceBase {
   Agent?: AISDKAgentClass;
   Experimental_Agent?: AISDKAgentClass;
   ToolLoopAgent?: AISDKAgentClass;
+  experimental_extract?: (
+    params: AISDKExtractParams,
+  ) => Promise<AISDKExtractionResult>;
   experimental_evaluate?: AISDKEvaluateFunction;
   experimental_decide?: AISDKEvaluateFunction;
   generateText: AISDKGenerateFunction;

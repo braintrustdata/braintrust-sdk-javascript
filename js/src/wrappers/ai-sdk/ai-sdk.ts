@@ -15,6 +15,7 @@ import type {
   AISDKCallParams,
   AISDKEmbedFunction,
   AISDKEmbedParams,
+  AISDKExtractParams,
   AISDKEvaluateParams,
   AISDKGenerateFunction,
   AISDKGenerateImageFunction,
@@ -161,6 +162,23 @@ export function wrapAISDK<T>(aiSDK: T, options: WrapAISDKOptions = {}): T {
                 );
               }
             : original;
+        case "experimental_extract": {
+          const extract = typedAISDK.experimental_extract;
+          return typeof extract === "function"
+            ? function (
+                this: unknown,
+                allParams: AISDKExtractParams & SpanInfo,
+              ) {
+                const { span_info, ...params } = allParams;
+                return aiSDKChannels.extract.invoke(
+                  extract,
+                  this,
+                  ["span_info" in allParams ? params : allParams],
+                  { denyOutputPaths: options.denyOutputPaths, span_info },
+                );
+              }
+            : original;
+        }
         case "experimental_decide":
         case "experimental_evaluate": {
           const evaluate = typedAISDK[prop];

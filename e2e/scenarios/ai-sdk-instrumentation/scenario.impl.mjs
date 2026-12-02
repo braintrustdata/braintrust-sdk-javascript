@@ -659,6 +659,38 @@ async function runAISDKInstrumentationScenario(
             },
           );
         }
+
+        // The general v7 pin predates extraction. Keep its other coverage intact.
+        const extractionAI = options.ai.experimental_extract
+          ? options.ai
+          : await import("ai-sdk-v7-extraction");
+        const gateway = extractionAI.createGateway({
+          baseURL: process.env.BRAINTRUST_E2E_AI_GATEWAY_BASE_URL,
+          apiKey: process.env.AI_GATEWAY_API_KEY ?? "cassette-placeholder",
+        });
+        const calls = [];
+        if (options.explicitTelemetry) {
+          calls.push(["wrapped-extract", wrapAISDK(extractionAI)]);
+        }
+        if (!options.explicitTelemetry || options.ai.experimental_extract) {
+          calls.push(["extract", extractionAI]);
+        }
+        for (const [operation, sdk] of calls) {
+          await runOperation(
+            `ai-sdk-${operation}-operation`,
+            operation,
+            async () => {
+              const result = await sdk.experimental_extract({
+                model: gateway.extractionModel("scaledown/extract-1"),
+                state: "Invoice number: INV-2041.",
+                fields: {
+                  invoice: { type: "text", instructions: "The invoice number" },
+                },
+              });
+              assert.equal(result.answers.invoice.value, "INV-2041");
+            },
+          );
+        }
       }
 
       if (options.supportsEvaluate) {

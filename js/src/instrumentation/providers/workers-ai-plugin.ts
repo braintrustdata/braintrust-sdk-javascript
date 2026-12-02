@@ -1,3 +1,4 @@
+import { pickExtractionProperties } from "./extraction-properties";
 import { isObject } from "../../../util/index";
 import { prepareTypedAttachments } from "../../typed-attachments";
 import { INSTRUMENTATION_NAMES } from "../../span-origin";
@@ -51,18 +52,6 @@ const EXTRACTION_RESULT_PROPERTIES = new Map<string, readonly string[]>([
   ["estimate", ESTIMATE_RESULT_PROPERTIES],
   ["forecast", ESTIMATE_RESULT_PROPERTIES],
 ]);
-
-function pickExtractionProperties(
-  value: unknown,
-  keys: readonly string[],
-): Record<string, unknown> {
-  if (!isObject(value)) return {};
-  return Object.fromEntries(
-    keys
-      .filter((key) => Object.hasOwn(value, key) && value[key] !== undefined)
-      .map((key) => [key, value[key]]),
-  );
-}
 
 function extractWorkersAIExtraction(result: WorkersAIResult): unknown {
   return {

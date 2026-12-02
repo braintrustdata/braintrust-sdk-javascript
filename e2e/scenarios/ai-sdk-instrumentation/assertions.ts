@@ -990,6 +990,39 @@ export function defineAISDKInstrumentationAssertions(options: {
       });
     }
 
+    if (options.sdkMajorVersion === 7) {
+      test("captures one extraction span per invoice", testConfig, () => {
+        const operations = events.filter((event) =>
+          [
+            "ai-sdk-extract-operation",
+            "ai-sdk-wrapped-extract-operation",
+          ].includes(event.span.name ?? ""),
+        );
+        expect(operations.length).toBeGreaterThan(0);
+        for (const operation of operations) {
+          expectOperationParentedByRoot(
+            operation,
+            findLatestSpan(events, ROOT_NAME),
+          );
+          const spans = findChildSpans(events, "extract", operation.span.id);
+          expect(spans).toHaveLength(1);
+          expect(spans[0].span.type).toBe("extraction");
+          expect(spans[0].input).toMatchObject({
+            fields: [{ id: "invoice", type: "text" }],
+          });
+          expect(spans[0].output).toMatchObject({
+            answers: [
+              {
+                id: "invoice",
+                value: "INV-2041",
+                confidence: expect.any(Number),
+              },
+            ],
+          });
+        }
+      });
+    }
+
     if (options.supportsEvaluate) {
       test(
         "captures native evaluation answers and confidence",

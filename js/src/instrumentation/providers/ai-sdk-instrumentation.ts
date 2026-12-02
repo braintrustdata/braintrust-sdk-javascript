@@ -1,3 +1,4 @@
+import { pickExtractionProperties } from "./extraction-properties";
 import { serviceTierMetadata } from "../core/service-tier";
 import { aiSDKServiceTierMetadata } from "./ai-sdk-service-tier";
 import { traceAISDKCodeMode } from "./ai-sdk-code-mode";
@@ -79,6 +80,8 @@ import type {
   AISDK,
   AISDKCallParams,
   AISDKEmbedParams,
+  AISDKExtractionInput,
+  AISDKExtractionResult,
   AISDKEvaluateParams,
   AISDKEvaluationResult,
   AISDKEmbeddingResult,
@@ -186,6 +189,8 @@ const AI_SDK_V7_TELEMETRY_CALLBACKS = [
   "onEmbedEnd",
   "onRerankStart",
   "onRerankEnd",
+  "experimental_onExtractStart",
+  "experimental_onExtractEnd",
   "experimental_onEvaluateStart",
   "experimental_onEvaluateEnd",
   "experimental_onDecideStart",
@@ -251,6 +256,37 @@ class AISDKInstrumentationConsumer {
     );
     interceptAISDKV7TelemetryDispatcher();
     interceptAISDKEvaluate(denyOutputPaths);
+    aiSDKChannels.extract.intercept((target, receiver, args, additional) =>
+      traceAsyncCall<typeof aiSDKChannels.extract>(
+        () =>
+          runWithAutoInstrumentationSuppressed(() =>
+            Reflect.apply(target, receiver, args),
+          ),
+        { ...additional, arguments: args, self: receiver },
+        {
+          instrumentationName: INSTRUMENTATION_NAMES.AI_SDK,
+          name: "extract",
+          type: SpanTypeAttribute.EXTRACTION,
+          shouldTrace: () => args[0].telemetry?.isEnabled !== false,
+          extractInput: ([params]) => ({
+            input:
+              params.telemetry?.recordInputs === false
+                ? undefined
+                : processAISDKExtractionInput(params),
+            metadata: extractBaseMetadata(params.model),
+          }),
+          extractOutput: (result, event) =>
+            args[0].telemetry?.recordOutputs === false
+              ? undefined
+              : processAISDKExtractionOutput(
+                  result,
+                  resolveDenyOutputPaths(event, denyOutputPaths),
+                ),
+          extractMetrics: (result) => extractTokenMetrics(result),
+          extractMetadata: extractionResultMetadata,
+        },
+      ),
+    );
     interceptAISDKModelGenerate(denyOutputPaths);
     interceptAISDKModelStream(denyOutputPaths);
     subscribeToHarnessAgentCreateSession();
@@ -984,6 +1020,83 @@ function interceptAISDKEvaluate(defaultDenyOutputPaths: string[]): () => void {
       }
     },
   );
+}
+
+export function processAISDKExtractionInput(params: AISDKExtractionInput) {
+  return prepareTypedAttachments({
+    state: params.state,
+    fields: Object.entries(params.fields).map(([id, field]) => ({
+      id,
+      ...pickExtractionProperties(field, [
+        "type",
+        "instructions",
+        "unit",
+        "integer",
+        "decimals",
+        "items",
+      ]),
+    })),
+    ...(params.referenceDate !== undefined
+      ? { reference_date: params.referenceDate }
+      : {}),
+  });
+}
+
+export function processAISDKExtractionOutput(
+  result: AISDKExtractionResult,
+  denyOutputPaths: string[],
+) {
+  const answers = Object.entries(result.answers).map(([id, answer]) => {
+    const properties = pickExtractionProperties(answer, [
+      "type",
+      "value",
+      "confidence",
+    ]);
+    if (!isObject(answer)) return { id, ...properties };
+    if (answer.pNull !== undefined) properties.p_null = answer.pNull;
+    if (answer.type === "list") {
+      if (answer.items !== undefined) {
+        properties.items = Array.isArray(answer.items)
+          ? answer.items.map((item) => {
+              if (!isObject(item)) return item;
+              return {
+                ...pickExtractionProperties(item, ["confidence"]),
+                ...(item.source !== undefined
+                  ? { source: extractionSource(item.source) }
+                  : {}),
+              };
+            })
+          : answer.items;
+      }
+    } else {
+      if (answer.guess !== undefined) properties.guess = answer.guess;
+      if (answer.source !== undefined)
+        properties.source = extractionSource(answer.source);
+    }
+    return { id, ...properties };
+  });
+  return omit({ answers }, denyOutputPaths);
+}
+
+function extractionSource(source: unknown): unknown {
+  if (!isObject(source)) return source;
+  return pickExtractionProperties(
+    source,
+    source.type === "file"
+      ? ["type", "part"]
+      : ["type", "part", "start", "end"],
+  );
+}
+
+export function extractionResultMetadata(result: AISDKExtractionResult) {
+  const routing = extractGatewayRoutingInfo(result);
+  const modelId = routing?.model ?? result.response?.modelId;
+  return {
+    ...(typeof modelId === "string"
+      ? { model: serializeModelWithProvider(modelId).model }
+      : {}),
+    ...(routing?.provider ? { provider: routing.provider } : {}),
+  };
 }
 
 /** Keep the decision envelope intact; automatic uploads run after customizers. */
