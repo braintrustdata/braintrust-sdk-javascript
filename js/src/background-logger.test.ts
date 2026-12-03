@@ -6,7 +6,10 @@ import {
   test,
   vi,
 } from "vite-plus/test";
-import { BraintrustState } from "./logger/core";
+import { BraintrustState, initLogger, login } from "./logger/core";
+import { initDataset } from "./logger/datasets";
+import { init } from "./logger/experiments";
+import { _exportsForTestingOnly } from "./logger/testing";
 import { configureNode } from "./node/config";
 import { Queue } from "./queue";
 import { LazyValue } from "./util";
@@ -102,6 +105,48 @@ test("flush only waits for events enqueued before it was called", async () => {
   await secondFlush;
   expect(secondFlushResolved).toBe(true);
 });
+
+test.each(["initLogger", "init", "initDataset", "login"] as const)(
+  "%s installs onFlushError on the shared sender",
+  async (entryPoint) => {
+    const onFlushError = vi.fn();
+    const state = await _exportsForTestingOnly.simulateLoginForTests();
+    const sender = state.httpLogger();
+    const previousHandler = sender.onFlushError;
+    const previousTries = sender.numTries;
+    sender.numTries = 1;
+    const denied = new Error("403: Forbidden");
+    const registration = vi
+      .spyOn(state.appConn(), "post_json")
+      .mockRejectedValue(denied);
+    try {
+      switch (entryPoint) {
+        case "initLogger":
+          initLogger({ onFlushError, setCurrent: false });
+          break;
+        case "init":
+          init({ project: "test", onFlushError, setCurrent: false });
+          break;
+        case "initDataset":
+          initDataset({ project: "test", dataset: "test", onFlushError });
+          break;
+        case "login":
+          await login({ onFlushError });
+          break;
+      }
+      const logger = initLogger({ projectName: "test", setCurrent: false });
+      logger.log({ input: "test" });
+      await logger.flush();
+      expect(registration).toHaveBeenCalledOnce();
+      expect(onFlushError).toHaveBeenCalledExactlyOnceWith(denied);
+    } finally {
+      registration.mockRestore();
+      sender.numTries = previousTries;
+      sender.onFlushError = previousHandler;
+      _exportsForTestingOnly.simulateLogoutForTests();
+    }
+  },
+);
 
 test("failed events are discarded without stranding later events", async () => {
   const onFlushError = vi.fn(() => {
