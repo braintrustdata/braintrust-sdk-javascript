@@ -17,6 +17,7 @@ import {
   BraintrustState,
   ProjectDatasetMetadata,
   _internalGetGlobalState,
+  configureFlushErrorHandler,
   enrichAttachments,
   ObjectMetadata,
   validateTags,
@@ -403,6 +404,7 @@ export function initDataset(
           : _internal_btql;
 
   const state = stateArg ?? _internalGetGlobalState();
+  configureFlushErrorHandler(state, options.onFlushError);
 
   const lazyMetadata: LazyValue<ProjectDatasetMetadata> = new LazyValue(
     async () => {

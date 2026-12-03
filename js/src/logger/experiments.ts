@@ -21,6 +21,7 @@ import {
   FullLoginOptions,
   BraintrustState,
   _internalGetGlobalState,
+  configureFlushErrorHandler,
   ProjectExperimentMetadata,
   validateTags,
   Exportable,
@@ -165,6 +166,7 @@ export function init<IsOpen extends boolean = false>(
   }
 
   const state = stateArg ?? _internalGetGlobalState();
+  configureFlushErrorHandler(state, options.onFlushError);
   state._internalSetTraceContextSigningSecret(apiKey);
 
   // Ensure unlimited queue for init() calls (experiments)

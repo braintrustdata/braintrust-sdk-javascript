@@ -1195,6 +1195,7 @@ export class BraintrustState {
     loginParams: LoginOptions & { forceLogin?: boolean },
   ): Promise<void> {
     this._internalSetTraceContextSigningSecret(loginParams.apiKey);
+    configureFlushErrorHandler(this, loginParams.onFlushError);
     this.setDebugLogLevel(loginParams.debugLogLevel);
     if (this.apiUrl && !loginParams.forceLogin) {
       return;
@@ -3346,6 +3347,15 @@ function now() {
   return new Date().getTime();
 }
 
+export function configureFlushErrorHandler(
+  state: BraintrustState,
+  handler: LoginOptions["onFlushError"],
+): void {
+  if (handler !== undefined) {
+    state.httpLogger().onFlushError = handler;
+  }
+}
+
 export interface BackgroundLoggerOpts {
   noExitFlush?: boolean;
   onFlushError?: (error: unknown) => void;
@@ -3560,7 +3570,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
   private queue: Queue<QueuedLogEvent>;
   private activeFlush: Promise<void> = Promise.resolve();
   private activeFlushResolved = true;
-  private onFlushError?: (error: unknown) => void;
+  public onFlushError?: (error: unknown) => void;
   private exportCustomizers: readonly SpanCustomizer[] = [];
   private readonly requestLimiter: ConcurrencyLimiter;
   private lastEnqueuedSequence = 0;
@@ -4515,6 +4525,7 @@ export function initLogger(options: Readonly<InitLoggerOptions> = {}): Logger {
 
   const state = stateArg ?? _internalGetGlobalState();
   state._internalSetTraceContextSigningSecret(apiKey);
+  configureFlushErrorHandler(state, options.onFlushError);
   state.setDebugLogLevel(debugLogLevel);
   state.spanOriginEnvironment = detectSpanOriginEnvironment(environment);
 
@@ -4580,7 +4591,9 @@ export interface LoginOptions {
    */
   noExitFlush?: boolean;
   /**
-   * Calls this function if there's an error in the background flusher.
+   * Called for each error when the background flusher drops data. All loggers,
+   * experiments, and datasets using the same state share the most recently
+   * supplied callback. Omitting it preserves the current callback.
    */
   onFlushError?: (error: unknown) => void;
   /**
@@ -4669,6 +4682,7 @@ export async function login(
       state.loginToken,
     );
     checkUpdatedParam("orgName", options.orgName, state.orgName);
+    configureFlushErrorHandler(state, options.onFlushError);
     return state;
   }
 
