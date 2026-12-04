@@ -631,7 +631,7 @@ span_tree:
 │   │   │     "mcp.protocol.version": "<timestamp>",
 │   │   │     "mcp.server.name": "braintrust-e2e-weather",
 │   │   │     "mcp.server.version": "1.0.0",
-│   │   │     "rpc.response.status_code": "-32601",
+│   │   │     "rpc.status_code": "-32601",
 │   │   │     "scenario": "mcp-instrumentation",
 │   │   │     "testRunId": "<run:1>"
 │   │   │   }

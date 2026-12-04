@@ -161,7 +161,7 @@ describe.concurrent("variants", () => {
                 );
                 expect(
                   findLatestSpan(events, "acme/missing")?.row.metadata?.[
-                    "rpc.response.status_code"
+                    "rpc.status_code"
                   ],
                 ).toBe("-32601");
                 const ping = findLatestSpan(events, "ping");
