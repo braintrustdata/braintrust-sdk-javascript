@@ -446,7 +446,8 @@ describe("MCPPlugin", () => {
     const [span] = await drainSpans();
     expect(span.error).toBeUndefined();
     expect(span.metadata["error.type"]).toBeUndefined();
-    expect(span.metadata["rpc.response.status_code"]).toBe("-32602");
+    expect(span.metadata["rpc.status_code"]).toBe("-32602");
+    expect(span.metadata["rpc.response.status_code"]).toBeUndefined();
     expect(span.input).toBeUndefined();
     expect(span.output).toBeUndefined();
     expect(span.metadata["jsonrpc.request.id"]).toBe("0");
@@ -971,7 +972,7 @@ describe("MCPPlugin", () => {
     expect(span.output).toBeUndefined();
     expect(span.error).toBe("Tool returned an error result");
     expect(span.metadata["error.type"]).toBe("tool_error");
-    expect(span.metadata["rpc.response.status_code"]).toBeUndefined();
+    expect(span.metadata["rpc.status_code"]).toBeUndefined();
     expect(JSON.stringify(span)).not.toContain("private");
   });
 
@@ -1013,7 +1014,8 @@ describe("MCPPlugin", () => {
         { transport },
       );
       const [span] = await drainSpans();
-      expect(span.metadata["rpc.response.status_code"]).toBe(String(code));
+      expect(span.metadata["rpc.status_code"]).toBe(String(code));
+      expect(span.metadata["rpc.response.status_code"]).toBeUndefined();
       if ([-32603, -32000].includes(code)) {
         expect(span.error).toContain("protocol failure");
         expect(span.metadata["error.type"]).toBe(String(code));
