@@ -5,6 +5,13 @@ import {
 } from "../../helpers/provider-runtime.mjs";
 import { z } from "zod";
 
+// These scenarios assert foreground subagent ordering and aggregated usage.
+if (
+  process.env.CLAUDE_AGENT_SDK_PACKAGE_NAME === "claude-agent-sdk-v0-latest"
+) {
+  process.env.CLAUDE_CODE_DISABLE_BACKGROUND_TASKS = "1";
+}
+
 const CLAUDE_AGENT_MODEL = "claude-haiku-4-5";
 const CLAUDE_AGENT_TOP_LEVEL_MODEL = "claude-sonnet-4-5";
 

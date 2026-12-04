@@ -828,11 +828,9 @@ function createToolTracingHooks(
 
     const subAgentSpan = subAgentSpans.get(toolUseID);
     const toolSpan = activeToolSpans.get(toolUseID);
-    if (subAgentSpan) {
-      if (endedSubAgentSpans.has(toolUseID)) {
-        return {};
-      }
-
+    // Task completion can precede PostToolUse in newer SDKs. In that case,
+    // keep the task output and let the tool response be logged below.
+    if (subAgentSpan && !endedSubAgentSpans.has(toolUseID)) {
       try {
         const response = input.tool_response as
           | Record<string, unknown>
