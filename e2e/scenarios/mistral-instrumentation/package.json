@@ -15,6 +15,10 @@
         "mistral-sdk-v3-latest": {
           "package": "@mistralai/mistralai",
           "range": "3"
+        },
+        "mistral-sdk-v4-latest": {
+          "package": "@mistralai/mistralai",
+          "range": "4"
         }
       }
     }
@@ -26,7 +30,9 @@
     "mistral-sdk-v2-latest": "npm:@mistralai/mistralai@2.7.0",
     "mistral-sdk-v3": "npm:@mistralai/mistralai@3.5.0",
     "mistral-sdk-v3-latest": "npm:@mistralai/mistralai@3.5.0",
-    "mistral-sdk-v1-media": "npm:@mistralai/mistralai@1.9.17"
+    "mistral-sdk-v1-media": "npm:@mistralai/mistralai@1.9.17",
+    "mistral-sdk-v4": "npm:@mistralai/mistralai@4.0.0",
+    "mistral-sdk-v4-latest": "npm:@mistralai/mistralai@4.0.0"
   },
   "pnpm": {
     "overrides": {
