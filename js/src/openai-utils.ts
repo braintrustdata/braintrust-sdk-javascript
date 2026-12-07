@@ -60,6 +60,10 @@ export function parseMetricsFromUsage(usage: unknown): Record<string, number> {
     }
   }
 
+  if (metrics.prompt_cache_write_tokens !== undefined) {
+    metrics.prompt_cache_creation_tokens ??= metrics.prompt_cache_write_tokens;
+    delete metrics.prompt_cache_write_tokens;
+  }
   return metrics;
 }
 

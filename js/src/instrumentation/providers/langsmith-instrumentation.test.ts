@@ -113,6 +113,7 @@ describe("registerLangSmithInstrumentation", () => {
                   input_tokens: 3,
                   output_tokens: 2,
                   total_tokens: 5,
+                  output_token_details: { reasoning: 1 },
                   input_token_details: {
                     cache_read: 1,
                     cache_creation: 2,
@@ -167,6 +168,7 @@ describe("registerLangSmithInstrumentation", () => {
         prompt_tokens: 3,
         completion_tokens: 2,
         tokens: 5,
+        completion_reasoning_tokens: 1,
         prompt_cached_tokens: 1,
         prompt_cache_creation_tokens: 2,
         time_to_first_token: 0.25,
