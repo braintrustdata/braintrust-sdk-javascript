@@ -1,5 +1,5 @@
 // @ts-check
-/** @type {import("@braintrust/seinfeld").FilterSpec} */
+/** @type {import("test-cassettes").FilterSpec} */
 export const filter = [
   "default",
   {
@@ -29,7 +29,7 @@ export const filter = [
   },
 ];
 
-/** @type {import("@braintrust/seinfeld").RedactionSpec} */
+/** @type {import("test-cassettes").RedactionSpec} */
 export const redact = [
   "paranoid",
   {

@@ -12,7 +12,7 @@ import {
   type FilterSpec,
   type RedactionSpec,
   type StreamingRequestMatcher,
-} from "@braintrust/seinfeld";
+} from "test-cassettes";
 import {
   startMockBraintrustServer,
   type CapturedLogEvent,
@@ -306,6 +306,11 @@ function getCassetteServerRoutes(): CassetteServerRoute[] {
     {
       prefix: "/aws-bedrock-runtime",
       upstreamOrigin: `https://bedrock-runtime.${getBedrockRegion()}.amazonaws.com`,
+    },
+    {
+      // AI Gateway returns Alibaba video results as signed URLs on this host.
+      prefix: "/dashscope-oss",
+      upstreamOrigin: "https://dashscope-463f.oss-accelerate.aliyuncs.com",
     },
     { prefix: "/deepgram", upstreamOrigin: "https://api.deepgram.com" },
     { prefix: "/fal", upstreamOrigin: "https://fal.run" },

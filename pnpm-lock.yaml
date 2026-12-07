@@ -90,8 +90,11 @@ importers:
         specifier: 1.0.0-pre.53
         version: 1.0.0-pre.53
 
-  dev-packages/seinfeld:
+  dev-packages/test-cassettes:
     dependencies:
+      ws:
+        specifier: ^8.21.3
+        version: 8.21.3
       zod:
         specifier: ^3.23.8
         version: 3.25.76
@@ -99,6 +102,9 @@ importers:
       '@types/node':
         specifier: ^22.10.0
         version: 22.19.1
+      '@types/ws':
+        specifier: ^8.18.2
+        version: 8.18.2
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -120,9 +126,6 @@ importers:
       '@braintrust/otel':
         specifier: workspace:^
         version: link:../integrations/otel-js
-      '@braintrust/seinfeld':
-        specifier: workspace:^
-        version: link:../dev-packages/seinfeld
       '@opentelemetry/api':
         specifier: '>=1.9.0'
         version: 1.9.0
@@ -138,9 +141,15 @@ importers:
       '@types/node':
         specifier: ^20.10.5
         version: 20.19.40
+      '@types/ws':
+        specifier: ^8.18.2
+        version: 8.18.2
       braintrust:
         specifier: workspace:^
         version: link:../js
+      test-cassettes:
+        specifier: workspace:^
+        version: link:../dev-packages/test-cassettes
       tsx:
         specifier: ^4.21.0
         version: 4.21.0
@@ -153,6 +162,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.0.3(@opentelemetry/api@1.9.0)(@types/node@20.19.40)(@vitest/browser-preview@5.0.3)(@vitest/ui@5.0.3)(@voidzero-dev/vite-plus-core@1.1.0(@arethetypeswrong/core@0.18.5)(@types/node@20.19.40)(esbuild@0.28.1)(jiti@2.6.1)(publint@0.3.25)(terser@5.51.2)(tsx@4.21.0)(typescript@5.4.4)(yaml@2.9.0))(msw@2.13.6(@types/node@20.19.40)(typescript@5.4.4))
+      ws:
+        specifier: ^8.21.3
+        version: 8.21.3
       zod:
         specifier: 4.3.6
         version: 4.3.6
@@ -2009,6 +2021,9 @@ packages:
 
   '@types/statuses@2.0.6':
     resolution: {integrity: sha512-xMAgYwceFhRA2zY+XbEA7mxYbA093wdiW8Vu6gZPGWy9cmOyU9XesH1tNcEWsKFd5Vzrqx5T3D38PWx1FIIXkA==}
+
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
   '@vercel/functions@1.0.2':
     resolution: {integrity: sha512-j3udyHOv/05Y8o3WQ/ANMWa1aYagsY5B3ouImiwgYsz5z4CBUHTY5dk74oQAXYr+bgoVDpdDlmxkpnxGzKEdLQ==}
@@ -5828,6 +5843,10 @@ snapshots:
 
   '@types/statuses@2.0.6':
     optional: true
+
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 22.19.1
 
   '@vercel/functions@1.0.2': {}
 

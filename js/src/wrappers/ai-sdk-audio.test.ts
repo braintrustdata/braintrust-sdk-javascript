@@ -7,6 +7,7 @@ import {
   test,
   vi,
 } from "vite-plus/test";
+import { startAISDKVideoTrace, completeAISDKVideoTrace } from "../ai-sdk-video";
 import { currentSpan, initLogger } from "../logger/core";
 import { _exportsForTestingOnly } from "../logger/testing";
 import { configureNode } from "../node/config";
@@ -437,4 +438,264 @@ test("does not trace Deepgram callback delivery", async () => {
   await wrapped.transcribe(params);
   expect(operation).toHaveBeenCalledExactlyOnceWith(params);
   expect(await backgroundLogger.drain()).toHaveLength(0);
+});
+
+test.each([
+  ["experimental_streamSpeech", "streamSpeech"],
+  ["streamTranscription", "streamTranscription"],
+  ["experimental_streamTranscribe", "streamTranscription"],
+  ["streamSpeechTranslation", "streamSpeechTranslation"],
+  ["experimental_streamTranslate", "streamSpeechTranslation"],
+])("%s leaves stream ownership with the caller", async (name, spanName) => {
+  let claimed = false;
+  const stream = new ReadableStream();
+  const result = {
+    get fullStream() {
+      if (claimed) throw new Error("already claimed");
+      claimed = true;
+      return stream;
+    },
+    get usage() {
+      claimed = true;
+      return Promise.resolve({ inputTokens: 2 });
+    },
+  };
+  const ai = wrapAISDK({
+    [name]: (_params: { model: typeof model }) => result,
+  });
+  expect(ai[name]({ model })).toBe(result);
+  expect(claimed).toBe(false);
+  expect(result.fullStream).toBe(stream);
+  expect(() => result.fullStream).toThrow("already claimed");
+  await result.usage;
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  const spans = await backgroundLogger.drain();
+  expect(spans).toHaveLength(1);
+  expect(spans[0]).toMatchObject({
+    span_attributes: { name: spanName },
+    metrics: { end: expect.any(Number) },
+  });
+});
+
+test("ends continuous realtime sessions on disconnect and captures final usage", async () => {
+  class RealtimeSession {
+    state = {
+      status: "connected",
+      session: { usage: { seconds: 4 }, finalization: "confirmed" },
+    };
+    options = { model, api: { token: "private-token" } };
+    async connect() {}
+    disconnect() {
+      this.state.status = "disconnected";
+    }
+  }
+  const ai = wrapAISDK({
+    Experimental_AbstractRealtimeSession: RealtimeSession,
+  });
+  const session = new ai.Experimental_AbstractRealtimeSession();
+  await session.connect();
+  session.disconnect();
+  session.disconnect();
+  const spans = (await backgroundLogger.drain()) as {
+    span_id?: string;
+    span_attributes?: { name?: string };
+  }[];
+  expect(spans).toHaveLength(2);
+  const parent = spans.find((row) => row.span_attributes?.name === "session");
+  expect(parent).toMatchObject({
+    span_attributes: { type: "task" },
+    metadata: { "audio.schema.version": "3.2.0" },
+    metrics: { end: expect.any(Number) },
+  });
+  expect(
+    spans.find((row) => row.span_attributes?.name === "RealtimeSession"),
+  ).toMatchObject({
+    span_attributes: { name: "RealtimeSession", type: "llm" },
+    span_parents: [parent?.span_id],
+    metadata: { "audio.scope": "session" },
+    metrics: { usage_seconds: 4 },
+    output: { finalization: "confirmed" },
+  });
+  expect(JSON.stringify(spans)).not.toContain("private-token");
+});
+
+test.each([true, false])(
+  "ends realtime spans with the error of a failed connect (disconnects first: %s)",
+  async (disconnectsFirst) => {
+    const error = new Error("startup failed");
+    class RealtimeSession {
+      state = { status: "connecting" };
+      attempt?: { cause?: Error };
+      options = { model };
+      async connect() {
+        this.attempt = { cause: error };
+        if (disconnectsFirst) this.disconnect();
+        throw error;
+      }
+      disconnect() {
+        this.state.status = "error";
+      }
+    }
+    const ai = wrapAISDK({
+      Experimental_AbstractRealtimeSession: RealtimeSession,
+    });
+    const session = new ai.Experimental_AbstractRealtimeSession();
+    await expect(session.connect()).rejects.toBe(error);
+    const spans = await backgroundLogger.drain();
+    expect(spans).toHaveLength(2);
+    for (const span of spans)
+      expect(span).toMatchObject({
+        error: expect.stringContaining("startup failed"),
+        metrics: { end: expect.any(Number) },
+      });
+  },
+);
+
+test("ends steering spans when the message is accepted", async () => {
+  const outcome = new Promise(() => {});
+  const ai = wrapAISDK({
+    experimental_createSteering: () => ({
+      steer: (..._args: unknown[]) => outcome,
+      queue: (..._args: unknown[]) => outcome,
+    }),
+  });
+  const steering = ai.experimental_createSteering();
+  expect(steering.steer("Stop", { id: "m1", interrupt: true })).toBe(outcome);
+  expect(steering.queue({ role: "user", content: "Later" })).toBe(outcome);
+  const spans = await backgroundLogger.drain();
+  expect(spans).toHaveLength(2);
+  expect(spans).toContainEqual(
+    expect.objectContaining({
+      span_attributes: expect.objectContaining({
+        name: "Steering.steer",
+        type: "function",
+      }),
+      metadata: expect.objectContaining({ id: "m1", interrupt: true }),
+      metrics: expect.objectContaining({ end: expect.any(Number) }),
+    }),
+  );
+  expect(spans).toContainEqual(
+    expect.objectContaining({
+      span_attributes: expect.objectContaining({ name: "Steering.queue" }),
+      metrics: expect.objectContaining({ end: expect.any(Number) }),
+    }),
+  );
+});
+
+test("traces streamTextLowMemory like streamText without claiming the stream", async () => {
+  const result = {
+    get textStream(): never {
+      throw new Error("instrumentation claimed the stream");
+    },
+    totalUsage: Promise.resolve({ inputTokens: 3, outputTokens: 2 }),
+    finishReason: Promise.resolve("stop"),
+  };
+  const ai = wrapAISDK({
+    experimental_streamTextLowMemory: (_params: object) => result,
+  });
+  expect(ai.experimental_streamTextLowMemory({ model, prompt: "Hello" })).toBe(
+    result,
+  );
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  const spans = await backgroundLogger.drain();
+  expect(spans).toHaveLength(1);
+  expect(spans[0]).toMatchObject({
+    span_attributes: { name: "streamText", type: "function" },
+    input: { prompt: "Hello" },
+    metadata: { finish_reason: "stop" },
+    metrics: {
+      prompt_tokens: 3,
+      completion_tokens: 2,
+      end: expect.any(Number),
+    },
+  });
+});
+
+test("finishes an explicitly captured video job on its original span", async () => {
+  const context = await startAISDKVideoTrace({
+    model: "video/model",
+    prompt: "A bird",
+    startTime: 10,
+  });
+  expect(context).toBeDefined();
+  await completeAISDKVideoTrace({
+    context: context!,
+    result: { status: "pending" },
+  });
+  const result = {
+    status: "completed",
+    videos: [
+      {
+        type: "url",
+        mediaType: "video/mp4",
+        url: "https://username:secret@cdn.example.com/clip.mp4?token=secret#secret",
+      },
+    ],
+  } as const;
+  for (let i = 0; i < 2; i++)
+    await completeAISDKVideoTrace({
+      context: context!,
+      result: { ...result, videos: [...result.videos] },
+      endTime: 20,
+    });
+  const spans = await backgroundLogger.drain();
+  expect(spans).toHaveLength(1);
+  expect(spans[0]).toMatchObject({
+    metrics: { start: 10, end: 20 },
+    output: {
+      content: [
+        {
+          type: "file",
+          file: {
+            filename: "file.mp4",
+            file_data: "https://cdn.example.com/clip.mp4",
+          },
+        },
+      ],
+    },
+  });
+  expect(JSON.stringify(spans)).not.toContain("secret");
+});
+
+test("traces video generation for direct and job models", async () => {
+  const file = {
+    mediaType: "video/mp4",
+    get uint8Array(): Uint8Array {
+      throw new Error("unrequested video bytes");
+    },
+  };
+  const result = { videos: [file] };
+  const ai = wrapAISDK({
+    experimental_generateVideo: async (_params: object) => result,
+  });
+  const direct = {
+    modelId: "video-model",
+    provider: "test.video",
+    doGenerate() {},
+  };
+  const job = { ...direct, doStart() {}, doStatus() {} };
+  for (const options of [
+    { model: direct },
+    { model: job, poll: {} },
+    { model: "video/model" },
+    { model: "video/model", poll: {} },
+  ]) {
+    expect(
+      await ai.experimental_generateVideo({ ...options, prompt: "A bird" }),
+    ).toBe(result);
+  }
+  const spans = await backgroundLogger.drain();
+  expect(spans).toHaveLength(4);
+  for (const span of spans)
+    expect(span).toMatchObject({
+      input: { operation: "generate", prompt: "A bird" },
+      output: {
+        content: [
+          {
+            type: "file",
+            file: { filename: "file.mp4", file_data: "<omitted>" },
+          },
+        ],
+      },
+    });
 });

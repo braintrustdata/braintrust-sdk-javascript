@@ -4981,7 +4981,7 @@
                   {
                     "annotations": [],
                     "logprobs": [],
-                    "text": "- StoreA price: **$999**\n- StoreB price: **$1099**\n- Cheaper price: **$999** (StoreA)\n\nApplied discount code **SAVE20** to $999 → discounted total: **$799.20**",
+                    "text": "- StoreA price: **$999**\n- StoreB price: **$1099**\n- Cheaper price: **$999** (StoreA)\n\nApplied discount code **SAVE20** to $999 \u2192 discounted total: **$799.20**",
                     "type": "output_text"
                   }
                 ],
@@ -6981,6 +6981,391 @@
           "x-matched-path": "/v4/ai/extraction-model",
           "x-vercel-cache": "MISS",
           "x-vercel-id": "cdg1::cdg1::wvzng-1796134264768-b44635f0fe7a"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 0,
+      "id": "4956c5bf144617e0",
+      "matchKey": "POST ai-gateway.vercel.sh/v4/ai/language-model",
+      "recordedAt": "2026-12-04T12:51:11.034Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "includeRawChunks": false,
+            "maxOutputTokens": 16,
+            "prompt": [
+              {
+                "content": [
+                  {
+                    "text": "Reply with one word.",
+                    "type": "text"
+                  }
+                ],
+                "role": "user"
+              },
+              {
+                "content": [
+                  {
+                    "text": "Reply with the single word blue.",
+                    "type": "text"
+                  }
+                ],
+                "role": "user"
+              }
+            ],
+            "temperature": 0,
+            "toolChoice": {
+              "type": "auto"
+            }
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://ai-gateway.vercel.sh/v4/ai/language-model"
+      },
+      "response": {
+        "body": {
+          "chunks": [
+            "data: {\"type\":\"stream-start\",\"warnings\":[]}",
+            "data: {\"type\":\"response-metadata\",\"id\":\"resp_099afd4d5514e75d016b12b73e9f7c8193bb9afefb3a598f96\",\"timestamp\":\"2026-12-04T12:51:10.000Z\",\"modelId\":\"gpt-4.1-nano\"}",
+            "data: {\"type\":\"text-start\",\"id\":\"msg_099afd4d5514e75d016b12b73ed61881939f322e2c6d05bc15\",\"providerMetadata\":{\"azure\":{\"itemId\":\"msg_099afd4d5514e75d016b12b73ed61881939f322e2c6d05bc15\"}}}",
+            "data: {\"type\":\"text-delta\",\"id\":\"msg_099afd4d5514e75d016b12b73ed61881939f322e2c6d05bc15\",\"delta\":\"Blue\"}",
+            "data: {\"type\":\"text-end\",\"id\":\"msg_099afd4d5514e75d016b12b73ed61881939f322e2c6d05bc15\",\"providerMetadata\":{\"azure\":{\"itemId\":\"msg_099afd4d5514e75d016b12b73ed61881939f322e2c6d05bc15\"}}}",
+            "data: {\"type\":\"finish\",\"finishReason\":{\"unified\":\"stop\"},\"usage\":{\"inputTokens\":{\"total\":23,\"noCache\":23,\"cacheRead\":0,\"cacheWrite\":0},\"outputTokens\":{\"total\":2,\"text\":2,\"reasoning\":0},\"raw\":{\"input_tokens\":23,\"input_tokens_details\":{\"cache_write_tokens\":0,\"cached_tokens\":0},\"output_tokens\":2,\"output_tokens_details\":{\"reasoning_tokens\":0},\"total_tokens\":25}},\"providerMetadata\":{\"azure\":{\"responseId\":\"resp_099afd4d5514e75d016b12b73e9f7c8193bb9afefb3a598f96\",\"serviceTier\":\"default\"},\"gateway\":{\"routing\":{\"originalModelId\":\"openai/gpt-4.1-nano\",\"resolvedProvider\":\"azure\",\"fallbacksAvailable\":[],\"canonicalSlug\":\"openai/gpt-4.1-nano\",\"finalProvider\":\"azure\",\"modelAttemptCount\":1,\"modelAttempts\":[{\"canonicalSlug\":\"openai/gpt-4.1-nano\",\"success\":true,\"providerAttemptCount\":1,\"providerAttempts\":[{\"provider\":\"azure\",\"credentialType\":\"system\",\"success\":true,\"startTime\":1796388670225,\"endTime\":1796388671024,\"providerRequestId\":\"de1d69a8-6cd1-4dba-b6ec-c216f7488458\",\"statusCode\":200,\"providerResponseId\":\"resp_099afd4d5514e75d016b12b73e9f7c8193bb9afefb3a598f96\"}]}],\"totalProviderAttemptCount\":1,\"clientSessionId\":\"0a200e1bb709f50a54224e2497bfd42c\",\"clientSessionIdSource\":\"fingerprint\"},\"cost\":\"0.0000031\",\"marketCost\":\"0.0000031\",\"surchargeCost\":\"0\",\"gatewayCost\":\"0.0000031\",\"inferenceCost\":\"0.0000031\",\"inputInferenceCost\":\"0.0000023\",\"outputInferenceCost\":\"0.0000008\",\"generationId\":\"gen_01M90HQJQC80E2BGEE79TZKP7H\"}}}",
+            "DONE"
+          ],
+          "kind": "sse"
+        },
+        "headers": {
+          "access-control-allow-headers": "Content-Type, Content-Encoding, Authorization, DPoP, ai-gateway-auth-method, ai-gateway-protocol-version, ai-model-id, ai-language-model-id, ai-language-model-specification-version, ai-image-model-specification-version, ai-embedding-model-specification-version, ai-decision-model-specification-version, ai-evaluation-model-specification-version, ai-extraction-model-specification-version, ai-language-model-streaming, ai-reporting-tags, ai-reporting-user, http-referer, x-title, x-ai-gateway-api-key, x-api-key, anthropic-beta, anthropic-version, idempotency-key, x-vercel-ai-gateway-team, x-vercel-gateway-extended-time, x-session-id, x-session-affinity, TypeSafe-Danger-Zone-Images, TypeSafe-Danger-Zone-Long-Context",
+          "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "retry-after, x-ai-gateway-token-count, x-should-retry, www-authenticate, dpop-nonce",
+          "cache-control": "no-cache, no-transform",
+          "content-type": "text/event-stream",
+          "date": "Fri, 04 Dec 2026 12:51:10 GMT",
+          "server": "Vercel",
+          "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+          "transfer-encoding": "chunked",
+          "x-effective-store": "false",
+          "x-generation-id": "gen_01M90HQJQC80E2BGEE79TZKP7H",
+          "x-matched-path": "/v4/ai/language-model",
+          "x-model-id": "openai/gpt-4.1-nano",
+          "x-vercel-cache": "MISS",
+          "x-vercel-id": "fra1::fra1::48vl9-1796388670162-5bfa72a7416a"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 1,
+      "id": "e2d645e399afdfb7",
+      "matchKey": "POST ai-gateway.vercel.sh/v4/ai/language-model",
+      "recordedAt": "2026-12-04T12:51:11.549Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "includeRawChunks": false,
+            "maxOutputTokens": 16,
+            "prompt": [
+              {
+                "content": [
+                  {
+                    "text": "Reply with one word.",
+                    "type": "text"
+                  }
+                ],
+                "role": "user"
+              },
+              {
+                "content": [
+                  {
+                    "text": "Reply with the single word blue.",
+                    "type": "text"
+                  }
+                ],
+                "role": "user"
+              },
+              {
+                "content": [
+                  {
+                    "providerOptions": {
+                      "azure": {
+                        "itemId": "msg_099afd4d5514e75d016b12b73ed61881939f322e2c6d05bc15"
+                      }
+                    },
+                    "text": "Blue",
+                    "type": "text"
+                  }
+                ],
+                "role": "assistant"
+              },
+              {
+                "content": [
+                  {
+                    "text": "Now reply with the single word green.",
+                    "type": "text"
+                  }
+                ],
+                "role": "user"
+              }
+            ],
+            "temperature": 0,
+            "toolChoice": {
+              "type": "auto"
+            }
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://ai-gateway.vercel.sh/v4/ai/language-model"
+      },
+      "response": {
+        "body": {
+          "chunks": [
+            "data: {\"type\":\"stream-start\",\"warnings\":[]}",
+            "data: {\"type\":\"response-metadata\",\"id\":\"resp_0d36862f7743378d016b12b73f30188194b1f4fd1ac1882fa7\",\"timestamp\":\"2026-12-04T12:51:11.000Z\",\"modelId\":\"gpt-4.1-nano\"}",
+            "data: {\"type\":\"text-start\",\"id\":\"msg_0d36862f7743378d016b12b73f66448194a984ca97dfc29314\",\"providerMetadata\":{\"azure\":{\"itemId\":\"msg_0d36862f7743378d016b12b73f66448194a984ca97dfc29314\"}}}",
+            "data: {\"type\":\"text-delta\",\"id\":\"msg_0d36862f7743378d016b12b73f66448194a984ca97dfc29314\",\"delta\":\"Green\"}",
+            "data: {\"type\":\"text-end\",\"id\":\"msg_0d36862f7743378d016b12b73f66448194a984ca97dfc29314\",\"providerMetadata\":{\"azure\":{\"itemId\":\"msg_0d36862f7743378d016b12b73f66448194a984ca97dfc29314\"}}}",
+            "data: {\"type\":\"finish\",\"finishReason\":{\"unified\":\"stop\"},\"usage\":{\"inputTokens\":{\"total\":40,\"noCache\":40,\"cacheRead\":0,\"cacheWrite\":0},\"outputTokens\":{\"total\":2,\"text\":2,\"reasoning\":0},\"raw\":{\"input_tokens\":40,\"input_tokens_details\":{\"cache_write_tokens\":0,\"cached_tokens\":0},\"output_tokens\":2,\"output_tokens_details\":{\"reasoning_tokens\":0},\"total_tokens\":42}},\"providerMetadata\":{\"azure\":{\"responseId\":\"resp_0d36862f7743378d016b12b73f30188194b1f4fd1ac1882fa7\",\"serviceTier\":\"default\"},\"gateway\":{\"routing\":{\"originalModelId\":\"openai/gpt-4.1-nano\",\"resolvedProvider\":\"azure\",\"fallbacksAvailable\":[],\"canonicalSlug\":\"openai/gpt-4.1-nano\",\"finalProvider\":\"azure\",\"modelAttemptCount\":1,\"modelAttempts\":[{\"canonicalSlug\":\"openai/gpt-4.1-nano\",\"success\":true,\"providerAttemptCount\":1,\"providerAttempts\":[{\"provider\":\"azure\",\"credentialType\":\"system\",\"success\":true,\"startTime\":1796388671098,\"endTime\":1796388671539,\"providerRequestId\":\"3ece0fc1-e8c5-45e4-a971-47b8c41b6d30\",\"statusCode\":200,\"providerResponseId\":\"resp_0d36862f7743378d016b12b73f30188194b1f4fd1ac1882fa7\"}]}],\"totalProviderAttemptCount\":1,\"clientSessionId\":\"0a200e1bb709f50a54224e2497bfd42c\",\"clientSessionIdSource\":\"fingerprint\"},\"cost\":\"0.0000048\",\"marketCost\":\"0.0000048\",\"surchargeCost\":\"0\",\"gatewayCost\":\"0.0000048\",\"inferenceCost\":\"0.0000048\",\"inputInferenceCost\":\"0.000004\",\"outputInferenceCost\":\"0.0000008\",\"generationId\":\"gen_01M90HQKJKFY90457NQRHA4ARJ\"}}}",
+            "DONE"
+          ],
+          "kind": "sse"
+        },
+        "headers": {
+          "access-control-allow-headers": "Content-Type, Content-Encoding, Authorization, DPoP, ai-gateway-auth-method, ai-gateway-protocol-version, ai-model-id, ai-language-model-id, ai-language-model-specification-version, ai-image-model-specification-version, ai-embedding-model-specification-version, ai-decision-model-specification-version, ai-evaluation-model-specification-version, ai-extraction-model-specification-version, ai-language-model-streaming, ai-reporting-tags, ai-reporting-user, http-referer, x-title, x-ai-gateway-api-key, x-api-key, anthropic-beta, anthropic-version, idempotency-key, x-vercel-ai-gateway-team, x-vercel-gateway-extended-time, x-session-id, x-session-affinity, TypeSafe-Danger-Zone-Images, TypeSafe-Danger-Zone-Long-Context",
+          "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "retry-after, x-ai-gateway-token-count, x-should-retry, www-authenticate, dpop-nonce",
+          "cache-control": "no-cache, no-transform",
+          "content-type": "text/event-stream",
+          "date": "Fri, 04 Dec 2026 12:51:11 GMT",
+          "server": "Vercel",
+          "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+          "transfer-encoding": "chunked",
+          "x-effective-store": "false",
+          "x-generation-id": "gen_01M90HQKJKFY90457NQRHA4ARJ",
+          "x-matched-path": "/v4/ai/language-model",
+          "x-model-id": "openai/gpt-4.1-nano",
+          "x-vercel-cache": "MISS",
+          "x-vercel-id": "fra1::fra1::48vl9-1796388671053-e37a3857a379"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 0,
+      "id": "f688ef8a58a5a5bf",
+      "matchKey": "POST ai-gateway.vercel.sh/v4/ai/video-model/start",
+      "recordedAt": "2026-12-04T12:54:34.326Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "duration": 5,
+            "n": 1,
+            "prompt": "One blue dot moves to the right.",
+            "providerOptions": {},
+            "resolution": "832x480"
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://ai-gateway.vercel.sh/v4/ai/video-model/start"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "operation": {
+              "gatewayJobId": "job_7NJSFDVVZGYK2EC8J2JT5YW9D9"
+            },
+            "providerMetadata": {
+              "gateway": {
+                "asyncJob": {
+                  "jobId": "job_7NJSFDVVZGYK2EC8J2JT5YW9D9",
+                  "status": "queued"
+                }
+              }
+            },
+            "response": {
+              "headers": {},
+              "modelId": "alibaba/wan-v2.5-t2v-preview",
+              "timestamp": "2026-12-04T12:54:33.760Z"
+            },
+            "warnings": []
+          }
+        },
+        "headers": {
+          "access-control-allow-headers": "Content-Type, Content-Encoding, Authorization, DPoP, ai-gateway-auth-method, ai-gateway-protocol-version, ai-model-id, ai-language-model-id, ai-language-model-specification-version, ai-image-model-specification-version, ai-embedding-model-specification-version, ai-decision-model-specification-version, ai-evaluation-model-specification-version, ai-extraction-model-specification-version, ai-language-model-streaming, ai-reporting-tags, ai-reporting-user, http-referer, x-title, x-ai-gateway-api-key, x-api-key, anthropic-beta, anthropic-version, idempotency-key, x-vercel-ai-gateway-team, x-vercel-gateway-extended-time, x-session-id, x-session-affinity, TypeSafe-Danger-Zone-Images, TypeSafe-Danger-Zone-Long-Context",
+          "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "retry-after, x-ai-gateway-token-count, x-should-retry, www-authenticate, dpop-nonce",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-type": "application/json",
+          "date": "Fri, 04 Dec 2026 12:54:34 GMT",
+          "server": "Vercel",
+          "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+          "transfer-encoding": "chunked",
+          "x-matched-path": "/v4/ai/video-model/start",
+          "x-vercel-cache": "MISS",
+          "x-vercel-id": "fra1::fra1::9jtbk-1796388872459-a8ce605e86dc"
+        },
+        "status": 202,
+        "statusText": "Accepted"
+      }
+    },
+    {
+      "callIndex": 0,
+      "id": "cc0a369f17bae5c8",
+      "matchKey": "POST ai-gateway.vercel.sh/v4/ai/video-model/status",
+      "recordedAt": "2026-12-04T12:54:34.539Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "operation": {
+              "gatewayJobId": "job_7NJSFDVVZGYK2EC8J2JT5YW9D9"
+            }
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://ai-gateway.vercel.sh/v4/ai/video-model/status"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "providerMetadata": {
+              "gateway": {
+                "asyncJob": {
+                  "attempts": 0,
+                  "jobId": "job_7NJSFDVVZGYK2EC8J2JT5YW9D9",
+                  "status": "queued"
+                }
+              }
+            },
+            "response": {
+              "headers": {},
+              "modelId": "alibaba/wan-v2.5-t2v-preview",
+              "timestamp": "2026-12-04T12:54:33.855Z"
+            },
+            "status": "pending"
+          }
+        },
+        "headers": {
+          "access-control-allow-headers": "Content-Type, Content-Encoding, Authorization, DPoP, ai-gateway-auth-method, ai-gateway-protocol-version, ai-model-id, ai-language-model-id, ai-language-model-specification-version, ai-image-model-specification-version, ai-embedding-model-specification-version, ai-decision-model-specification-version, ai-evaluation-model-specification-version, ai-extraction-model-specification-version, ai-language-model-streaming, ai-reporting-tags, ai-reporting-user, http-referer, x-title, x-ai-gateway-api-key, x-api-key, anthropic-beta, anthropic-version, idempotency-key, x-vercel-ai-gateway-team, x-vercel-gateway-extended-time, x-session-id, x-session-affinity, TypeSafe-Danger-Zone-Images, TypeSafe-Danger-Zone-Long-Context",
+          "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "retry-after, x-ai-gateway-token-count, x-should-retry, www-authenticate, dpop-nonce",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-encoding": "gzip",
+          "content-type": "application/json",
+          "date": "Fri, 04 Dec 2026 12:54:34 GMT",
+          "server": "Vercel",
+          "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+          "transfer-encoding": "chunked",
+          "x-matched-path": "/v4/ai/video-model/status",
+          "x-vercel-cache": "MISS",
+          "x-vercel-id": "fra1::fra1::ffvzf-1796388874335-f7dea70bd90b"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 0,
+      "id": "c563795d23b0018e",
+      "matchKey": "POST ai-gateway.vercel.sh/v4/ai/video-model",
+      "recordedAt": "2026-12-04T12:56:35.749Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "duration": 5,
+            "n": 1,
+            "prompt": "One blue dot moves to the right.",
+            "providerOptions": {},
+            "resolution": "832x480"
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://ai-gateway.vercel.sh/v4/ai/video-model"
+      },
+      "response": {
+        "body": {
+          "chunks": [
+            ": heartbeat",
+            ": heartbeat",
+            ": heartbeat",
+            ": heartbeat",
+            "data: {\"type\":\"result\",\"videos\":[{\"type\":\"url\",\"url\":\"https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/14/20261204/bfd93ea1/814f556aa5ec4434b720c16db85e13b8-metadata_7ad88f6aa74943cc.mp4?Expires=1796475392&OSSAccessKeyId=LTAI5t7xkDxYoFdeAc4nqUeU&Signature=%2BSJ93VgwVpubEFz43HuBfwRWFxo%3D\",\"mediaType\":\"video/mp4\"}],\"warnings\":[],\"providerMetadata\":{\"alibaba\":{\"taskId\":\"79c7fa40-b2ad-4a7d-849e-780a4cda962e\",\"videoUrl\":\"https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/14/20261204/bfd93ea1/814f556aa5ec4434b720c16db85e13b8-metadata_7ad88f6aa74943cc.mp4?Expires=1796475392&OSSAccessKeyId=LTAI5t7xkDxYoFdeAc4nqUeU&Signature=%2BSJ93VgwVpubEFz43HuBfwRWFxo%3D\",\"usage\":{}},\"gateway\":{\"routing\":{\"originalModelId\":\"alibaba/wan-v2.5-t2v-preview\",\"resolvedProvider\":\"alibaba\",\"fallbacksAvailable\":[],\"canonicalSlug\":\"alibaba/wan-v2.5-t2v-preview\",\"finalProvider\":\"alibaba\",\"modelAttemptCount\":1,\"modelAttempts\":[{\"canonicalSlug\":\"alibaba/wan-v2.5-t2v-preview\",\"success\":true,\"providerAttemptCount\":1,\"providerAttempts\":[{\"provider\":\"alibaba\",\"credentialType\":\"system\",\"success\":true,\"startTime\":1796388874669,\"endTime\":1796388995737,\"statusCode\":200}]}],\"totalProviderAttemptCount\":1},\"cost\":\"0.25\",\"marketCost\":\"0.25\",\"surchargeCost\":\"0\",\"gatewayCost\":\"0.25\",\"generationId\":\"gen_01M90HXTACSPF96M0P7T1W6S0S\"}}}"
+          ],
+          "kind": "sse"
+        },
+        "headers": {
+          "cache-control": "no-cache, no-transform",
+          "content-type": "text/event-stream",
+          "date": "Fri, 04 Dec 2026 12:55:04 GMT",
+          "server": "Vercel",
+          "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+          "transfer-encoding": "chunked",
+          "x-matched-path": "/v4/ai/video-model",
+          "x-vercel-cache": "MISS",
+          "x-vercel-id": "fra1::fra1::fkgr9-1796388874543-a308ab28e0f8"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 0,
+      "id": "ba475f9f6659b31f",
+      "matchKey": "GET dashscope-463f.oss-accelerate.aliyuncs.com/1d/14/20261204/bfd93ea1/814f556aa5ec4434b720c16db85e13b8-metadata_7ad88f6aa74943cc.mp4",
+      "recordedAt": "2026-12-04T12:56:36.231Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://dashscope-463f.oss-accelerate.aliyuncs.com/1d/14/20261204/bfd93ea1/814f556aa5ec4434b720c16db85e13b8-metadata_7ad88f6aa74943cc.mp4?Expires=1796475392&OSSAccessKeyId=LTAI5t7xkDxYoFdeAc4nqUeU&Signature=%2BSJ93VgwVpubEFz43HuBfwRWFxo%3D"
+      },
+      "response": {
+        "body": {
+          "contentType": "video/mp4",
+          "kind": "binary",
+          "path": "ai-sdk-v7.cassette.blobs/1bb245714d4c03ef674d365b80c0595d8a3d62e48e4011ef764eb9d4abc79bfd.bin",
+          "sha256": "1bb245714d4c03ef674d365b80c0595d8a3d62e48e4011ef764eb9d4abc79bfd"
+        },
+        "headers": {
+          "accept-ranges": "bytes",
+          "connection": "keep-alive",
+          "content-disposition": "attachment",
+          "content-length": "892063",
+          "content-type": "video/mp4",
+          "date": "Fri, 04 Dec 2026 12:56:36 GMT",
+          "etag": "\"ACBA19415AC5673B80B8126B00000000\"",
+          "last-modified": "Fri, 04 Dec 2026 12:56:32 GMT",
+          "server": "AliyunOSS",
+          "x-oss-ec": "0048-00000110",
+          "x-oss-force-download": "true",
+          "x-oss-hash-crc64ecma": "4280606962268879532",
+          "x-oss-next-append-position": "892063",
+          "x-oss-object-type": "Appendable",
+          "x-oss-request-id": "6B12B88440D002187605AD7A",
+          "x-oss-server-time": "8",
+          "x-oss-storage-class": "Standard"
         },
         "status": 200,
         "statusText": "OK"

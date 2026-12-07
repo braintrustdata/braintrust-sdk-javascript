@@ -9,7 +9,7 @@ import {
 } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { connect as http2Connect } from "node:http2";
-import type { Readable } from "node:stream";
+import type { Duplex, Readable } from "node:stream";
 import type { AddressInfo } from "node:net";
 import type {
   BodyPayload,
@@ -39,8 +39,15 @@ import {
   recordRequestDraft,
   recordResponseDraft,
 } from "./http";
-import { encodeBinaryDraft } from "./serializer";
+import { decodeBody, encodeBinaryDraft } from "./serializer";
 import type { CassetteStore } from "./store";
+import type { WebSocket } from "ws";
+import {
+  proxyWebSocket,
+  rejectUpgrade,
+  replayWebSocket,
+  toWebSocketUrl,
+} from "./websocket";
 
 const DEFAULT_EXTERNAL_BLOB_THRESHOLD = 65536;
 
@@ -306,11 +313,11 @@ function pushStreamingEntry(
   return captured;
 }
 
-function handleReplay(
+/** Find the recorded entry for a request, or record a miss for `stop()`. */
+function findReplayMatch(
   ctx: CassetteContext,
   recorded: RecordedRequest,
-  waitForRequestFrames?: (count: number) => Promise<void>,
-): Promise<Response> {
+): CassetteEntry | CassetteMissError {
   const filtered = asNormalized(applyFilters(recorded, ctx.filters));
   const matchKey = filtered.matchKey;
   const callIndex = bumpCallCount(ctx, matchKey);
@@ -319,17 +326,27 @@ function handleReplay(
     (c) => c.filtered.matchKey === matchKey,
   );
   const match = ctx.matcher.findMatch(filtered, sameKey, callIndex);
+  if (match) return match;
 
-  if (!match) {
-    ctx.onMiss?.(recorded);
-    const error = new CassetteMissError({
-      request: recorded,
-      cassetteName: ctx.name,
-      matchKey,
-    });
-    ctx.misses.push(error);
+  ctx.onMiss?.(recorded);
+  const error = new CassetteMissError({
+    request: recorded,
+    cassetteName: ctx.name,
+    matchKey,
+  });
+  ctx.misses.push(error);
+  return error;
+}
+
+function handleReplay(
+  ctx: CassetteContext,
+  recorded: RecordedRequest,
+  waitForRequestFrames?: (count: number) => Promise<void>,
+): Promise<Response> {
+  const match = findReplayMatch(ctx, recorded);
+  if (match instanceof CassetteMissError) {
     return Promise.resolve(
-      new Response(JSON.stringify({ error: error.message }), {
+      new Response(JSON.stringify({ error: match.message }), {
         status: 599,
         headers: { "content-type": "application/json" },
       }),
@@ -572,7 +589,8 @@ function createContext(options: CassetteServerOptions): CassetteContext {
 /**
  * Create a local HTTP cassette server. Callers point SDK/provider base URLs at
  * route prefixes on `server.url`; requests are matched and persisted using the
- * original provider URL reconstructed from the configured route.
+ * original provider URL reconstructed from the configured route. WebSocket
+ * upgrades on a route are recorded with their messages and replayed in order.
  */
 export function createCassetteServer(
   options: CassetteServerOptions,
@@ -586,6 +604,7 @@ export function createCassetteServer(
   let serverUrl: string | undefined;
   let started = false;
   const pendingRequests = new Set<Promise<void>>();
+  const sockets = new Set<WebSocket>();
 
   async function handleIncoming(
     req: IncomingMessage,
@@ -639,6 +658,80 @@ export function createCassetteServer(
     await writeFetchResponse(res, response);
   }
 
+  async function handleUpgrade(
+    req: IncomingMessage,
+    socket: Duplex,
+    head: Buffer,
+  ): Promise<void> {
+    const upstreamUrl = resolveUpstreamUrl(req, routes);
+    if (!upstreamUrl) {
+      rejectUpgrade(
+        socket,
+        404,
+        { "content-type": "application/json" },
+        Buffer.from(
+          JSON.stringify({ error: "No cassette route matched request" }),
+        ),
+      );
+      return;
+    }
+    const recorded: RecordedRequest = {
+      method: "GET",
+      url: toWebSocketUrl(upstreamUrl),
+      headers: headersToRecord(req.headers),
+      body: { kind: "empty" },
+    };
+
+    if (ctx.mode === "replay") {
+      const match = findReplayMatch(ctx, recorded);
+      if (match instanceof CassetteMissError) {
+        rejectUpgrade(
+          socket,
+          599,
+          { "content-type": "application/json" },
+          Buffer.from(JSON.stringify({ error: match.message })),
+        );
+        return;
+      }
+      if (!match.response.websocket) {
+        rejectUpgrade(
+          socket,
+          match.response.status,
+          match.response.headers,
+          await decodeBody(match.response.body, ctx),
+        );
+        return;
+      }
+      await replayWebSocket(req, socket, head, match.response, sockets, () =>
+        ctx.misses.push(
+          new CassetteMissError({
+            request: recorded,
+            cassetteName: ctx.name,
+            matchKey: match.matchKey,
+            message:
+              `WebSocket ${match.matchKey} in cassette "${ctx.name}" received more client messages than were recorded. ` +
+              `Re-run with mode='record' to capture this interaction.`,
+          }),
+        ),
+      );
+      return;
+    }
+
+    const response = await proxyWebSocket(
+      req,
+      socket,
+      head,
+      recorded.url,
+      sockets,
+    );
+    if (ctx.mode === "record") pushRecordEntry(ctx, recorded, response);
+  }
+
+  function track(work: Promise<void>): void {
+    pendingRequests.add(work);
+    work.finally(() => pendingRequests.delete(work));
+  }
+
   async function closeServer(): Promise<void> {
     const activeServer = server;
     if (!activeServer) return;
@@ -686,8 +779,24 @@ export function createCassetteServer(
             }),
           );
         });
-        pendingRequests.add(work);
-        work.finally(() => pendingRequests.delete(work));
+        track(work);
+      });
+      server.on("upgrade", (req: IncomingMessage, socket: Duplex, head) => {
+        socket.on("error", () => {});
+        track(
+          handleUpgrade(req, socket, head).catch((err: unknown) =>
+            rejectUpgrade(
+              socket,
+              500,
+              { "content-type": "application/json" },
+              Buffer.from(
+                JSON.stringify({
+                  error: err instanceof Error ? err.message : String(err),
+                }),
+              ),
+            ),
+          ),
+        );
       });
 
       await new Promise<void>((resolve, reject) => {
@@ -707,6 +816,8 @@ export function createCassetteServer(
       if (!started) return;
       started = false;
       try {
+        // Open WebSockets keep the server from closing.
+        for (const socket of sockets) socket.terminate();
         await closeServer();
         await Promise.all([...pendingRequests]);
         await persistIfRecord(ctx);

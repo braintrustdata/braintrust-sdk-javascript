@@ -1,3 +1,12 @@
+import type {
+  AISDKSteer,
+  AISDKLowMemoryResult,
+  AISDKRealtimeSession,
+  AISDKVideoParams,
+  AISDKVideoStatus,
+  AISDKStreamAudioResult,
+  AISDKStreamAudioParams,
+} from "../../vendor-sdk-types/ai-sdk-common";
 import type { AISDKRunCodeModeInput } from "../../vendor-sdk-types/ai-sdk-code-mode";
 import { channel, defineInterceptor } from "../core/interceptor-definitions";
 
@@ -31,7 +40,7 @@ import type {
 import type { ChannelSpanInfo } from "../core/types";
 
 type AISDKStreamResult = AISDKResult | AsyncIterable<unknown>;
-type AISDKChannelContext = {
+export type AISDKChannelContext = {
   aiSDK?: AISDK;
   denyOutputPaths?: string[];
   self?: unknown;
@@ -48,6 +57,28 @@ export const BRAINTRUST_WRAPPED_AI_SDK_MODEL = Symbol.for(
 );
 
 export const aiSDKChannels = defineInterceptor("ai", {
+  streamTextLowMemory: channel<
+    [AISDKCallParams],
+    AISDKLowMemoryResult,
+    AISDKChannelContext
+  >({ channelName: "streamTextLowMemory" }),
+  steer: channel<
+    Parameters<AISDKSteer>,
+    ReturnType<AISDKSteer>,
+    AISDKChannelContext
+  >({ channelName: "Steering.steer" }),
+  queue: channel<
+    Parameters<AISDKSteer>,
+    ReturnType<AISDKSteer>,
+    AISDKChannelContext
+  >({ channelName: "Steering.queue" }),
+  realtimeConnect: channel<
+    Parameters<AISDKRealtimeSession["connect"]>,
+    Promise<void>
+  >({ channelName: "RealtimeSession.connect" }),
+  realtimeDisconnect: channel<[], void>({
+    channelName: "RealtimeSession.disconnect",
+  }),
   modelGenerate: channel<
     [AISDKCallParams],
     PromiseLike<AISDKResult>,
@@ -84,6 +115,37 @@ export const aiSDKChannels = defineInterceptor("ai", {
   >({
     channelName: "generateText",
   }),
+  generateVideo: channel<
+    [AISDKVideoParams],
+    PromiseLike<{
+      videos: { mediaType: string; uint8Array: Uint8Array }[];
+      uploadedVideos?: number;
+    }>,
+    AISDKChannelContext
+  >({ channelName: "generateVideo" }),
+  startVideoTrace: channel<
+    [AISDKVideoParams & { startTime?: number }],
+    Promise<string | undefined>
+  >({ channelName: "video.startTrace" }),
+  completeVideoTrace: channel<
+    [{ context: string; result: AISDKVideoStatus; endTime?: number }],
+    Promise<void>
+  >({ channelName: "video.completeTrace" }),
+  streamSpeech: channel<
+    [AISDKStreamAudioParams],
+    AISDKStreamAudioResult,
+    AISDKChannelContext
+  >({ channelName: "streamSpeech" }),
+  streamTranscription: channel<
+    [AISDKStreamAudioParams],
+    AISDKStreamAudioResult,
+    AISDKChannelContext
+  >({ channelName: "streamTranscription" }),
+  streamSpeechTranslation: channel<
+    [AISDKStreamAudioParams],
+    AISDKStreamAudioResult,
+    AISDKChannelContext
+  >({ channelName: "streamSpeechTranslation" }),
   generateSpeech: channel<
     [AISDKGenerateSpeechParams],
     PromiseLike<AISDKSpeechResult>,
@@ -205,14 +267,6 @@ export const aiSDKChannels = defineInterceptor("ai", {
   >({
     channelName: "ToolLoopAgent.stream",
   }),
-  workflowAgentStream: channel<
-    [AISDKCallParams],
-    PromiseLike<AISDKStreamResult> | AISDKStreamResult,
-    AISDKChannelContext,
-    unknown
-  >({
-    channelName: "WorkflowAgent.stream",
-  }),
   v7CreateTelemetryDispatcher: channel<
     [AISDKV7CreateTelemetryDispatcherArgs],
     AISDKV7TelemetryDispatcher
@@ -222,6 +276,11 @@ export const aiSDKChannels = defineInterceptor("ai", {
 });
 
 export const harnessAgentChannels = defineInterceptor("@ai-sdk/harness", {
+  steer: channel<
+    [{ session: AISDKHarnessAgentSession; text: string }],
+    Promise<void>,
+    AISDKChannelContext
+  >({ channelName: "HarnessAgent.steer" }),
   createSession: channel<
     [AISDKHarnessAgentCreateSessionParams?],
     PromiseLike<AISDKHarnessAgentSession>,
@@ -267,4 +326,19 @@ export const codeModeChannels = defineInterceptor("@ai-sdk/code-mode", {
   run: channel<[AISDKRunCodeModeInput], Promise<unknown>>({
     channelName: "runCodeMode",
   }),
+});
+
+export const workflowAgentChannels = defineInterceptor("@ai-sdk/workflow", {
+  generate: channel<
+    [AISDKCallParams],
+    PromiseLike<AISDKResult>,
+    AISDKChannelContext,
+    unknown
+  >({ channelName: "WorkflowAgent.generate" }),
+  stream: channel<
+    [AISDKCallParams],
+    PromiseLike<AISDKStreamResult> | AISDKStreamResult,
+    AISDKChannelContext,
+    unknown
+  >({ channelName: "WorkflowAgent.stream" }),
 });

@@ -29,7 +29,24 @@ const recordedRequestSchema = z.object({
   body: bodyPayloadSchema,
 });
 
+const webSocketSideSchema = z.enum(["client", "server"]);
+
+const recordedWebSocketSchema = z.object({
+  messages: z.array(
+    z.union([
+      z.object({ from: webSocketSideSchema, text: z.string() }),
+      z.object({ from: webSocketSideSchema, base64: z.string() }),
+    ]),
+  ),
+  close: z.object({
+    from: webSocketSideSchema,
+    code: z.number().int(),
+    reason: z.string(),
+  }),
+});
+
 const recordedResponseSchema = z.object({
+  websocket: recordedWebSocketSchema.optional(),
   streamChunks: z
     .array(
       z.object({
@@ -59,7 +76,6 @@ const cassetteEntrySchema = z
 const cassetteMetaSchema = z
   .object({
     createdAt: z.string(),
-    seinfeldVersion: z.string().optional(), // TODO(luca): Remove after cassettes no longer have this field
   })
   .passthrough();
 

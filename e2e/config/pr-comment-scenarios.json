@@ -1292,5 +1292,20 @@
         "label": "v5 latest"
       }
     ]
+  },
+  {
+    "scenarioDirName": "ai-sdk-code-mode-instrumentation",
+    "label": "AI SDK Code Mode",
+    "metadataScenario": "ai-sdk-code-mode-instrumentation",
+    "variants": [
+      {
+        "variantKey": "code-mode-v2",
+        "label": "v2 pinned"
+      },
+      {
+        "variantKey": "code-mode-v2-latest",
+        "label": "v2 latest"
+      }
+    ]
   }
 ]

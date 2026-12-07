@@ -383,6 +383,10 @@ export interface AISDKHarnessAgentInstance {
   createSession: AISDKHarnessAgentCreateSessionFunction;
   generate: AISDKHarnessAgentGenerateFunction;
   stream: AISDKHarnessAgentStreamFunction;
+  experimental_steer?: (options: {
+    session: AISDKHarnessAgentSession;
+    text: string;
+  }) => Promise<void>;
   continueGenerate: AISDKHarnessAgentGenerateFunction;
   continueStream: AISDKHarnessAgentStreamFunction;
   constructor: {
@@ -453,7 +457,110 @@ type AISDKTranscribeFunction = (
   params: AISDKTranscribeParams,
 ) => PromiseLike<AISDKTranscriptionResult>;
 
+export type AISDKSteer = (
+  message: string | AISDKMessage,
+  options?: { id?: string; interrupt?: boolean },
+) => Promise<unknown>;
+
+export interface AISDKRealtimeSession {
+  connect(options?: { capture?: boolean; stream?: unknown }): Promise<void>;
+  disconnect(): void;
+  options: { model: AISDKModel; sessionConfig?: { instructions?: string } };
+  state: {
+    status: string;
+    session?: {
+      usage?: { seconds: number };
+      finalization?: string;
+      terminationReason?: string;
+      sessionId?: string;
+    };
+  };
+  attempt?: { cause?: Error };
+}
+
+export type AISDKVideoStatus =
+  | { status: "pending" }
+  | { status: "error"; error: string }
+  | {
+      status: "completed";
+      videos: Array<
+        {
+          mediaType: string;
+        } & (
+          | { type: "uploaded" }
+          | { type: "url"; url: string }
+          | { type: "binary" | "base64"; data: string | Uint8Array }
+        )
+      >;
+    };
+
+export interface AISDKVideoParams {
+  model: string | { modelId: string; provider: string };
+  prompt: string | { text?: string; image: unknown };
+  duration?: number;
+  seed?: number;
+  resolution?: string;
+  aspectRatio?: string;
+  frameImages?: { frameType: string; image: unknown }[];
+  inputReferences?: unknown[];
+}
+
+export interface AISDKStreamAudioParams {
+  model: AISDKModel;
+  text?: unknown;
+  voice?: string;
+  language?: string;
+  targetLanguage?: string;
+  sourceLanguage?: string;
+}
+
+export interface AISDKStreamAudioResult {
+  usage?: PromiseLike<
+    | (AISDKUsage & {
+        inputCharacters?: number;
+        inputAudioTokens?: number;
+        outputAudioTokens?: number;
+        inputTextTokens?: number;
+        outputTextTokens?: number;
+        inputAudioSeconds?: number;
+      })
+    | undefined
+  >;
+  sourceText?: PromiseLike<string>;
+  text?: PromiseLike<string>;
+  translationText?: PromiseLike<string>;
+  durationInSeconds?: PromiseLike<number | undefined>;
+}
+
+export interface AISDKLowMemoryResult {
+  totalUsage: PromiseLike<AISDKUsage>;
+  finishReason: PromiseLike<string>;
+}
+
 export interface AISDKNamespaceBase {
+  experimental_createSteering?: () => { steer: AISDKSteer; queue: AISDKSteer };
+  experimental_streamTextLowMemory?: (
+    params: AISDKCallParams,
+  ) => AISDKLowMemoryResult;
+  experimental_generateVideo?: (params: AISDKVideoParams) => PromiseLike<{
+    videos: { mediaType: string; uint8Array: Uint8Array }[];
+    uploadedVideos?: number;
+  }>;
+  experimental_streamSpeech?: (
+    params: AISDKStreamAudioParams,
+  ) => AISDKStreamAudioResult;
+  streamTranscription?: (
+    params: AISDKStreamAudioParams,
+  ) => AISDKStreamAudioResult;
+  experimental_streamTranscribe?: (
+    params: AISDKStreamAudioParams,
+  ) => AISDKStreamAudioResult;
+  streamSpeechTranslation?: (
+    params: AISDKStreamAudioParams,
+  ) => AISDKStreamAudioResult;
+  experimental_streamTranslate?: (
+    params: AISDKStreamAudioParams,
+  ) => AISDKStreamAudioResult;
   generateSpeech?: AISDKGenerateSpeechFunction;
   experimental_generateSpeech?: AISDKGenerateSpeechFunction;
   transcribe?: AISDKTranscribeFunction;

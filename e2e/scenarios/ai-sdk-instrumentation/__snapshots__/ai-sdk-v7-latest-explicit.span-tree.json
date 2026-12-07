@@ -3338,6 +3338,1022 @@
           }
         },
         {
+          "name": "ai-sdk-wrapped-stream-text-low-memory-operation",
+          "children": [
+            {
+              "name": "Steering.steer",
+              "type": "function",
+              "children": [],
+              "input": {
+                "prompt": "Reply with the single word blue."
+              }
+            },
+            {
+              "name": "Steering.queue",
+              "type": "function",
+              "children": [],
+              "input": {
+                "prompt": "Now reply with the single word green."
+              }
+            },
+            {
+              "name": "streamText",
+              "type": "function",
+              "children": [
+                {
+                  "name": "doStream",
+                  "type": "llm",
+                  "children": [],
+                  "input": {
+                    "abortSignal": "[AbortSignal]",
+                    "includeRawChunks": false,
+                    "maxOutputTokens": 16,
+                    "prompt": [
+                      {
+                        "content": [
+                          {
+                            "text": "Reply with one word.",
+                            "type": "text"
+                          }
+                        ],
+                        "role": "user"
+                      },
+                      {
+                        "content": [
+                          {
+                            "text": "Reply with the single word blue.",
+                            "type": "text"
+                          }
+                        ],
+                        "role": "user"
+                      }
+                    ],
+                    "temperature": 0,
+                    "toolChoice": {
+                      "type": "auto"
+                    }
+                  },
+                  "output": {
+                    "finishReason": {
+                      "unified": "stop"
+                    },
+                    "text": "Blue",
+                    "toolCalls": [],
+                    "usage": {
+                      "inputTokens": {
+                        "cacheRead": 0,
+                        "cacheWrite": 0,
+                        "noCache": 23,
+                        "total": 23
+                      },
+                      "outputTokens": {
+                        "reasoning": 0,
+                        "text": 2,
+                        "total": 2
+                      },
+                      "raw": {
+                        "input_tokens": 23,
+                        "input_tokens_details": {
+                          "cache_write_tokens": 0,
+                          "cached_tokens": 0
+                        },
+                        "output_tokens": 2,
+                        "output_tokens_details": {
+                          "reasoning_tokens": 0
+                        },
+                        "total_tokens": 25
+                      }
+                    }
+                  },
+                  "metadata": {
+                    "braintrust": {
+                      "integration_name": "ai-sdk",
+                      "sdk_language": "typescript"
+                    },
+                    "finish_reason": {
+                      "unified": "stop"
+                    },
+                    "model": "gpt-4.1-nano",
+                    "provider": "openai",
+                    "served_service_tier": "default"
+                  },
+                  "metrics": {
+                    "completion_reasoning_tokens": 0,
+                    "completion_tokens": 2,
+                    "prompt_cache_creation_tokens": 0,
+                    "prompt_cached_tokens": 0,
+                    "prompt_tokens": 23,
+                    "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
+                    "tokens": 25
+                  }
+                },
+                {
+                  "name": "doStream",
+                  "type": "llm",
+                  "children": [],
+                  "input": {
+                    "abortSignal": "[AbortSignal]",
+                    "includeRawChunks": false,
+                    "maxOutputTokens": 16,
+                    "prompt": [
+                      {
+                        "content": [
+                          {
+                            "text": "Reply with one word.",
+                            "type": "text"
+                          }
+                        ],
+                        "role": "user"
+                      },
+                      {
+                        "content": [
+                          {
+                            "text": "Reply with the single word blue.",
+                            "type": "text"
+                          }
+                        ],
+                        "role": "user"
+                      },
+                      {
+                        "content": [
+                          {
+                            "providerOptions": {
+                              "azure": {
+                                "itemId": "<itemId:1>"
+                              }
+                            },
+                            "text": "Blue",
+                            "type": "text"
+                          }
+                        ],
+                        "role": "assistant"
+                      },
+                      {
+                        "content": [
+                          {
+                            "text": "Now reply with the single word green.",
+                            "type": "text"
+                          }
+                        ],
+                        "role": "user"
+                      }
+                    ],
+                    "temperature": 0,
+                    "toolChoice": {
+                      "type": "auto"
+                    }
+                  },
+                  "output": {
+                    "finishReason": {
+                      "unified": "stop"
+                    },
+                    "text": "Green",
+                    "toolCalls": [],
+                    "usage": {
+                      "inputTokens": {
+                        "cacheRead": 0,
+                        "cacheWrite": 0,
+                        "noCache": 40,
+                        "total": 40
+                      },
+                      "outputTokens": {
+                        "reasoning": 0,
+                        "text": 2,
+                        "total": 2
+                      },
+                      "raw": {
+                        "input_tokens": 40,
+                        "input_tokens_details": {
+                          "cache_write_tokens": 0,
+                          "cached_tokens": 0
+                        },
+                        "output_tokens": 2,
+                        "output_tokens_details": {
+                          "reasoning_tokens": 0
+                        },
+                        "total_tokens": 42
+                      }
+                    }
+                  },
+                  "metadata": {
+                    "braintrust": {
+                      "integration_name": "ai-sdk",
+                      "sdk_language": "typescript"
+                    },
+                    "finish_reason": {
+                      "unified": "stop"
+                    },
+                    "model": "gpt-4.1-nano",
+                    "provider": "openai",
+                    "served_service_tier": "default"
+                  },
+                  "metrics": {
+                    "completion_reasoning_tokens": 0,
+                    "completion_tokens": 2,
+                    "prompt_cache_creation_tokens": 0,
+                    "prompt_cached_tokens": 0,
+                    "prompt_tokens": 40,
+                    "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
+                    "tokens": 42
+                  }
+                }
+              ],
+              "input": {
+                "maxOutputTokens": 16,
+                "maxRetries": 0,
+                "model": {
+                  "config": {
+                    "baseURL": "<mock-server>/ai-gateway/v4/ai",
+                    "provider": "gateway"
+                  },
+                  "modelId": "openai/gpt-4.1-nano",
+                  "specificationVersion": "v4",
+                  "supportedUrls": {
+                    "*/*": [
+                      {}
+                    ]
+                  }
+                },
+                "prompt": "Reply with one word.",
+                "temperature": 0
+              },
+              "metadata": {
+                "braintrust": {
+                  "integration_name": "ai-sdk",
+                  "sdk_language": "typescript"
+                },
+                "finish_reason": "stop",
+                "model": "gpt-4.1-nano",
+                "provider": "openai"
+              }
+            }
+          ],
+          "metadata": {
+            "operation": "wrapped-stream-text-low-memory",
+            "testRunId": "<run:1>"
+          }
+        },
+        {
+          "name": "ai-sdk-wrapped-generate-video-operation",
+          "children": [
+            {
+              "name": "generateVideo",
+              "type": "llm",
+              "children": [],
+              "input": {
+                "operation": "generate",
+                "parameters": {
+                  "duration": 0,
+                  "size": "832x480"
+                },
+                "prompt": "One blue dot moves to the right."
+              },
+              "output": {
+                "content": [
+                  {
+                    "file": {
+                      "file_data": "<omitted>",
+                      "filename": "file.mp4"
+                    },
+                    "type": "file"
+                  }
+                ]
+              },
+              "metadata": {
+                "braintrust": {
+                  "integration_name": "ai-sdk",
+                  "sdk_language": "typescript"
+                },
+                "model": "wan-v2.5-t2v-preview",
+                "provider": "alibaba"
+              }
+            }
+          ],
+          "metadata": {
+            "operation": "wrapped-generate-video",
+            "testRunId": "<run:1>"
+          }
+        },
+        {
+          "name": "ai-sdk-stream-text-low-memory-operation",
+          "children": [
+            {
+              "name": "streamText",
+              "type": "function",
+              "children": [
+                {
+                  "name": "doStream",
+                  "type": "llm",
+                  "children": [],
+                  "input": {
+                    "maxOutputTokens": 16,
+                    "messages": [
+                      {
+                        "content": "Reply with one word.",
+                        "role": "user"
+                      },
+                      {
+                        "content": "Reply with the single word blue.",
+                        "role": "user"
+                      }
+                    ],
+                    "model": {
+                      "modelId": "openai/gpt-4.1-nano",
+                      "provider": "gateway"
+                    },
+                    "temperature": 0
+                  },
+                  "output": {
+                    "content": [
+                      {
+                        "providerMetadata": {
+                          "azure": {
+                            "itemId": "<itemId:4>"
+                          }
+                        },
+                        "text": "Blue",
+                        "type": "text"
+                      }
+                    ],
+                    "finishReason": "stop",
+                    "providerMetadata": {
+                      "azure": {
+                        "responseId": "<responseId:1>",
+                        "serviceTier": "default"
+                      },
+                      "gateway": {
+                        "cost": "0.0000031",
+                        "gatewayCost": "0.0000031",
+                        "generationId": "gen_01M90HQJQC80E2BGEE79TZKP7H",
+                        "inferenceCost": "0.0000031",
+                        "inputInferenceCost": "0.0000023",
+                        "marketCost": "0.0000031",
+                        "outputInferenceCost": "0.0000008",
+                        "routing": {
+                          "canonicalSlug": "openai/gpt-4.1-nano",
+                          "clientSessionId": "<span:3>",
+                          "clientSessionIdSource": "fingerprint",
+                          "fallbacksAvailable": [],
+                          "finalProvider": "azure",
+                          "modelAttemptCount": 1,
+                          "modelAttempts": [
+                            {
+                              "canonicalSlug": "openai/gpt-4.1-nano",
+                              "providerAttemptCount": 1,
+                              "providerAttempts": [
+                                {
+                                  "credentialType": "system",
+                                  "endTime": 1796388671024,
+                                  "provider": "azure",
+                                  "providerRequestId": "<uuid:2>",
+                                  "providerResponseId": "resp_099afd4d5514e75d016b12b73e9f7c8193bb9afefb3a598f96",
+                                  "startTime": 1796388670225,
+                                  "statusCode": 200,
+                                  "success": true
+                                }
+                              ],
+                              "success": true
+                            }
+                          ],
+                          "originalModelId": "openai/gpt-4.1-nano",
+                          "resolvedProvider": "azure",
+                          "totalProviderAttemptCount": 1
+                        },
+                        "surchargeCost": "0"
+                      }
+                    },
+                    "response": {},
+                    "usage": {
+                      "inputTokenDetails": {
+                        "cacheReadTokens": 0,
+                        "cacheWriteTokens": 0,
+                        "noCacheTokens": 23
+                      },
+                      "inputTokens": 23,
+                      "outputTokenDetails": {
+                        "reasoningTokens": 0,
+                        "textTokens": 2
+                      },
+                      "outputTokens": 2,
+                      "raw": {
+                        "input_tokens": 23,
+                        "input_tokens_details": {
+                          "cache_write_tokens": 0,
+                          "cached_tokens": 0
+                        },
+                        "output_tokens": 2,
+                        "output_tokens_details": {
+                          "reasoning_tokens": 0
+                        },
+                        "total_tokens": 25
+                      },
+                      "totalTokens": 25
+                    }
+                  },
+                  "metadata": {
+                    "braintrust": {
+                      "integration_name": "ai-sdk",
+                      "sdk_language": "typescript"
+                    },
+                    "model": "gpt-4.1-nano",
+                    "provider": "openai",
+                    "served_service_tier": "default"
+                  },
+                  "metrics": {
+                    "completion_tokens": 2,
+                    "estimated_cost": 0.0000031,
+                    "prompt_cache_creation_tokens": 0,
+                    "prompt_cached_tokens": 0,
+                    "prompt_tokens": 23,
+                    "tokens": 25
+                  }
+                },
+                {
+                  "name": "doStream",
+                  "type": "llm",
+                  "children": [],
+                  "input": {
+                    "maxOutputTokens": 16,
+                    "messages": [
+                      {
+                        "content": "Reply with one word.",
+                        "role": "user"
+                      },
+                      {
+                        "content": "Reply with the single word blue.",
+                        "role": "user"
+                      },
+                      {
+                        "content": [
+                          {
+                            "providerOptions": {
+                              "azure": {
+                                "itemId": "<itemId:1>"
+                              }
+                            },
+                            "text": "Blue",
+                            "type": "text"
+                          }
+                        ],
+                        "role": "assistant"
+                      },
+                      {
+                        "content": "Now reply with the single word green.",
+                        "role": "user"
+                      }
+                    ],
+                    "model": {
+                      "modelId": "openai/gpt-4.1-nano",
+                      "provider": "gateway"
+                    },
+                    "temperature": 0
+                  },
+                  "output": {
+                    "content": [
+                      {
+                        "providerMetadata": {
+                          "azure": {
+                            "itemId": "<itemId:4>"
+                          }
+                        },
+                        "text": "Green",
+                        "type": "text"
+                      }
+                    ],
+                    "finishReason": "stop",
+                    "providerMetadata": {
+                      "azure": {
+                        "responseId": "<responseId:1>",
+                        "serviceTier": "default"
+                      },
+                      "gateway": {
+                        "cost": "0.0000048",
+                        "gatewayCost": "0.0000048",
+                        "generationId": "gen_01M90HQKJKFY90457NQRHA4ARJ",
+                        "inferenceCost": "0.0000048",
+                        "inputInferenceCost": "0.000004",
+                        "marketCost": "0.0000048",
+                        "outputInferenceCost": "0.0000008",
+                        "routing": {
+                          "canonicalSlug": "openai/gpt-4.1-nano",
+                          "clientSessionId": "<span:3>",
+                          "clientSessionIdSource": "fingerprint",
+                          "fallbacksAvailable": [],
+                          "finalProvider": "azure",
+                          "modelAttemptCount": 1,
+                          "modelAttempts": [
+                            {
+                              "canonicalSlug": "openai/gpt-4.1-nano",
+                              "providerAttemptCount": 1,
+                              "providerAttempts": [
+                                {
+                                  "credentialType": "system",
+                                  "endTime": 1796388671539,
+                                  "provider": "azure",
+                                  "providerRequestId": "<uuid:2>",
+                                  "providerResponseId": "resp_0d36862f7743378d016b12b73f30188194b1f4fd1ac1882fa7",
+                                  "startTime": 1796388671098,
+                                  "statusCode": 200,
+                                  "success": true
+                                }
+                              ],
+                              "success": true
+                            }
+                          ],
+                          "originalModelId": "openai/gpt-4.1-nano",
+                          "resolvedProvider": "azure",
+                          "totalProviderAttemptCount": 1
+                        },
+                        "surchargeCost": "0"
+                      }
+                    },
+                    "response": {},
+                    "usage": {
+                      "inputTokenDetails": {
+                        "cacheReadTokens": 0,
+                        "cacheWriteTokens": 0,
+                        "noCacheTokens": 40
+                      },
+                      "inputTokens": 40,
+                      "outputTokenDetails": {
+                        "reasoningTokens": 0,
+                        "textTokens": 2
+                      },
+                      "outputTokens": 2,
+                      "raw": {
+                        "input_tokens": 40,
+                        "input_tokens_details": {
+                          "cache_write_tokens": 0,
+                          "cached_tokens": 0
+                        },
+                        "output_tokens": 2,
+                        "output_tokens_details": {
+                          "reasoning_tokens": 0
+                        },
+                        "total_tokens": 42
+                      },
+                      "totalTokens": 42
+                    }
+                  },
+                  "metadata": {
+                    "braintrust": {
+                      "integration_name": "ai-sdk",
+                      "sdk_language": "typescript"
+                    },
+                    "model": "gpt-4.1-nano",
+                    "provider": "openai",
+                    "served_service_tier": "default"
+                  },
+                  "metrics": {
+                    "completion_tokens": 2,
+                    "estimated_cost": 0.0000048,
+                    "prompt_cache_creation_tokens": 0,
+                    "prompt_cached_tokens": 0,
+                    "prompt_tokens": 40,
+                    "tokens": 42
+                  }
+                }
+              ],
+              "input": {
+                "maxOutputTokens": 16,
+                "maxRetries": 0,
+                "messages": [
+                  {
+                    "content": "Reply with one word.",
+                    "role": "user"
+                  }
+                ],
+                "model": {
+                  "modelId": "openai/gpt-4.1-nano",
+                  "provider": "gateway"
+                },
+                "temperature": 0
+              },
+              "output": {
+                "content": [
+                  {
+                    "providerMetadata": {
+                      "azure": {
+                        "itemId": "<itemId:2>"
+                      }
+                    },
+                    "text": "Blue",
+                    "type": "text"
+                  },
+                  {
+                    "providerMetadata": {
+                      "azure": {
+                        "itemId": "<itemId:6>"
+                      }
+                    },
+                    "text": "Green",
+                    "type": "text"
+                  }
+                ],
+                "finishReason": "stop",
+                "providerMetadata": {
+                  "azure": {
+                    "responseId": "<responseId:7>",
+                    "serviceTier": "default"
+                  },
+                  "gateway": {
+                    "cost": "0.0000048",
+                    "gatewayCost": "0.0000048",
+                    "generationId": "gen_01M90HQKJKFY90457NQRHA4ARJ",
+                    "inferenceCost": "0.0000048",
+                    "inputInferenceCost": "0.000004",
+                    "marketCost": "0.0000048",
+                    "outputInferenceCost": "0.0000008",
+                    "routing": {
+                      "canonicalSlug": "openai/gpt-4.1-nano",
+                      "clientSessionId": "<span:5>",
+                      "clientSessionIdSource": "fingerprint",
+                      "fallbacksAvailable": [],
+                      "finalProvider": "azure",
+                      "modelAttemptCount": 1,
+                      "modelAttempts": [
+                        {
+                          "canonicalSlug": "openai/gpt-4.1-nano",
+                          "providerAttemptCount": 1,
+                          "providerAttempts": [
+                            {
+                              "credentialType": "system",
+                              "endTime": 1796388671539,
+                              "provider": "azure",
+                              "providerRequestId": "<uuid:8>",
+                              "providerResponseId": "resp_0d36862f7743378d016b12b73f30188194b1f4fd1ac1882fa7",
+                              "startTime": 1796388671098,
+                              "statusCode": 200,
+                              "success": true
+                            }
+                          ],
+                          "success": true
+                        }
+                      ],
+                      "originalModelId": "openai/gpt-4.1-nano",
+                      "resolvedProvider": "azure",
+                      "totalProviderAttemptCount": 1
+                    },
+                    "surchargeCost": "0"
+                  }
+                },
+                "response": {
+                  "messages": [
+                    {
+                      "content": [
+                        {
+                          "providerOptions": {
+                            "azure": {
+                              "itemId": "<itemId:6>"
+                            }
+                          },
+                          "text": "Green",
+                          "type": "text"
+                        }
+                      ],
+                      "role": "assistant"
+                    }
+                  ],
+                  "modelId": "gpt-4.1-nano",
+                  "timestamp": "<timestamp>"
+                },
+                "responseMessages": "<omitted>",
+                "steps": [
+                  {
+                    "callId": "<callId:1>",
+                    "content": [
+                      {
+                        "providerMetadata": {
+                          "azure": {
+                            "itemId": "<itemId:2>"
+                          }
+                        },
+                        "text": "Blue",
+                        "type": "text"
+                      }
+                    ],
+                    "experimental_steeringMessages": [
+                      {
+                        "content": "Reply with the single word blue.",
+                        "role": "user"
+                      }
+                    ],
+                    "finishReason": "stop",
+                    "model": {
+                      "modelId": "openai/gpt-4.1-nano",
+                      "provider": "gateway"
+                    },
+                    "providerMetadata": {
+                      "azure": {
+                        "responseId": "<responseId:3>",
+                        "serviceTier": "default"
+                      },
+                      "gateway": {
+                        "cost": "0.0000031",
+                        "gatewayCost": "0.0000031",
+                        "generationId": "gen_01M90HQJQC80E2BGEE79TZKP7H",
+                        "inferenceCost": "0.0000031",
+                        "inputInferenceCost": "0.0000023",
+                        "marketCost": "0.0000031",
+                        "outputInferenceCost": "0.0000008",
+                        "routing": {
+                          "canonicalSlug": "openai/gpt-4.1-nano",
+                          "clientSessionId": "<span:5>",
+                          "clientSessionIdSource": "fingerprint",
+                          "fallbacksAvailable": [],
+                          "finalProvider": "azure",
+                          "modelAttemptCount": 1,
+                          "modelAttempts": [
+                            {
+                              "canonicalSlug": "openai/gpt-4.1-nano",
+                              "providerAttemptCount": 1,
+                              "providerAttempts": [
+                                {
+                                  "credentialType": "system",
+                                  "endTime": 1796388671024,
+                                  "provider": "azure",
+                                  "providerRequestId": "<uuid:4>",
+                                  "providerResponseId": "resp_099afd4d5514e75d016b12b73e9f7c8193bb9afefb3a598f96",
+                                  "startTime": 1796388670225,
+                                  "statusCode": 200,
+                                  "success": true
+                                }
+                              ],
+                              "success": true
+                            }
+                          ],
+                          "originalModelId": "openai/gpt-4.1-nano",
+                          "resolvedProvider": "azure",
+                          "totalProviderAttemptCount": 1
+                        },
+                        "surchargeCost": "0"
+                      }
+                    },
+                    "response": {
+                      "messages": [
+                        {
+                          "content": [
+                            {
+                              "providerOptions": {
+                                "azure": {
+                                  "itemId": "<itemId:2>"
+                                }
+                              },
+                              "text": "Blue",
+                              "type": "text"
+                            }
+                          ],
+                          "role": "assistant"
+                        }
+                      ],
+                      "modelId": "gpt-4.1-nano",
+                      "timestamp": "<timestamp>"
+                    },
+                    "runtimeContext": {},
+                    "stepNumber": 0,
+                    "toolsContext": {},
+                    "usage": {
+                      "inputTokenDetails": {
+                        "cacheReadTokens": 0,
+                        "cacheWriteTokens": 0,
+                        "noCacheTokens": 23
+                      },
+                      "inputTokens": 23,
+                      "outputTokenDetails": {
+                        "reasoningTokens": 0,
+                        "textTokens": 2
+                      },
+                      "outputTokens": 2,
+                      "raw": {
+                        "input_tokens": 23,
+                        "input_tokens_details": {
+                          "cache_write_tokens": 0,
+                          "cached_tokens": 0
+                        },
+                        "output_tokens": 2,
+                        "output_tokens_details": {
+                          "reasoning_tokens": 0
+                        },
+                        "total_tokens": 25
+                      },
+                      "totalTokens": 25
+                    },
+                    "warnings": []
+                  },
+                  {
+                    "callId": "<callId:1>",
+                    "content": [
+                      {
+                        "providerMetadata": {
+                          "azure": {
+                            "itemId": "<itemId:6>"
+                          }
+                        },
+                        "text": "Green",
+                        "type": "text"
+                      }
+                    ],
+                    "experimental_steeringMessages": [
+                      {
+                        "content": "Now reply with the single word green.",
+                        "role": "user"
+                      }
+                    ],
+                    "finishReason": "stop",
+                    "model": {
+                      "modelId": "openai/gpt-4.1-nano",
+                      "provider": "gateway"
+                    },
+                    "providerMetadata": {
+                      "azure": {
+                        "responseId": "<responseId:7>",
+                        "serviceTier": "default"
+                      },
+                      "gateway": {
+                        "cost": "0.0000048",
+                        "gatewayCost": "0.0000048",
+                        "generationId": "gen_01M90HQKJKFY90457NQRHA4ARJ",
+                        "inferenceCost": "0.0000048",
+                        "inputInferenceCost": "0.000004",
+                        "marketCost": "0.0000048",
+                        "outputInferenceCost": "0.0000008",
+                        "routing": {
+                          "canonicalSlug": "openai/gpt-4.1-nano",
+                          "clientSessionId": "<span:5>",
+                          "clientSessionIdSource": "fingerprint",
+                          "fallbacksAvailable": [],
+                          "finalProvider": "azure",
+                          "modelAttemptCount": 1,
+                          "modelAttempts": [
+                            {
+                              "canonicalSlug": "openai/gpt-4.1-nano",
+                              "providerAttemptCount": 1,
+                              "providerAttempts": [
+                                {
+                                  "credentialType": "system",
+                                  "endTime": 1796388671539,
+                                  "provider": "azure",
+                                  "providerRequestId": "<uuid:8>",
+                                  "providerResponseId": "resp_0d36862f7743378d016b12b73f30188194b1f4fd1ac1882fa7",
+                                  "startTime": 1796388671098,
+                                  "statusCode": 200,
+                                  "success": true
+                                }
+                              ],
+                              "success": true
+                            }
+                          ],
+                          "originalModelId": "openai/gpt-4.1-nano",
+                          "resolvedProvider": "azure",
+                          "totalProviderAttemptCount": 1
+                        },
+                        "surchargeCost": "0"
+                      }
+                    },
+                    "response": {
+                      "messages": [
+                        {
+                          "content": [
+                            {
+                              "providerOptions": {
+                                "azure": {
+                                  "itemId": "<itemId:6>"
+                                }
+                              },
+                              "text": "Green",
+                              "type": "text"
+                            }
+                          ],
+                          "role": "assistant"
+                        }
+                      ],
+                      "modelId": "gpt-4.1-nano",
+                      "timestamp": "<timestamp>"
+                    },
+                    "runtimeContext": {},
+                    "stepNumber": 1,
+                    "toolsContext": {},
+                    "usage": {
+                      "inputTokenDetails": {
+                        "cacheReadTokens": 0,
+                        "cacheWriteTokens": 0,
+                        "noCacheTokens": 40
+                      },
+                      "inputTokens": 40,
+                      "outputTokenDetails": {
+                        "reasoningTokens": 0,
+                        "textTokens": 2
+                      },
+                      "outputTokens": 2,
+                      "raw": {
+                        "input_tokens": 40,
+                        "input_tokens_details": {
+                          "cache_write_tokens": 0,
+                          "cached_tokens": 0
+                        },
+                        "output_tokens": 2,
+                        "output_tokens_details": {
+                          "reasoning_tokens": 0
+                        },
+                        "total_tokens": 42
+                      },
+                      "totalTokens": 42
+                    },
+                    "warnings": []
+                  }
+                ],
+                "text": "Green",
+                "toolCalls": [],
+                "toolResults": [],
+                "totalUsage": {
+                  "inputTokenDetails": {
+                    "cacheReadTokens": 0,
+                    "cacheWriteTokens": 0,
+                    "noCacheTokens": 63
+                  },
+                  "inputTokens": 63,
+                  "outputTokenDetails": {
+                    "reasoningTokens": 0,
+                    "textTokens": 4
+                  },
+                  "outputTokens": 4,
+                  "totalTokens": 67
+                },
+                "usage": {
+                  "inputTokenDetails": {
+                    "cacheReadTokens": 0,
+                    "cacheWriteTokens": 0,
+                    "noCacheTokens": 63
+                  },
+                  "inputTokens": 63,
+                  "outputTokenDetails": {
+                    "reasoningTokens": 0,
+                    "textTokens": 4
+                  },
+                  "outputTokens": 4,
+                  "totalTokens": 67
+                },
+                "warnings": []
+              },
+              "metadata": {
+                "braintrust": {
+                  "integration_name": "ai-sdk",
+                  "sdk_language": "typescript"
+                },
+                "model": "gpt-4.1-nano",
+                "provider": "openai"
+              },
+              "metrics": {
+                "time_to_first_token": 0
+              }
+            }
+          ],
+          "metadata": {
+            "operation": "stream-text-low-memory",
+            "testRunId": "<run:1>"
+          }
+        },
+        {
+          "name": "ai-sdk-generate-video-operation",
+          "children": [],
+          "metadata": {
+            "operation": "generate-video",
+            "testRunId": "<run:1>"
+          }
+        },
+        {
+          "name": "ai-sdk-video-job-operation",
+          "children": [
+            {
+              "name": "generateVideo",
+              "type": "llm",
+              "children": [],
+              "input": {
+                "operation": "generate",
+                "parameters": {
+                  "duration": 0,
+                  "size": "832x480"
+                },
+                "prompt": "One blue dot moves to the right."
+              },
+              "metadata": {
+                "braintrust": {
+                  "integration_name": "ai-sdk",
+                  "sdk_language": "typescript"
+                },
+                "model": "wan-v2.5-t2v-preview",
+                "provider": "alibaba"
+              }
+            }
+          ],
+          "metadata": {
+            "operation": "video-job",
+            "testRunId": "<run:1>"
+          }
+        },
+        {
           "name": "ai-sdk-evaluate-operation",
           "children": [
             {
@@ -11895,7 +12911,7 @@
         }
       ],
       "metadata": {
-        "aiSdkVersion": "7.0.179",
+        "aiSdkVersion": "7.1.0",
         "scenario": "ai-sdk-instrumentation",
         "testRunId": "<run:1>"
       }

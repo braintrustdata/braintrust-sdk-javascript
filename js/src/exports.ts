@@ -58,6 +58,7 @@ export { registerSandbox } from "./sandbox";
 
 export { startGroqBatchTrace, completeGroqBatchTrace } from "./groq-batch";
 export { startAISDKBatchTrace, completeAISDKBatchTrace } from "./ai-sdk-batch";
+export { startAISDKVideoTrace, completeAISDKVideoTrace } from "./ai-sdk-video";
 
 export {
   completeOpenAIBatchTrace,

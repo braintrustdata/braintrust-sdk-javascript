@@ -10,7 +10,7 @@ import type { CassetteFile } from "../cassette";
  * - Treat `name` as a logical identifier; converting it to filesystem paths
  *   (or remote keys) is the store's responsibility.
  * - Return `null` from `load` when the cassette doesn't exist (NOT throw).
- * - Always overwrite on `save` — seinfeld's `record` mode is full-overwrite.
+ * - Always overwrite on `save` — `record` mode is full-overwrite.
  */
 export interface CassetteStore {
   load(name: string): Promise<CassetteFile | null>;

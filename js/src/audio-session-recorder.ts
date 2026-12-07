@@ -5,7 +5,7 @@ import type {
 } from "./audio-middleware";
 
 /** The version of the audio trace schema this recorder implements. */
-const AUDIO_SCHEMA_VERSION = "3.2.0";
+export const AUDIO_SCHEMA_VERSION = "3.2.0";
 
 type AudioMemberType = "user" | "agent" | "other" | "unknown";
 /** A participant or speaker, as published in `audio.participants` / `audio.speakers`. */

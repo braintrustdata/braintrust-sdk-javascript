@@ -5,13 +5,10 @@ import { createServer as createHttp2Server } from "node:http2";
 import { type AddressInfo, Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  createCassetteServer,
-  createJsonFileStore,
-} from "@braintrust/seinfeld";
+import { createCassetteServer, createJsonFileStore } from "test-cassettes";
 import { expect, test, vi } from "vite-plus/test";
-import { buildResponse } from "../../dev-packages/seinfeld/src/http";
-import { trackConnectRequest } from "../../dev-packages/seinfeld/src/internal/connect-request";
+import { buildResponse } from "../../dev-packages/test-cassettes/src/http";
+import { trackConnectRequest } from "../../dev-packages/test-cassettes/src/internal/connect-request";
 
 for (const { contentType, firstChunk, lastChunk } of [
   {

@@ -1,3 +1,3 @@
 // @ts-check
-/** @type {import("@braintrust/seinfeld").FilterSpec} */
+/** @type {import("test-cassettes").FilterSpec} */
 export const filter = ["default"];

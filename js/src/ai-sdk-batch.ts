@@ -6,7 +6,7 @@ import type {
 } from "./vendor-sdk-types/ai-sdk-batch";
 
 /**
- * Capture inputs after the caller has successfully submitted an AI SDK text batch.
+ * Capture inputs after the caller has successfully submitted an AI SDK text or image batch.
  * This does not submit the batch or call any provider API.
  *
  * Persist the returned opaque context alongside the batch reference and original

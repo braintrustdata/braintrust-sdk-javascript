@@ -695,6 +695,8 @@ function expectAnyMetricGreaterThanZero(
 
 export function defineAISDKInstrumentationAssertions(options: {
   agentSpanName?: AgentSpanName;
+  /** True when the scenario runs under the auto-instrumentation hook. */
+  autoHook: boolean;
   codeModeModes: string[];
   name: string;
   runScenario: RunAISDKScenario;
@@ -1019,6 +1021,68 @@ export function defineAISDKInstrumentationAssertions(options: {
               },
             ],
           });
+        }
+      });
+
+      // Without the hook, only wrapped AI SDK 7.1 calls are traced.
+      const tracedBy71Operation = (operation: CapturedLogEvent) =>
+        options.autoHook || operation.span.name?.startsWith("ai-sdk-wrapped-");
+
+      test("captures low-memory streams with steering", testConfig, () => {
+        const operations = [
+          "ai-sdk-stream-text-low-memory-operation",
+          "ai-sdk-wrapped-stream-text-low-memory-operation",
+        ].flatMap((name) => findAllSpans(events, name));
+        expect(operations.length).toBeGreaterThan(0);
+        for (const operation of operations) {
+          expectOperationParentedByRoot(
+            operation,
+            findLatestSpan(events, ROOT_NAME),
+          );
+          const streams = findChildSpans(
+            events,
+            "streamText",
+            operation.span.id,
+          );
+          expect(streams).toHaveLength(1);
+          expect(streams[0].span.type).toBe("function");
+          expect(streams[0].span.ended).toBe(true);
+          expect(
+            findChildSpans(events, "doStream", streams[0].span.id),
+          ).toHaveLength(2);
+          for (const name of ["Steering.steer", "Steering.queue"]) {
+            expect(
+              findChildSpans(events, name, operation.span.id),
+              name,
+            ).toHaveLength(tracedBy71Operation(operation) ? 1 : 0);
+          }
+        }
+      });
+
+      test("captures video generation and video jobs", testConfig, () => {
+        const job = findLatestSpan(events, "ai-sdk-video-job-operation");
+        expectOperationParentedByRoot(job, findLatestSpan(events, ROOT_NAME));
+        const pending = findChildSpans(events, "generateVideo", job?.span.id);
+        expect(pending).toHaveLength(1);
+        expect(pending[0].span.ended).toBe(false);
+        const operations = [
+          "ai-sdk-generate-video-operation",
+          "ai-sdk-wrapped-generate-video-operation",
+        ].flatMap((name) => findAllSpans(events, name));
+        expect(operations.length).toBeGreaterThan(0);
+        for (const operation of operations) {
+          const spans = findChildSpans(
+            events,
+            "generateVideo",
+            operation.span.id,
+          );
+          expect(spans).toHaveLength(tracedBy71Operation(operation) ? 1 : 0);
+          for (const span of spans) {
+            expect(span.span.ended).toBe(true);
+            expect(span.output).toMatchObject({
+              content: [{ type: "file", file: { filename: "file.mp4" } }],
+            });
+          }
         }
       });
     }

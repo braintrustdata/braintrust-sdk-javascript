@@ -18,6 +18,9 @@ for (const major of [4, 5, 6, 7]) {
   for (const suffix of ["", "-latest"]) {
     const variantKey = `ai-sdk-v${major}${suffix}`;
     const version = await readInstalledPackageVersion(scenarioDir, variantKey);
+    // AI SDK 7.1 adds streaming audio and realtime sessions over WebSockets.
+    const supportsStreamingAudio =
+      major === 7 && Number(version.split(".")[1]) >= 1;
     describe(
       `AI SDK audio ${version} (${variantKey})`,
       { concurrent: false },
@@ -52,6 +55,27 @@ for (const major of [4, 5, 6, 7]) {
               const transcriptions = findAllSpans(events, "transcribe");
               expect(speech).toHaveLength(2);
               expect(transcriptions).toHaveLength(2);
+              if (supportsStreamingAudio) {
+                for (const name of [
+                  "streamSpeech",
+                  "streamTranscription",
+                  "streamSpeechTranslation",
+                  "session",
+                ]) {
+                  const [span, ...rest] = findAllSpans(events, name);
+                  expect(rest, name).toHaveLength(0);
+                  expect(span?.span.parentIds, name).toEqual([
+                    roots[0].span.id,
+                  ]);
+                  expect(span?.span.ended, name).toBe(true);
+                }
+                const realtime = findAllSpans(events, "RealtimeSession");
+                expect(realtime).toHaveLength(1);
+                expect(realtime[0].span.parentIds).toEqual([
+                  findAllSpans(events, "session")[0].span.id,
+                ]);
+                expect(realtime[0].span.ended).toBe(true);
+              }
               for (const span of [...speech, ...transcriptions]) {
                 expect(span.span.parentIds).toEqual([roots[0].span.id]);
                 expect(span.span.ended).toBe(true);
@@ -105,19 +129,40 @@ for (const major of [4, 5, 6, 7]) {
                   provider: "openai",
                 });
               }
+              const entry = (event: (typeof events)[number]) => ({
+                event,
+                fields: {
+                  ...spanTreeFields(event),
+                  context: event.row.context,
+                },
+              });
+              // Realtime span contexts name the caller of connect(), which is
+              // the AI SDK itself under the hook, so they get a snapshot per mode.
+              const realtimeSpanIds = new Set(
+                ["session", "RealtimeSession"].flatMap((name) =>
+                  findAllSpans(events, name).map(({ span }) => span.id),
+                ),
+              );
               await matchSpanTreeSnapshot(
-                events.map((event) => ({
-                  event,
-                  fields: {
-                    ...spanTreeFields(event),
-                    context: event.row.context,
-                  },
-                })),
+                events
+                  .filter(({ span }) => !realtimeSpanIds.has(span.id))
+                  .map(entry),
                 resolveFileSnapshotPath(
                   import.meta.url,
                   `${variantKey}.span-tree.json`,
                 ),
               );
+              if (supportsStreamingAudio) {
+                await matchSpanTreeSnapshot(
+                  events
+                    .filter(({ span }) => realtimeSpanIds.has(span.id))
+                    .map(entry),
+                  resolveFileSnapshotPath(
+                    import.meta.url,
+                    `${variantKey}-realtime-${mode}.span-tree.json`,
+                  ),
+                );
+              }
             });
           });
         }

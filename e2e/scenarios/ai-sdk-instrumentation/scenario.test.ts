@@ -51,6 +51,7 @@ describeVariants("variants", () => {
     describeVariant(`ai sdk ${scenario.version}`, () => {
       defineAISDKInstrumentationAssertions({
         agentSpanName: scenario.agentSpanName,
+        autoHook: false,
         name: scenario.wrapperTestName ?? "wrapped instrumentation",
         codeModeModes: scenario.codeModeModuleName ? ["wrapped"] : [],
         runScenario: async ({ runScenarioDir }) => {
@@ -120,6 +121,7 @@ describeVariants("variants", () => {
 
       defineAISDKInstrumentationAssertions({
         agentSpanName: scenario.agentSpanName,
+        autoHook: true,
         name: "auto-hook instrumentation",
         codeModeModes: scenario.codeModeModuleName
           ? ["auto-hook", "combined"]

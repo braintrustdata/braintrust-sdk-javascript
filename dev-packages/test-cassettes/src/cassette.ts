@@ -1,8 +1,8 @@
 /**
  * Core cassette types.
  *
- * A cassette captures a series of HTTP request/response pairs that can be
- * replayed later. The data structures here are pure and serializable — they
+ * A cassette captures a series of HTTP request/response pairs and WebSocket
+ * connections that can be replayed later. The data structures here are pure and serializable — they
  * carry no behavior, so they round-trip cleanly through the file store.
  */
 
@@ -43,8 +43,21 @@ export interface RecordedRequest {
   body: BodyPayload;
 }
 
+/** One WebSocket message, in the order it crossed the cassette server. */
+export type WebSocketMessage =
+  | { from: "client" | "server"; text: string }
+  | { from: "client" | "server"; base64: string };
+
+/** The messages of a WebSocket connection and the side that closed it first. */
+export interface RecordedWebSocket {
+  messages: WebSocketMessage[];
+  close: { from: "client" | "server"; code: number; reason: string };
+}
+
 /** A single recorded response, as it appeared on the wire. */
 export interface RecordedResponse {
+  /** Messages of an accepted WebSocket upgrade (status 101). */
+  websocket?: RecordedWebSocket;
   /** Original wire chunk sizes and inter-chunk delays for interactive streams. */
   streamChunks?: Array<{
     size: number;

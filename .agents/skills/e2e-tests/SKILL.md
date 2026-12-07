@@ -40,7 +40,7 @@ Try not to use specific test narrowing commands unless hunting down a very nasty
 
 ## Cassettes
 
-Cassettes mock provider HTTP responses (OpenAI, Anthropic, ...) so external-provider scenarios replay in CI without provider keys. The harness starts a local `@braintrust/seinfeld` cassette server and points provider SDK base URL env vars at that server, so subprocesses and SDK-launched binaries are covered too.
+Cassettes mock provider HTTP responses (OpenAI, Anthropic, ...) so external-provider scenarios replay in CI without provider keys. The harness starts a local `test-cassettes` cassette server and points provider SDK base URL env vars at that server, so subprocesses and SDK-launched binaries are covered too. WebSocket connections on the same routes are recorded as ordered client and server messages; replay sends each recorded server message after the client has sent the messages that came before it.
 
 - Record cassettes by calling actual provider models through the real SDK. Do not hand-author model responses, embedding vectors, or usage data, or replace the provider with a synthetic HTTP server or fetch stub to make an e2e scenario pass. Synthetic responses belong in focused unit tests and do not satisfy provider e2e coverage.
 - Use real, valid inputs that the model can process. Multimodal scenarios need decodable images, audio, video, and documents; arbitrary bytes labeled with a media MIME type do not qualify.

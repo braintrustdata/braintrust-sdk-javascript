@@ -1,7 +1,7 @@
 // @ts-check
 import { filter as aiSdkFilter } from "../ai-sdk-instrumentation/cassette-filter.mjs";
 
-/** @type {import("@braintrust/seinfeld").FilterSpec} */
+/** @type {import("test-cassettes").FilterSpec} */
 export const filter = [
   ...aiSdkFilter,
   {
@@ -28,7 +28,7 @@ export const filter = [
   },
 ];
 
-/** @type {import("@braintrust/seinfeld").RedactionSpec} */
+/** @type {import("test-cassettes").RedactionSpec} */
 export const redact = [
   "paranoid",
   {

@@ -12,7 +12,7 @@
     "**/generated*_types.ts": ["files", "exports", "types"],
   },
   "workspaces": {
-    "dev-packages/seinfeld": {
+    "dev-packages/test-cassettes": {
       "entry": ["src/index.ts"],
       "project": ["src/**/*.ts"],
     },

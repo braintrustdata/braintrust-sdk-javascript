@@ -1,5 +1,5 @@
 {
-  "name": "@braintrust/seinfeld",
+  "name": "test-cassettes",
   "private": true,
   "description": "Internal cassette server for e2e provider tests.",
   "type": "module",
@@ -26,10 +26,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "ws": "^8.21.3",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "@types/ws": "^8.18.2",
     "typescript": "^5.7.2",
     "vite-plus": "catalog:"
   },

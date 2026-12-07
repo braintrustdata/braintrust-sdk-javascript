@@ -1,0 +1,36 @@
+{
+  "span_tree": [
+    {
+      "name": "session",
+      "type": "task",
+      "children": [
+        {
+          "name": "RealtimeSession",
+          "type": "llm",
+          "children": [],
+          "input": "Reply with one short word.",
+          "output": {
+            "status": "disconnected"
+          },
+          "metadata": {
+            "audio.scope": "session",
+            "braintrust": {
+              "integration_name": "ai-sdk",
+              "sdk_language": "typescript"
+            },
+            "model": "gpt-realtime-mini",
+            "provider": "openai.realtime"
+          },
+          "context": {
+            "caller_filename": "<repo>/e2e/scenarios/ai-sdk-audio-instrumentation/scenario.mjs",
+            "caller_functionname": "runStreamingAudio",
+            "caller_lineno": 0
+          }
+        }
+      ],
+      "metadata": {
+        "audio.schema.version": "3.2.0"
+      }
+    }
+  ]
+}

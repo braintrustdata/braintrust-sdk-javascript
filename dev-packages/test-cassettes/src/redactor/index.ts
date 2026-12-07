@@ -182,11 +182,37 @@ function applyResponseRedactionConfig(
     };
   }
 
+  if (result.websocket) {
+    result = {
+      ...result,
+      websocket: {
+        ...result.websocket,
+        messages: result.websocket.messages.map((message) =>
+          "text" in message
+            ? { from: message.from, text: redactText(message.text, config) }
+            : message,
+        ),
+      },
+    };
+  }
+
   if (config.redactResponse) {
     result = config.redactResponse(result);
   }
 
   return result;
+}
+
+/** Redact a WebSocket text message like a text body. */
+function redactText(text: string, config: RedactionConfig): string {
+  let body: BodyPayload = { kind: "text", value: text };
+  if (config.redactBodyFields && config.redactBodyFields.length > 0) {
+    body = maskBody(body, config.redactBodyFields);
+  }
+  if (config.redactBodyText && config.redactBodyText.length > 0) {
+    body = applyBodyTextRules(body, config.redactBodyText);
+  }
+  return body.kind === "text" ? body.value : text;
 }
 
 // ---- Body masking -----------------------------------------------------------

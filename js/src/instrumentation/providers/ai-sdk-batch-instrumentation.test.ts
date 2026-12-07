@@ -551,17 +551,49 @@ describe("manual AI SDK batch capture", () => {
     expect(JSON.stringify(rows)).not.toContain("aW5saW5lLXNlY3JldA==");
   });
 
+  it("joins image results with the original requests in a mixed batch", async () => {
+    const mixed = [
+      requests[0],
+      {
+        ...requests[1],
+        type: "image" as const,
+        prompt: "Draw a bird",
+        size: "256x256",
+      },
+    ];
+    const context = await startAISDKBatchTrace({ batch, requests: mixed });
+    expect(context).toBeDefined();
+    await completeAISDKBatchTrace({
+      batch,
+      requests: mixed,
+      context,
+      status: { status: "completed" },
+      results: [
+        results[1],
+        {
+          id: "two",
+          type: "image",
+          status: "succeeded",
+          images: [],
+          usage: { totalTokens: 7 },
+        },
+      ],
+    });
+    const rows = (await background.drain()) as TestRow[];
+    expect(rows).toHaveLength(3);
+    expect(
+      rows.find((row) => row.metadata?.request_id === "two"),
+    ).toMatchObject({
+      input: { prompt: "Draw a bird" },
+      metadata: { status: "succeeded", size: "256x256" },
+      metrics: { tokens: 7, end: expect.any(Number) },
+    });
+  });
   it("skips unsupported inputs and disabled capture", async () => {
     expect(
       await startAISDKBatchTrace({
         batch,
         requests: [requests[0], requests[0]],
-      }),
-    ).toBeUndefined();
-    expect(
-      await startAISDKBatchTrace({
-        batch,
-        requests: [{ ...requests[0], type: "image" }],
       }),
     ).toBeUndefined();
     resetInstrumentationForTest();
