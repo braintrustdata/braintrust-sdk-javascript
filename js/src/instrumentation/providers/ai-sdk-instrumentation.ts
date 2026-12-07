@@ -45,6 +45,7 @@ import {
 import {
   convertDataToBlob,
   getExtensionFromMediaType,
+  inferImageMediaType,
   isEnvFlagEnabled,
   omitMediaData,
   processInputAttachments,
@@ -3136,10 +3137,15 @@ function prepareAISDKVideoInput(params: AISDKVideoParams) {
   const references = [
     ...(typeof params.prompt === "string"
       ? []
-      : [{ data: params.prompt.image, mediaType: "image/png" }]),
+      : [
+          {
+            data: params.prompt.image,
+            mediaType: inferImageMediaType(params.prompt.image) ?? "image/png",
+          },
+        ]),
     ...(params.frameImages ?? []).map((frame) => ({
       data: frame.image,
-      mediaType: "image/png",
+      mediaType: inferImageMediaType(frame.image) ?? "image/png",
     })),
     ...(params.inputReferences ?? []).map((ref) =>
       isObject(ref) && "data" in ref ? ref : { data: ref },
@@ -5192,7 +5198,15 @@ export function processAISDKGenerateImageOutput(
     const images = generatedFiles
       .map((file, index) => convertAISDKGeneratedFileToAttachment(file, index))
       .filter((image) => image !== undefined);
-    if (images.length) loggedOutput.images = images;
+    if (images.length) {
+      // `omit` deep-copies, so only copy the images when a deny path targets
+      // them. Otherwise unconverted provider files keep their identity.
+      loggedOutput.images = denyOutputPaths.some(
+        (path) => parsePath(path)[0] === "images",
+      )
+        ? omit({ images }, denyOutputPaths).images
+        : images;
+    }
   }
 
   return loggedOutput;

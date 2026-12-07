@@ -162,6 +162,7 @@ export const AI_SDK_SCENARIO_SPECS = [
     toolSchemaKey: "inputSchema",
     workflowAIModuleName: "ai",
     workflowModuleName: "ai-sdk-workflow-v1",
+    workflowV2ModuleName: "ai-sdk-workflow-v2",
     wrapperEntry: "scenario.ai-sdk-v7-explicit.mjs",
     wrapperSnapshotSuffix: "explicit",
     wrapperTestName: "explicit telemetry",
@@ -189,6 +190,7 @@ export const AI_SDK_SCENARIO_SPECS = [
     supportsStreamObject: true,
     supportsToolExecution: true,
     toolSchemaKey: "inputSchema",
+    workflowV2ModuleName: "ai-sdk-workflow-v2-latest",
     wrapperEntry: "scenario.ai-sdk-v7.ts",
     wrapperSnapshotSuffix: "explicit",
     wrapperTestName: "explicit telemetry",
@@ -469,12 +471,8 @@ async function runToolModelOutputOperations({
   );
 }
 
-async function runWorkflowAgentStreamOperation({
-  ai,
-  instrumentedWorkflow,
-  openaiModel,
-}) {
-  const agent = new instrumentedWorkflow.WorkflowAgent({
+function createWorkflowWeatherAgent({ ai, instrumentedWorkflow, openaiModel }) {
+  return new instrumentedWorkflow.WorkflowAgent({
     instructions:
       "You are a terse weather assistant. Use tools before answering.",
     model: openaiModel,
@@ -492,6 +490,11 @@ async function runWorkflowAgentStreamOperation({
       }),
     },
   });
+}
+
+async function runWorkflowAgentStreamOperation(options) {
+  const agent = createWorkflowWeatherAgent(options);
+  const { ai } = options;
 
   await runOperation(
     "ai-sdk-workflow-agent-stream-operation",
@@ -525,6 +528,34 @@ async function runWorkflowAgentStreamOperation({
         toolChoice: "required",
         maxOutputTokens: 96,
       });
+    },
+  );
+}
+
+async function runWorkflowAgentV2Operations(options) {
+  const agent = createWorkflowWeatherAgent(options);
+  const params = {
+    prompt: "Use get_weather for Paris, France, then reply with one sentence.",
+    stopWhen: options.ai.isStepCount(3),
+    temperature: 0,
+    maxOutputTokens: 96,
+  };
+
+  await runOperation(
+    "ai-sdk-workflow-v2-agent-generate-operation",
+    "workflow-v2-agent-generate",
+    async () => {
+      const result = await agent.generate(params);
+      assert.ok(result.text.length > 0);
+    },
+  );
+
+  await runOperation(
+    "ai-sdk-workflow-v2-agent-stream-operation",
+    "workflow-v2-agent-stream",
+    async () => {
+      const result = await agent.stream(params);
+      assert.ok(result.steps.at(-1).text.length > 0);
     },
   );
 }
@@ -1384,6 +1415,13 @@ async function runAISDKInstrumentationScenario(
           openaiModel,
         });
       }
+      if (options.workflowV2) {
+        await runWorkflowAgentV2Operations({
+          ai: options.ai,
+          instrumentedWorkflow: options.workflowV2,
+          openaiModel,
+        });
+      }
       if (process.env.AI_SDK_CODE_MODE_PACKAGE_NAME) {
         const { runAISDKCodeMode } = await import("./scenario.code-mode.mjs");
         for (const mode of options.codeModeModes) {
@@ -1401,6 +1439,9 @@ async function runAISDKInstrumentationScenario(
       scenario: SCENARIO_NAME,
       ...(options.workflowVersion
         ? { workflowVersion: options.workflowVersion }
+        : {}),
+      ...(options.workflowV2Version
+        ? { workflowV2Version: options.workflowV2Version }
         : {}),
     },
     projectNameBase: "e2e-ai-sdk-instrumentation",

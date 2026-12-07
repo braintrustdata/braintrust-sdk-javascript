@@ -657,6 +657,29 @@ test("finishes an explicitly captured video job on its original span", async () 
   expect(JSON.stringify(spans)).not.toContain("secret");
 });
 
+test("detects raw image types of video inputs", async () => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
+  const webp = new Uint8Array([
+    0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+  ]);
+  const context = await startAISDKVideoTrace({
+    model: "video/model",
+    prompt: { text: "A", image: jpeg },
+    frameImages: [{ frameType: "first", image: webp }],
+  });
+  await completeAISDKVideoTrace({
+    context: context!,
+    result: { status: "completed", videos: [] },
+  });
+  const [span] = (await backgroundLogger.drain()) as any[];
+  expect(
+    span.input.content.map(
+      (part: any) => part.image_url.url.reference.content_type,
+    ),
+  ).toEqual(["image/jpeg", "image/webp"]);
+});
+
 test("traces video generation for direct and job models", async () => {
   const file = {
     mediaType: "video/mp4",

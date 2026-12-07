@@ -228,6 +228,21 @@ describe("registerAISDKInstrumentation", () => {
       expect(JSON.stringify(result)).not.toContain("aGVsbG8=");
     });
 
+    it("applies denyOutputPaths to generated images", () => {
+      const result = processAISDKGenerateImageOutput(
+        {
+          images: [{ base64: "aGVsbG8=", mediaType: "image/png" }],
+          usage: { inputTokens: 3, outputTokens: 4, totalTokens: 7 },
+        } as any,
+        ["images"],
+      );
+
+      expect(result).toEqual({
+        images: "<omitted>",
+        usage: { inputTokens: 3, outputTokens: 4, totalTokens: 7 },
+      });
+    });
+
     it("converts Uint8Array image data to an attachment", () => {
       const result = processAISDKGenerateImageOutput(
         {

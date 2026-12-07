@@ -5,6 +5,7 @@ const coherePackageName =
   process.env.AI_SDK_COHERE_PACKAGE_NAME ?? "ai-sdk-cohere-v7-latest";
 const openaiPackageName =
   process.env.AI_SDK_OPENAI_PACKAGE_NAME ?? "ai-sdk-openai-v7-latest";
+const workflowV2PackageName = process.env.AI_SDK_WORKFLOW_V2_PACKAGE_NAME;
 import { braintrustAISDKTelemetry, wrapAISDK } from "braintrust";
 import {
   getInstalledPackageVersion,
@@ -51,6 +52,15 @@ runMain(async () => {
     supportsProviderCacheAssertions: true,
     supportsStreamObject: true,
     supportsToolExecution: true,
+    ...(workflowV2PackageName
+      ? {
+          workflowV2: wrapAISDK(await import(workflowV2PackageName)),
+          workflowV2Version: await getInstalledPackageVersion(
+            import.meta.url,
+            workflowV2PackageName,
+          ),
+        }
+      : {}),
     toolSchemaKey: "inputSchema",
   });
 });

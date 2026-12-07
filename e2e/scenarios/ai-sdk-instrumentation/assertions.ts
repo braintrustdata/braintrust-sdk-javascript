@@ -5,6 +5,7 @@ import { resolveFileSnapshotPath } from "../../helpers/file-snapshot";
 import {
   withScenarioHarness,
   type ScenarioRunContext,
+  effectiveScenarioTimeoutMs,
 } from "../../helpers/scenario-harness";
 import { matchSpanTreeSnapshot } from "../../helpers/span-tree";
 import {
@@ -716,6 +717,7 @@ export function defineAISDKInstrumentationAssertions(options: {
   supportsStreamObject: boolean;
   supportsToolExecution: boolean;
   supportsWorkflowAgent?: boolean;
+  supportsWorkflowAgentV2?: boolean;
   testFileUrl: string;
   timeoutMs: number;
 }): void {
@@ -735,7 +737,7 @@ export function defineAISDKInstrumentationAssertions(options: {
         await options.runScenario(harness);
         events = harness.events();
       });
-    }, options.timeoutMs);
+    }, effectiveScenarioTimeoutMs(options.timeoutMs));
 
     test("captures the root trace for the scenario", testConfig, () => {
       const root = findLatestSpan(events, ROOT_NAME);
@@ -1635,7 +1637,9 @@ export function defineAISDKInstrumentationAssertions(options: {
 
           expectOperationParentedByRoot(trace.operation, root);
           expect(operationName(trace.operation)).toBe("workflow-agent-stream");
-          expect(findAllSpans(events, "WorkflowAgent.stream")).toHaveLength(2);
+          expect(findAllSpans(events, "WorkflowAgent.stream")).toHaveLength(
+            options.supportsWorkflowAgentV2 ? 3 : 2,
+          );
           expect(trace.workflowSpans).toHaveLength(1);
           expectAISDKParentSpan(trace.parent);
           expect(hasPromptLikeInput(trace.parent?.input)).toBe(true);
@@ -1707,6 +1711,45 @@ export function defineAISDKInstrumentationAssertions(options: {
           expect(trace.parent?.span.ended).toBe(true);
         },
       );
+    }
+
+    if (options.supportsWorkflowAgentV2) {
+      for (const method of ["generate", "stream"]) {
+        test(
+          `captures trace for WorkflowAgent 2.x ${method}()`,
+          testConfig,
+          () => {
+            const trace = findWorkflowAgentTrace(
+              events,
+              `ai-sdk-workflow-v2-agent-${method}-operation`,
+              `WorkflowAgent.${method}`,
+            );
+
+            expectOperationParentedByRoot(
+              trace.operation,
+              findLatestSpan(events, ROOT_NAME),
+            );
+            expect(trace.workflowSpans).toHaveLength(1);
+            expectAISDKParentSpan(trace.parent);
+            expect(JSON.stringify(trace.parent?.input)).toContain(
+              "Paris, France",
+            );
+            expect(collectToolCallNames(trace.parent?.output)).toContain(
+              "get_weather",
+            );
+            expect(trace.modelChildren.length).toBeGreaterThanOrEqual(2);
+            trace.modelChildren.forEach(expectAISDKModelChildSpan);
+            expect(trace.toolSpans).toHaveLength(1);
+            expect(trace.toolSpans[0]?.input).toMatchObject({
+              location: expect.any(String),
+            });
+            expect(trace.parent?.span.ended).toBe(true);
+            expect(trace.modelChildren.every((child) => child.span.ended)).toBe(
+              true,
+            );
+          },
+        );
+      }
     }
 
     if (options.supportsAgentToolLoop) {
@@ -1825,11 +1868,12 @@ export function defineAISDKInstrumentationAssertions(options: {
 function findWorkflowAgentTrace(
   events: CapturedLogEvent[],
   operationSpanName: string,
+  workflowSpanName = "WorkflowAgent.stream",
 ) {
   const operation = findLatestSpan(events, operationSpanName);
   const workflowSpans = findChildSpans(
     events,
-    "WorkflowAgent.stream",
+    workflowSpanName,
     operation?.span.id,
   );
   const parent = latestEvent(workflowSpans);

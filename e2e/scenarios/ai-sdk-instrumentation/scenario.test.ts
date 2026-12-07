@@ -87,6 +87,12 @@ describeVariants("variants", () => {
                       scenario.workflowAIModuleName,
                   }
                 : {}),
+              ...(scenario.workflowV2ModuleName
+                ? {
+                    AI_SDK_WORKFLOW_V2_PACKAGE_NAME:
+                      scenario.workflowV2ModuleName,
+                  }
+                : {}),
             },
             runContext: {
               variantKey: scenario.snapshotName,
@@ -114,6 +120,7 @@ describeVariants("variants", () => {
         supportsStreamObject: scenario.supportsStreamObject,
         supportsToolExecution: scenario.supportsToolExecution,
         supportsWorkflowAgent: scenario.supportsWorkflowAgent,
+        supportsWorkflowAgentV2: !!scenario.workflowV2ModuleName,
         sdkMajorVersion,
         testFileUrl: import.meta.url,
         timeoutMs: AI_SDK_SCENARIO_TIMEOUT_MS,
@@ -159,6 +166,12 @@ describeVariants("variants", () => {
                       scenario.workflowAIModuleName,
                   }
                 : {}),
+              ...(scenario.workflowV2ModuleName
+                ? {
+                    AI_SDK_WORKFLOW_V2_PACKAGE_NAME:
+                      scenario.workflowV2ModuleName,
+                  }
+                : {}),
             },
             nodeArgs: ["--import", "braintrust/hook.mjs"],
             runContext: {
@@ -187,6 +200,7 @@ describeVariants("variants", () => {
         supportsStreamObject: scenario.supportsStreamObject,
         supportsToolExecution: scenario.supportsToolExecution,
         supportsWorkflowAgent: scenario.supportsWorkflowAgent,
+        supportsWorkflowAgentV2: !!scenario.workflowV2ModuleName,
         sdkMajorVersion,
         testFileUrl: import.meta.url,
         timeoutMs: AI_SDK_SCENARIO_TIMEOUT_MS,
