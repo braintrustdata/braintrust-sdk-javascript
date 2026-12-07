@@ -243,16 +243,17 @@ export function mistralMediaMetrics(
   }
   const extra = usage?.additionalProperties;
   const details =
+    usage?.promptTokensDetails ??
     usage?.prompt_tokens_details ??
     (extra && typeof extra === "object"
       ? Reflect.get(extra, "prompt_tokens_details")
       : undefined);
   if (details && typeof details === "object") {
-    for (const [key, name] of [
-      ["audio_tokens", "prompt_audio_tokens"],
-      ["cached_tokens", "prompt_cached_tokens"],
+    for (const [key, snakeKey, name] of [
+      ["audioTokens", "audio_tokens", "prompt_audio_tokens"],
+      ["cachedTokens", "cached_tokens", "prompt_cached_tokens"],
     ]) {
-      const value = Reflect.get(details, key);
+      const value = Reflect.get(details, key) ?? Reflect.get(details, snakeKey);
       if (typeof value === "number" && Number.isFinite(value) && value >= 0)
         metrics[name] = value;
     }

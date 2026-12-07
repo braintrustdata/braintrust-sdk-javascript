@@ -177,13 +177,21 @@ describe("Mistral media capture", () => {
     ).toEqual({});
   });
 
-  it("includes reported audio input tokens in the canonical input total", () => {
+  it.each([
+    { prompt_tokens_details: { audio_tokens: 375, cached_tokens: 1 } },
+    {
+      additionalProperties: {
+        prompt_tokens_details: { audio_tokens: 375, cached_tokens: 1 },
+      },
+    },
+    { promptTokensDetails: { audioTokens: 375, cachedTokens: 1 } },
+  ])("includes reported audio and cached token details: %j", (details) => {
     expect(
       mistralMediaMetrics({
         promptTokens: 5,
         completionTokens: 8,
         totalTokens: 388,
-        prompt_tokens_details: { audio_tokens: 375, cached_tokens: 1 },
+        ...details,
       }),
     ).toEqual({
       prompt_tokens: 380,
@@ -192,6 +200,21 @@ describe("Mistral media capture", () => {
       prompt_audio_tokens: 375,
       prompt_cached_tokens: 1,
     });
+  });
+
+  it("preserves zero token details and omits invalid token counts", () => {
+    expect(
+      mistralMediaMetrics({
+        promptTokensDetails: { audioTokens: 0, cachedTokens: 0 },
+      }),
+    ).toEqual({ prompt_audio_tokens: 0, prompt_cached_tokens: 0 });
+    for (const value of [NaN, Infinity, -1, "1"]) {
+      expect(
+        mistralMediaMetrics({
+          promptTokensDetails: { audioTokens: value, cachedTokens: value },
+        }),
+      ).toEqual({});
+    }
   });
 
   it("preserves the receiver, options, promise helpers, result, and async context", async () => {
