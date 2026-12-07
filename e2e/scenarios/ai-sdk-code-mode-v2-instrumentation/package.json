@@ -1,0 +1,20 @@
+{
+  "name": "@braintrust/e2e-ai-sdk-code-mode-v2-instrumentation",
+  "private": true,
+  "braintrustScenario": {
+    "bump": {
+      "dependencies": {
+        "code-mode-v2-latest": {
+          "package": "@ai-sdk/code-mode",
+          "range": "2"
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "ai": "7.1.0",
+    "@ai-sdk/openai": "4.0.93",
+    "code-mode-v2": "npm:@ai-sdk/code-mode@2.0.0",
+    "code-mode-v2-latest": "npm:@ai-sdk/code-mode@2.0.0"
+  }
+}

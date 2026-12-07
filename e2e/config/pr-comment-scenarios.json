@@ -837,11 +837,26 @@
       },
       {
         "variantKey": "ai-sdk-v7",
-        "label": "v7 pinned"
+        "label": "v7 pinned, code-mode v1 pinned"
       },
       {
         "variantKey": "ai-sdk-v7-latest",
-        "label": "v7 latest"
+        "label": "v7 latest, code-mode v1 latest"
+      }
+    ]
+  },
+  {
+    "scenarioDirName": "ai-sdk-code-mode-v2-instrumentation",
+    "label": "AI SDK Code Mode Instrumentation",
+    "metadataScenario": "ai-sdk-code-mode-v2-instrumentation",
+    "variants": [
+      {
+        "variantKey": "code-mode-v2",
+        "label": "v2 pinned"
+      },
+      {
+        "variantKey": "code-mode-v2-latest",
+        "label": "v2 latest"
       }
     ]
   },

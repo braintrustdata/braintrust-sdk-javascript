@@ -32,7 +32,7 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
     channelName: codeModeChannels.run.channelName,
     module: {
       name: "@ai-sdk/code-mode",
-      versionRange: ">=1.0.100 <2.0.0",
+      versionRange: ">=1.0.100 <3.0.0",
       filePath: "dist/run-code-mode.js",
     },
     functionQuery: { functionName: "runCodeMode" },
