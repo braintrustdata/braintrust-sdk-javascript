@@ -8,7 +8,7 @@ import {
   vi,
 } from "vite-plus/test";
 import { startAISDKVideoTrace, completeAISDKVideoTrace } from "../ai-sdk-video";
-import { currentSpan, initLogger } from "../logger/core";
+import { currentSpan, initLogger, SpanImpl } from "../logger/core";
 import { _exportsForTestingOnly } from "../logger/testing";
 import { configureNode } from "../node/config";
 import { wrapAISDK } from "./ai-sdk/ai-sdk";
@@ -481,6 +481,7 @@ test("ends continuous realtime sessions on disconnect and captures final usage",
   class RealtimeSession {
     state = {
       status: "connected",
+      messages: [],
       session: { usage: { seconds: 4 }, finalization: "confirmed" },
     };
     options = { model, api: { token: "private-token" } };
@@ -524,7 +525,7 @@ test.each([true, false])(
   async (disconnectsFirst) => {
     const error = new Error("startup failed");
     class RealtimeSession {
-      state = { status: "connecting" };
+      state = { status: "connecting", messages: [] };
       attempt?: { cause?: Error };
       options = { model };
       async connect() {
@@ -548,6 +549,286 @@ test.each([true, false])(
         error: expect.stringContaining("startup failed"),
         metrics: { end: expect.any(Number) },
       });
+  },
+);
+
+test("records responses, tool calls and transcripts of a realtime session", async () => {
+  type Message = { role: string; parts: Record<string, unknown>[] };
+  class RealtimeSession {
+    state = { status: "connected", messages: [] as Message[] };
+    onEvent: (event: Record<string, unknown>) => unknown;
+    onToolCall: (options: Record<string, any>) => unknown;
+    constructor(public options: Record<string, any>) {
+      this.onEvent = options.onEvent;
+      this.onToolCall = options.onToolCall;
+    }
+    async connect() {}
+    disconnect() {
+      this.state.status = "disconnected";
+    }
+  }
+  const ai = wrapAISDK({
+    Experimental_AbstractRealtimeSession: RealtimeSession,
+  });
+  const events: unknown[] = [];
+  const session = new ai.Experimental_AbstractRealtimeSession({
+    model,
+    onEvent: (event: { type: string }) => events.push(event.type),
+    onToolCall: async () => ({ temperature: 20 }),
+  });
+  await session.connect();
+  const user = { role: "user", parts: [{ type: "text", text: "Weather?" }] };
+  session.state.messages = [user];
+  await session.onEvent({ type: "response-created", responseId: "r1" });
+  const toolCall = {
+    toolCallId: "c1",
+    toolName: "get_weather",
+    args: { city: "Paris" },
+  };
+  expect(await session.onToolCall({ toolCall })).toEqual({ temperature: 20 });
+  const call = {
+    role: "assistant",
+    parts: [
+      {
+        type: "dynamic-tool",
+        toolCallId: "c1",
+        toolName: "get_weather",
+        input: { city: "Paris" },
+      },
+    ],
+  };
+  session.state.messages = [user, call];
+  await session.onEvent({
+    type: "response-done",
+    status: "completed",
+    usage: { inputTokens: 10, outputTokens: 4, inputAudioTokens: 3 },
+  });
+  await session.onEvent({ type: "response-created", responseId: "r2" });
+  session.state.messages = [
+    user,
+    call,
+    { role: "assistant", parts: [{ type: "text", text: "Sunny." }] },
+  ];
+  await session.onEvent({
+    type: "response-done",
+    status: "completed",
+    usage: { inputTokens: 20, outputTokens: 2 },
+  });
+  await session.onEvent({
+    type: "input-transcription-completed",
+    itemId: "i1",
+    transcript: "Thanks",
+  });
+  session.disconnect();
+  expect(events).toEqual([
+    "response-created",
+    "response-done",
+    "response-created",
+    "response-done",
+    "input-transcription-completed",
+  ]);
+
+  const spans = (await backgroundLogger.drain()) as any[];
+  const named = (name: string) =>
+    spans.filter((span) => span.span_attributes.name === name);
+  const [sessionSpan] = named("session");
+  expect(named("RealtimeSession")[0]).toMatchObject({
+    metrics: {
+      prompt_tokens: 30,
+      completion_tokens: 6,
+      prompt_audio_tokens: 3,
+    },
+  });
+  const responses = named("llm_response");
+  expect(responses).toHaveLength(2);
+  for (const span of [...responses, ...named("get_weather")])
+    expect(span).toMatchObject({
+      span_parents: [sessionSpan.span_id],
+      metrics: { end: expect.any(Number) },
+    });
+  expect(responses[0]).toMatchObject({
+    span_attributes: { type: "task" },
+    input: [{ role: "user", content: "Weather?" }],
+    output: [
+      {
+        role: "assistant",
+        tool_calls: [
+          {
+            id: "c1",
+            function: { name: "get_weather", arguments: '{"city":"Paris"}' },
+          },
+        ],
+      },
+    ],
+    metadata: {
+      "contrib.ai-sdk.response_id": "r1",
+      "contrib.ai-sdk.response_status": "completed",
+    },
+  });
+  expect(responses[1]).toMatchObject({
+    input: [],
+    output: [{ role: "assistant", content: "Sunny." }],
+  });
+  expect(named("get_weather")[0]).toMatchObject({
+    span_attributes: { type: "tool" },
+    input: { city: "Paris" },
+    output: { temperature: 20 },
+  });
+  expect(named("transcript_received")[0]).toMatchObject({
+    span_parents: [sessionSpan.span_id],
+    output: [{ role: "user", content: "Thanks" }],
+  });
+});
+
+test("captures streamed speech audio through the application's reads", async () => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", "true");
+  const audioStream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array([1, 2]));
+      controller.enqueue(new Uint8Array([3]));
+      controller.close();
+    },
+  });
+  const result = {
+    get audioStream() {
+      return audioStream;
+    },
+    get usage() {
+      return Promise.resolve({ inputTokens: 4, outputAudioTokens: 7 });
+    },
+  };
+  const ai = wrapAISDK({
+    experimental_streamSpeech: (_params: object) => result,
+  });
+  ai.experimental_streamSpeech({
+    model,
+    text: "Hello",
+    voice: "alloy",
+    outputFormat: { type: "audio/pcm", rate: 24000 },
+  });
+  const reader = result.audioStream.getReader();
+  const chunks: number[] = [];
+  for (let read = await reader.read(); !read.done; read = await reader.read())
+    chunks.push(...read.value);
+  expect(chunks).toEqual([1, 2, 3]);
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  const [span] = (await backgroundLogger.drain()) as any[];
+  expect(span).toMatchObject({
+    input: {
+      operation: "speech",
+      prompt: "Hello",
+      parameters: { voice: "alloy", format: { type: "audio/pcm" } },
+    },
+    output: {
+      content: [
+        {
+          type: "file",
+          file: {
+            filename: "audio.pcm",
+            file_data: {
+              reference: {
+                type: "braintrust_attachment",
+                content_type: "audio/pcm",
+              },
+            },
+          },
+        },
+      ],
+    },
+    metrics: { prompt_tokens: 4, completion_audio_tokens: 7 },
+  });
+  expect(span.metrics.end).toEqual(expect.any(Number));
+});
+
+test.each([
+  ["streamTranscription", "transcribe"],
+  ["streamSpeechTranslation", "translate"],
+] as const)(
+  "%s logs the canonical transcription shape and captures input audio",
+  async (name, operation) => {
+    vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+    vi.stubEnv("BRAINTRUST_CAPTURE_USER_AUDIO_ATTACHMENTS", "true");
+    const ai = wrapAISDK({
+      [name]: (params: {
+        audio: ReadableStream<Uint8Array>;
+        [key: string]: unknown;
+      }) => {
+        const text = (async () => {
+          const reader = params.audio.getReader();
+          while (!(await reader.read()).done);
+          return "Hola";
+        })();
+        return {
+          get text() {
+            return operation === "transcribe" ? text : undefined;
+          },
+          get translationText() {
+            return text;
+          },
+          get sourceText() {
+            return operation === "translate"
+              ? Promise.resolve("Hello")
+              : undefined;
+          },
+          get language() {
+            return operation === "transcribe"
+              ? Promise.resolve("es")
+              : undefined;
+          },
+          get durationInSeconds() {
+            return Promise.resolve(1.5);
+          },
+        };
+      },
+    });
+    const audio = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array([1, 2]));
+        controller.close();
+      },
+    });
+    const result = ai[name]({
+      model,
+      audio,
+      inputAudioFormat: { type: "audio/pcm", rate: 24000 },
+      sourceLanguage: "en",
+      targetLanguage: "es",
+    });
+    expect(await (result.text ?? result.translationText)).toBe("Hola");
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const spans = (await backgroundLogger.drain()) as any[];
+    const span = spans.find((row) => row.output) ?? spans[0];
+    expect(span).toMatchObject({
+      span_attributes: { name },
+      output: {
+        content: [{ type: "text", text: "Hola" }],
+        annotations: {
+          language: "es",
+          duration: 1.5,
+          ...(operation === "translate" && { source_text: "Hello" }),
+        },
+      },
+    });
+    expect(span.metrics).not.toHaveProperty("usage_seconds");
+    const input = [...spans].reverse().find((row) => row.input)?.input;
+    expect(input).toMatchObject({
+      operation,
+      parameters: { language: "en" },
+      content: [
+        {
+          type: "file",
+          file: {
+            file_data: {
+              reference: {
+                type: "braintrust_attachment",
+                content_type: "audio/pcm",
+              },
+            },
+          },
+        },
+      ],
+    });
   },
 );
 
@@ -613,8 +894,7 @@ test("traces streamTextLowMemory like streamText without claiming the stream", a
 
 test("finishes an explicitly captured video job on its original span", async () => {
   const context = await startAISDKVideoTrace({
-    model: "video/model",
-    prompt: "A bird",
+    params: { model: "video/model", prompt: "A bird" },
     startTime: 10,
   });
   expect(context).toBeDefined();
@@ -657,6 +937,15 @@ test("finishes an explicitly captured video job on its original span", async () 
   expect(JSON.stringify(spans)).not.toContain("secret");
 });
 
+test("returns no video context when the span cannot be exported", async () => {
+  vi.spyOn(SpanImpl.prototype, "export").mockRejectedValueOnce(
+    new Error("export failed"),
+  );
+  await expect(
+    startAISDKVideoTrace({ params: { model: "video/model", prompt: "A" } }),
+  ).resolves.toBeUndefined();
+});
+
 test("detects raw image types of video inputs", async () => {
   vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
   const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
@@ -664,9 +953,11 @@ test("detects raw image types of video inputs", async () => {
     0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
   ]);
   const context = await startAISDKVideoTrace({
-    model: "video/model",
-    prompt: { text: "A", image: jpeg },
-    frameImages: [{ frameType: "first", image: webp }],
+    params: {
+      model: "video/model",
+      prompt: { text: "A", image: jpeg },
+      frameImages: [{ frameType: "first", image: webp }],
+    },
   });
   await completeAISDKVideoTrace({
     context: context!,

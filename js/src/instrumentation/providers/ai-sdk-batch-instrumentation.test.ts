@@ -576,6 +576,8 @@ describe("manual AI SDK batch capture", () => {
           status: "succeeded",
           images: [],
           usage: { totalTokens: 7 },
+          // Google reports an empty model ID for image results.
+          response: { modelId: "" },
         },
       ],
     });
@@ -585,7 +587,11 @@ describe("manual AI SDK batch capture", () => {
       rows.find((row) => row.metadata?.request_id === "two"),
     ).toMatchObject({
       input: { prompt: "Draw a bird" },
-      metadata: { status: "succeeded", size: "256x256" },
+      metadata: {
+        status: "succeeded",
+        size: "256x256",
+        model: requests[1].model,
+      },
       metrics: { tokens: 7, end: expect.any(Number) },
     });
   });

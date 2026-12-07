@@ -1,0 +1,92 @@
+span_tree:
+└── ai-sdk-batch [task]
+    metadata: {
+      "mode": "manual-with-auto",
+      "scenario": "ai-sdk-batch-instrumentation",
+      "testRunId": "<run:1>",
+      "variant": "ai-sdk-v7-latest"
+    }
+    └── ai.batch [task]
+        metadata: {
+          "batch_id": "<batch_id:1>",
+          "provider": "google.batch",
+          "raw_status": "BATCH_STATE_SUCCEEDED",
+          "request_counts": {
+            "completed": 2,
+            "failed": 0,
+            "pending": 0,
+            "total": 2
+          },
+          "status": "completed"
+        }
+        context: {
+          "caller_filename": "<node-internal>",
+          "caller_functionname": "<node-internal>",
+          "caller_lineno": 0
+        }
+        ├── ai.batch.request [llm]
+        │   input: {
+        │     "prompt": "A single flat red circle on a white background."
+        │   }
+        │   output: {
+        │     "images": [
+        │       {
+        │         "content_type": "image/png",
+        │         "filename": "generated_image_0.png",
+        │         "key": "<uuid:1>",
+        │         "type": "braintrust_attachment"
+        │       }
+        │     ]
+        │   }
+        │   metadata: {
+        │     "aspectRatio": "1:1",
+        │     "batch_id": "<batch_id:1>",
+        │     "model": "gemini-2.5-flash-image",
+        │     "provider": "google.batch",
+        │     "request_id": "one",
+        │     "served_service_tier": "standard",
+        │     "status": "succeeded"
+        │   }
+        │   metrics: {
+        │     "completion_tokens": 1290,
+        │     "prompt_tokens": 11,
+        │     "tokens": 1301
+        │   }
+        │   context: {
+        │     "caller_filename": "<node-internal>",
+        │     "caller_functionname": "<node-internal>",
+        │     "caller_lineno": 0
+        │   }
+        └── ai.batch.request [llm]
+            input: {
+              "prompt": "A single flat blue square on a white background."
+            }
+            output: {
+              "images": [
+                {
+                  "content_type": "image/png",
+                  "filename": "generated_image_0.png",
+                  "key": "<uuid:1>",
+                  "type": "braintrust_attachment"
+                }
+              ]
+            }
+            metadata: {
+              "aspectRatio": "1:1",
+              "batch_id": "<batch_id:1>",
+              "model": "gemini-2.5-flash-image",
+              "provider": "google.batch",
+              "request_id": "two",
+              "served_service_tier": "standard",
+              "status": "succeeded"
+            }
+            metrics: {
+              "completion_tokens": 1290,
+              "prompt_tokens": 11,
+              "tokens": 1301
+            }
+            context: {
+              "caller_filename": "<node-internal>",
+              "caller_functionname": "<node-internal>",
+              "caller_lineno": 0
+            }

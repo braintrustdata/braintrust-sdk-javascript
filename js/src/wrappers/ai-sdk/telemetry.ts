@@ -69,8 +69,8 @@ import {
   BRAINTRUST_AI_SDK_V7_TELEMETRY,
   BRAINTRUST_AI_SDK_V7_OPERATION_KEY as AI_SDK_V7_OPERATION_KEY,
 } from "../../vendor-sdk-types/ai-sdk-v7-telemetry";
+import { canSignTraceContext } from "./trace-context-signature";
 import {
-  canSignWorkflowContext,
   captureWorkflowContext,
   workflowParentFromContext,
   currentWorkflowAgentWrapperSpan,
@@ -650,7 +650,7 @@ export function braintrustAISDKTelemetry(): any {
     // Without a signing key, stay a non-durable integration. The workflow then
     // reports the whole run to it, instead of only separate model calls.
     get experimental_durable() {
-      return canSignWorkflowContext()
+      return canSignTraceContext()
         ? {
             captureContext: (event: AISDKV7OperationEvent) =>
               captureWorkflowContext(

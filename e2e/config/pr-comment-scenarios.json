@@ -872,6 +872,14 @@
       {
         "variantKey": "ai-sdk-harness-v1-latest",
         "label": "v1 latest"
+      },
+      {
+        "variantKey": "ai-sdk-harness-v1-steer",
+        "label": "v1 steering pinned"
+      },
+      {
+        "variantKey": "ai-sdk-harness-v1-latest-steer",
+        "label": "v1 steering latest"
       }
     ]
   },
@@ -1267,6 +1275,10 @@
       {
         "variantKey": "ai-sdk-v7-latest",
         "label": "v7 latest"
+      },
+      {
+        "variantKey": "ai-sdk-v7-1",
+        "label": "v7.1 pinned"
       }
     ]
   },

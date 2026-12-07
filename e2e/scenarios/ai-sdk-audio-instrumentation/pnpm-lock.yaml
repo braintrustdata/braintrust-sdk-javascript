@@ -29,6 +29,9 @@ importers:
       ai-sdk-openai-v7:
         specifier: npm:@ai-sdk/openai@4.0.0
         version: '@ai-sdk/openai@4.0.0(zod@3.25.76)'
+      ai-sdk-openai-v7-1:
+        specifier: npm:@ai-sdk/openai@4.0.118
+        version: '@ai-sdk/openai@4.0.118(zod@3.25.76)'
       ai-sdk-openai-v7-latest:
         specifier: npm:@ai-sdk/openai@4.0.118
         version: '@ai-sdk/openai@4.0.118(zod@3.25.76)'
@@ -53,6 +56,9 @@ importers:
       ai-sdk-v7:
         specifier: npm:ai@7.0.103
         version: ai@7.0.103(zod@3.25.76)
+      ai-sdk-v7-1:
+        specifier: npm:ai@7.1.0
+        version: ai@7.1.0(zod@3.25.76)
       ai-sdk-v7-latest:
         specifier: npm:ai@7.1.0
         version: ai@7.1.0(zod@3.25.76)

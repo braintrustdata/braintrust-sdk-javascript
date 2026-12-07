@@ -1,0 +1,731 @@
+{
+  "entries": [
+    {
+      "callIndex": 0,
+      "id": "05d30025ab6e53ad",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T19:59:24.533Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 19:59:24 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=342",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 1,
+      "id": "7684fdadce400461",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T19:59:34.908Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 19:59:34 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=307",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 2,
+      "id": "64ec1076bf05d2b0",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T19:59:45.261Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 19:59:45 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=310",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 3,
+      "id": "cd33fb7b9549e45a",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T19:59:55.613Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 19:59:55 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=305",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 4,
+      "id": "5bcb38c22f1b7c92",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:00:05.976Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:00:05 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=310",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 5,
+      "id": "88a5fbe4c2e6b3bd",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:00:16.330Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:00:16 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=310",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 6,
+      "id": "529745f1e101985f",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:00:26.669Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:00:26 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=298",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 7,
+      "id": "3da6080d5f4986e7",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:00:36.975Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:00:36 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=265",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 8,
+      "id": "021d9f5dbec64cff",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:00:47.341Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:00:47 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=322",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 9,
+      "id": "f92bd50717b1b4be",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:00:57.694Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:00:57 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=305",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 10,
+      "id": "f18c84e89c25ebe2",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:01:08.066Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:01:08 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=316",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 11,
+      "id": "6309a776ec56beda",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:01:18.425Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:01:18 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=313",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 12,
+      "id": "9a05844b19aa3027",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:01:28.769Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_RUNNING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:01:28 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=302",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 13,
+      "id": "192aa6733ede443f",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:01:40.283Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "contentType": "application/json; charset=UTF-8",
+          "kind": "binary",
+          "path": "ai-sdk-v7-manual-with-auto-image-complete.cassette.blobs/c0af984d3f7440053e94affa888180dfb66bfa0bc333c727af09a0fce4979dbb.bin",
+          "sha256": "c0af984d3f7440053e94affa888180dfb66bfa0bc333c727af09a0fce4979dbb"
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:01:40 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=1233",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    },
+    {
+      "callIndex": 14,
+      "id": "dbee0c1d8b30dd1b",
+      "matchKey": "GET generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+      "recordedAt": "2026-12-07T20:01:41.632Z",
+      "request": {
+        "body": {
+          "kind": "empty"
+        },
+        "headers": {},
+        "method": "GET",
+        "url": "https://generativelanguage.googleapis.com/v1beta/batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+      },
+      "response": {
+        "body": {
+          "contentType": "application/json; charset=UTF-8",
+          "kind": "binary",
+          "path": "ai-sdk-v7-manual-with-auto-image-complete.cassette.blobs/c0af984d3f7440053e94affa888180dfb66bfa0bc333c727af09a0fce4979dbb.bin",
+          "sha256": "c0af984d3f7440053e94affa888180dfb66bfa0bc333c727af09a0fce4979dbb"
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 20:01:41 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=960",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-07T20:01:41.792Z"
+  }
+}

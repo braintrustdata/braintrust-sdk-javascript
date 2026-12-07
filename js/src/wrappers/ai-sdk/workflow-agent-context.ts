@@ -1,4 +1,3 @@
-import iso from "#braintrust-platform";
 import type { AISDKDurableContext } from "../../vendor-sdk-types/ai-sdk-v7-telemetry";
 import {
   INSTRUMENTATION_NAMES,
@@ -11,6 +10,10 @@ import {
   startSpan,
   type Span,
 } from "../../logger/core";
+import {
+  hasValidTraceContextSignature,
+  signTraceContext,
+} from "./trace-context-signature";
 
 const workflowAgentWrapperSpans = new Map<string, Span>();
 
@@ -44,27 +47,12 @@ export function currentWorkflowAgentWrapperSpan(): Span | undefined {
   return undefined;
 }
 
-function signWorkflowParent(
-  parent: string,
-  callId: string,
-): string | undefined {
-  const secret =
-    _internalGetGlobalState()._internalGetTraceContextSigningSecret();
-  return secret
-    ? iso.hmacSha256?.(
-        secret,
-        JSON.stringify(["ai-sdk.workflow", callId, parent]),
-      )
-    : undefined;
-}
-
-/** Replayed contexts are trusted only when they carry a valid signature. */
-export function canSignWorkflowContext(): boolean {
-  return (
-    !!iso.hmacSha256 &&
-    !!_internalGetGlobalState()._internalGetTraceContextSigningSecret()
-  );
-}
+// Replayed contexts are trusted only when they carry a valid signature.
+const workflowParentPayload = (parent: string, callId: string) => [
+  "ai-sdk.workflow",
+  callId,
+  parent,
+];
 
 export async function captureWorkflowContext(
   event: { callId: string },
@@ -83,7 +71,9 @@ export async function captureWorkflowContext(
     );
   if (span === NOOP_SPAN) return;
   const parent = await span.export();
-  const signature = signWorkflowParent(parent, event.callId);
+  const signature = signTraceContext(
+    workflowParentPayload(parent, event.callId),
+  );
   if (!signature) {
     if (!wrapperSpan) span.end();
     return;
@@ -107,7 +97,11 @@ export function workflowParentFromContext(
     typeof attributes.signature !== "string"
   )
     return;
-  const expected = signWorkflowParent(attributes.parent, callId);
-  if (expected && iso.timingSafeEqual?.(expected, attributes.signature))
+  if (
+    hasValidTraceContextSignature(
+      workflowParentPayload(attributes.parent, callId),
+      attributes.signature,
+    )
+  )
     return attributes.parent;
 }

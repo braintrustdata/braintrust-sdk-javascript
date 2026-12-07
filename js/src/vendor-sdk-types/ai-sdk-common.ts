@@ -1,3 +1,5 @@
+import type { AISDKVideoParams } from "./ai-sdk-video";
+
 /**
  * Vendored AI SDK types used internally by the wrapper and auto-instrumentation.
  *
@@ -462,12 +464,50 @@ export type AISDKSteer = (
   options?: { id?: string; interrupt?: boolean },
 ) => Promise<unknown>;
 
+/** A server event, as normalized by the AI SDK realtime provider. */
+export interface AISDKRealtimeEvent {
+  type: string;
+  responseId?: string;
+  status?: string;
+  usage?: AISDKUsage & {
+    cachedInputTokens?: number;
+    inputAudioTokens?: number;
+    outputAudioTokens?: number;
+    cachedInputAudioTokens?: number;
+  };
+  itemId?: string;
+  transcript?: string;
+}
+
+export interface AISDKRealtimeMessage {
+  role: string;
+  parts: Array<
+    | { type: "text"; text: string }
+    | {
+        type: "dynamic-tool";
+        toolCallId: string;
+        toolName: string;
+        input?: unknown;
+      }
+    | { type: string }
+  >;
+}
+
+export interface AISDKRealtimeToolCallOptions {
+  toolCall: { toolCallId: string; toolName: string; args: unknown };
+}
+
 export interface AISDKRealtimeSession {
   connect(options?: { capture?: boolean; stream?: unknown }): Promise<void>;
   disconnect(): void;
   options: { model: AISDKModel; sessionConfig?: { instructions?: string } };
+  /** Set from the constructor options and read on every server event. */
+  onEvent?: (event: AISDKRealtimeEvent) => unknown;
+  /** Set from the constructor options and read on every tool call. */
+  onToolCall?: (options: AISDKRealtimeToolCallOptions) => unknown;
   state: {
     status: string;
+    messages: AISDKRealtimeMessage[];
     session?: {
       usage?: { seconds: number };
       finalization?: string;
@@ -478,57 +518,36 @@ export interface AISDKRealtimeSession {
   attempt?: { cause?: Error };
 }
 
-export type AISDKVideoStatus =
-  | { status: "pending" }
-  | { status: "error"; error: string }
-  | {
-      status: "completed";
-      videos: Array<
-        {
-          mediaType: string;
-        } & (
-          | { type: "uploaded" }
-          | { type: "url"; url: string }
-          | { type: "binary" | "base64"; data: string | Uint8Array }
-        )
-      >;
-    };
-
-export interface AISDKVideoParams {
-  model: string | { modelId: string; provider: string };
-  prompt: string | { text?: string; image: unknown };
-  duration?: number;
-  seed?: number;
-  resolution?: string;
-  aspectRatio?: string;
-  frameImages?: { frameType: string; image: unknown }[];
-  inputReferences?: unknown[];
-}
-
 export interface AISDKStreamAudioParams {
   model: AISDKModel;
+  /** Text to synthesize; a text stream is read by the provider. */
   text?: unknown;
   voice?: string;
+  outputFormat?: string | { type: string; rate?: number };
+  speed?: number;
   language?: string;
+  /** Audio to transcribe or translate. */
+  audio?: unknown;
+  inputAudioFormat?: { type: string; rate?: number };
   targetLanguage?: string;
   sourceLanguage?: string;
+  telemetry?: { isEnabled?: boolean };
+}
+
+/** A `streamSpeech().fullStream` part. */
+export interface AISDKSpeechStreamPart {
+  type: string;
+  audio?: Uint8Array;
+  audioFormat?: { type: string; rate?: number };
 }
 
 export interface AISDKStreamAudioResult {
-  usage?: PromiseLike<
-    | (AISDKUsage & {
-        inputCharacters?: number;
-        inputAudioTokens?: number;
-        outputAudioTokens?: number;
-        inputTextTokens?: number;
-        outputTextTokens?: number;
-        inputAudioSeconds?: number;
-      })
-    | undefined
-  >;
+  usage?: PromiseLike<AISDKUsage | undefined>;
   sourceText?: PromiseLike<string>;
   text?: PromiseLike<string>;
   translationText?: PromiseLike<string>;
+  language?: PromiseLike<string | undefined>;
+  segments?: PromiseLike<unknown[]>;
   durationInSeconds?: PromiseLike<number | undefined>;
 }
 

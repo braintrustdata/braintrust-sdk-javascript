@@ -20,10 +20,20 @@ const recording = ["record", "record-missing"].includes(
 const timeoutMs = recording ? 22 * 60 * 1000 : 120_000;
 
 describe("AI SDK batch instrumentation", { concurrent: false }, () => {
-  for (const variantKey of ["ai-sdk-v7", "ai-sdk-v7-latest"]) {
-    for (const mode of ["manual", "manual-with-auto"]) {
+  for (const [variantKey, googleVariantKey] of [
+    ["ai-sdk-v7", "ai-sdk-google-v4"],
+    ["ai-sdk-v7-latest", "ai-sdk-google-v4-latest"],
+  ]) {
+    for (const [mode, kind] of [
+      ["manual", "text"],
+      ["manual-with-auto", "text"],
+      ["manual", "image"],
+      ["manual-with-auto", "image"],
+    ]) {
+      // Text cassettes and snapshots keep their names from before image batches.
+      const suffix = kind === "image" ? `${mode}-image` : mode;
       test(
-        `${variantKey} ${mode} across processes`,
+        `${variantKey} ${mode} ${kind} across processes`,
         { timeout: timeoutMs },
         async () => {
           await withScenarioHarness(
@@ -34,6 +44,10 @@ describe("AI SDK batch instrumentation", { concurrent: false }, () => {
               );
               const env = {
                 AI_SDK_PACKAGE_NAME: variantKey,
+                AI_SDK_GOOGLE_PACKAGE_NAME: googleVariantKey,
+                AI_SDK_BATCH_KIND: kind,
+                // Generated images are logged only as attachments.
+                BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS: String(kind === "image"),
                 AI_SDK_BATCH_MODE: mode,
                 AI_SDK_BATCH_HANDOFF_PATH: handoffPath,
               };
@@ -55,7 +69,7 @@ describe("AI SDK batch instrumentation", { concurrent: false }, () => {
                   ...options,
                   runContext: {
                     ...options.runContext,
-                    cassette: { variantKey: `${variantKey}-${mode}-submit` },
+                    cassette: { variantKey: `${variantKey}-${suffix}-submit` },
                   },
                   env: { ...env, AI_SDK_BATCH_PHASE: "submit" },
                 });
@@ -63,6 +77,7 @@ describe("AI SDK batch instrumentation", { concurrent: false }, () => {
                   await readFile(handoffPath, "utf8"),
                 ) as { context: string };
                 expect(context).not.toContain("Reply with only");
+                expect(context).not.toContain("white background");
                 expect(context).not.toContain("webhookSigningSecret");
                 const pending = findAllSpans(harness.events(), "ai.batch");
                 expect(pending).toHaveLength(1);
@@ -78,7 +93,9 @@ describe("AI SDK batch instrumentation", { concurrent: false }, () => {
                   ...options,
                   runContext: {
                     ...options.runContext,
-                    cassette: { variantKey: `${variantKey}-${mode}-complete` },
+                    cassette: {
+                      variantKey: `${variantKey}-${suffix}-complete`,
+                    },
                   },
                   env: { ...env, AI_SDK_BATCH_PHASE: "complete" },
                 });
@@ -93,7 +110,11 @@ describe("AI SDK batch instrumentation", { concurrent: false }, () => {
                 for (const child of children) {
                   expect(child.span.parentIds).toEqual([task[0].span.id]);
                   expect(child.input).toBeDefined();
-                  expect(child.output).toBeDefined();
+                  if (kind === "image")
+                    expect(child.output).toMatchObject({
+                      images: [{ type: "braintrust_attachment" }],
+                    });
+                  else expect(child.output).toBeDefined();
                   expect(child.metrics?.tokens).toBeGreaterThan(0);
                   expect(child.metrics?.end).toEqual(expect.any(Number));
                 }
@@ -107,7 +128,7 @@ describe("AI SDK batch instrumentation", { concurrent: false }, () => {
                   })),
                   resolveFileSnapshotPath(
                     import.meta.url,
-                    `${variantKey}-${mode}.span-tree.json`,
+                    `${variantKey}-${suffix}.span-tree.json`,
                   ),
                   { normalize: { additionalProviderIdKeys: ["batch_id"] } },
                 );

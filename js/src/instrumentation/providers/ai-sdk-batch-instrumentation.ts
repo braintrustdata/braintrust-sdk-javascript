@@ -354,7 +354,9 @@ export async function captureAISDKBatchCompletion(
           metadata: {
             ...aiSDKServiceTierMetadata(item.providerMetadata, "served"),
             status: item.status,
-            ...(typeof item.response?.modelId === "string"
+            // Google image results report an empty model ID.
+            ...(typeof item.response?.modelId === "string" &&
+            item.response.modelId
               ? { model: item.response.modelId }
               : {}),
           },

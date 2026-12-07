@@ -141,7 +141,30 @@
           "type": "llm",
           "children": [],
           "input": {
-            "text": "Hello. This is a short streaming test."
+            "operation": "speech",
+            "parameters": {
+              "format": {
+                "rate": 24000,
+                "type": "audio/pcm"
+              }
+            },
+            "prompt": "Hello. This is a short streaming test."
+          },
+          "output": {
+            "content": [
+              {
+                "file": {
+                  "file_data": {
+                    "content_type": "audio/pcm",
+                    "filename": "audio.pcm",
+                    "key": "<uuid:1>",
+                    "type": "braintrust_attachment"
+                  },
+                  "filename": "audio.pcm"
+                },
+                "type": "file"
+              }
+            ]
           },
           "metadata": {
             "braintrust": {
@@ -150,18 +173,41 @@
             },
             "model": "eleven-flash-v2.5",
             "provider": "elevenlabs"
-          },
-          "metrics": {
-            "input_characters": 38
           }
         },
         {
           "name": "streamTranscription",
           "type": "llm",
           "children": [],
+          "input": {
+            "content": [
+              {
+                "file": {
+                  "file_data": {
+                    "content_type": "audio/pcm",
+                    "filename": "audio.pcm",
+                    "key": "<uuid:1>",
+                    "type": "braintrust_attachment"
+                  },
+                  "filename": "audio.pcm"
+                },
+                "type": "file"
+              }
+            ],
+            "operation": "transcribe",
+            "parameters": {}
+          },
           "output": {
-            "durationInSeconds": 2.926,
-            "text": "Hello, this is a short streaming test."
+            "annotations": {
+              "duration": 0,
+              "segments": []
+            },
+            "content": [
+              {
+                "text": "Hello, this is a short streaming test.",
+                "type": "text"
+              }
+            ]
           },
           "metadata": {
             "braintrust": {
@@ -170,9 +216,6 @@
             },
             "model": "grok-stt",
             "provider": "spacexai"
-          },
-          "metrics": {
-            "usage_seconds": 2.926
           }
         },
         {
@@ -180,11 +223,34 @@
           "type": "llm",
           "children": [],
           "input": {
-            "sourceText": "",
-            "targetLanguage": "es"
+            "content": [
+              {
+                "file": {
+                  "file_data": {
+                    "content_type": "audio/pcm",
+                    "filename": "audio.pcm",
+                    "key": "<uuid:1>",
+                    "type": "braintrust_attachment"
+                  },
+                  "filename": "audio.pcm"
+                },
+                "type": "file"
+              }
+            ],
+            "operation": "translate",
+            "parameters": {}
           },
           "output": {
-            "text": "Hola, esto es una prueba corta de streaming."
+            "annotations": {
+              "language": "es",
+              "source_text": ""
+            },
+            "content": [
+              {
+                "text": "Hola, esto es una prueba corta de streaming.",
+                "type": "text"
+              }
+            ]
           },
           "metadata": {
             "braintrust": {

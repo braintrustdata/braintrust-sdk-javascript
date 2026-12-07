@@ -823,7 +823,7 @@ async function runAISDKInstrumentationScenario(
             const { operation } =
               await ai71.experimental_startVideo(videoParams);
             const context = await startAISDKVideoTrace({
-              ...videoParams,
+              params: videoParams,
               startTime,
             });
             assert.ok(context);

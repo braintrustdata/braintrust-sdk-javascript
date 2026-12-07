@@ -1,24 +1,27 @@
 import { registerInstrumentation } from "./instrumentation/registrations/aisdk";
-import { aiSDKChannels } from "./instrumentation/providers/ai-sdk-interceptors";
+import { aiSDKVideoChannels } from "./instrumentation/providers/ai-sdk-video-interceptors";
 import type {
-  AISDKVideoParams,
-  AISDKVideoStatus,
-} from "./vendor-sdk-types/ai-sdk-common";
+  CompleteAISDKVideoTraceArgs,
+  StartAISDKVideoTraceArgs,
+} from "./vendor-sdk-types/ai-sdk-video";
 
 /**
- * Capture the input after `experimental_startVideo` succeeds. To include
- * submission time, pass the Unix timestamp in seconds from before submission.
- * Persist the returned context with the job and flush the logger before handoff.
- * Returns undefined when tracing is disabled.
+ * Capture the input after `experimental_startVideo` succeeds. This does not
+ * submit the job or call any provider API. To include submission time, pass
+ * the Unix timestamp in seconds from before submission.
+ *
+ * Persist the returned opaque context with the job and flush the logger before
+ * handing off the work. Treat it as trusted application state. Returns
+ * undefined if tracing is disabled or the capture fails.
  */
 export function startAISDKVideoTrace(
-  params: AISDKVideoParams & { startTime?: number },
+  args: StartAISDKVideoTraceArgs,
 ): Promise<string | undefined> {
   registerInstrumentation();
-  return aiSDKChannels.startVideoTrace.invoke(
+  return aiSDKVideoChannels.start.invoke(
     async () => undefined,
     undefined,
-    [params],
+    [args],
     {},
   );
 }
@@ -29,13 +32,11 @@ export function startAISDKVideoTrace(
  * A completed or failed result finishes the same span, including in another
  * process. An optional endTime specifies the Unix timestamp in seconds.
  */
-export function completeAISDKVideoTrace(args: {
-  context: string;
-  result: AISDKVideoStatus;
-  endTime?: number;
-}): Promise<void> {
+export function completeAISDKVideoTrace(
+  args: CompleteAISDKVideoTraceArgs,
+): Promise<void> {
   registerInstrumentation();
-  return aiSDKChannels.completeVideoTrace.invoke(
+  return aiSDKVideoChannels.complete.invoke(
     async () => undefined,
     undefined,
     [args],

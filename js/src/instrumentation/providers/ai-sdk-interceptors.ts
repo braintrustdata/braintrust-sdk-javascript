@@ -2,11 +2,10 @@ import type {
   AISDKSteer,
   AISDKLowMemoryResult,
   AISDKRealtimeSession,
-  AISDKVideoParams,
-  AISDKVideoStatus,
   AISDKStreamAudioResult,
   AISDKStreamAudioParams,
 } from "../../vendor-sdk-types/ai-sdk-common";
+import type { AISDKVideoParams } from "../../vendor-sdk-types/ai-sdk-video";
 import type { AISDKRunCodeModeInput } from "../../vendor-sdk-types/ai-sdk-code-mode";
 import { channel, defineInterceptor } from "../core/interceptor-definitions";
 
@@ -123,14 +122,6 @@ export const aiSDKChannels = defineInterceptor("ai", {
     }>,
     AISDKChannelContext
   >({ channelName: "generateVideo" }),
-  startVideoTrace: channel<
-    [AISDKVideoParams & { startTime?: number }],
-    Promise<string | undefined>
-  >({ channelName: "video.startTrace" }),
-  completeVideoTrace: channel<
-    [{ context: string; result: AISDKVideoStatus; endTime?: number }],
-    Promise<void>
-  >({ channelName: "video.completeTrace" }),
   streamSpeech: channel<
     [AISDKStreamAudioParams],
     AISDKStreamAudioResult,
