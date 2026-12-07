@@ -283,7 +283,7 @@
             "jsonrpc.request.id": "1",
             "mcp.method.name": "acme/missing",
             "network.protocol.name": "http",
-            "rpc.response.status_code": "-32601",
+            "rpc.status_code": "-32601",
             "scenario": "mcp-handler-instrumentation",
             "testRunId": "<run:1>"
           },

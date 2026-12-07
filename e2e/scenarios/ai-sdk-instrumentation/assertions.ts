@@ -1892,9 +1892,10 @@ function findWorkflowAgentTrace(
   };
 }
 
-function assertAISDKCodeModeInstrumentation(
+export function assertAISDKCodeModeInstrumentation(
   events: CapturedLogEvent[],
   mode: string,
+  rootName = ROOT_NAME,
 ) {
   const roots = [
     "sequential",
@@ -1913,7 +1914,7 @@ function assertAISDKCodeModeInstrumentation(
   for (const name of roots) {
     expect(root(name)).toBeDefined();
     expect(root(name).span.parentIds).toEqual([
-      findLatestSpan(events, ROOT_NAME)!.span.id,
+      findLatestSpan(events, rootName)!.span.id,
     ]);
   }
   const spans = (name: string, rootName: string) =>

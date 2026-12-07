@@ -534,7 +534,7 @@ export function traceMCPSend<T>(
       if (isObject(message.error)) {
         const code = message.error.code;
         state.span.log({
-          metadata: { "rpc.response.status_code": String(code) },
+          metadata: { "rpc.status_code": String(code) },
         });
         // The response classifies the outcome; a caught validation exception
         // from a handler is not an independent server failure.

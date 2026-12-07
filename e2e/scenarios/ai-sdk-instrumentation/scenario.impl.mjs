@@ -1423,12 +1423,15 @@ async function runAISDKInstrumentationScenario(
         });
       }
       if (process.env.AI_SDK_CODE_MODE_PACKAGE_NAME) {
-        const { runAISDKCodeMode } = await import("./scenario.code-mode.mjs");
+        const { runAISDKCodeMode } =
+          await import("../../helpers/ai-sdk-code-mode.mjs");
+        const namespace = await import(
+          process.env.AI_SDK_CODE_MODE_PACKAGE_NAME
+        );
+        const ai = await import("ai");
+        const { createOpenAI } = await import("ai-sdk-openai-v7-latest");
         for (const mode of options.codeModeModes) {
-          await runAISDKCodeMode(
-            mode,
-            process.env.AI_SDK_CODE_MODE_PACKAGE_NAME,
-          );
+          await runAISDKCodeMode(mode, namespace, ai, createOpenAI);
         }
       }
     },

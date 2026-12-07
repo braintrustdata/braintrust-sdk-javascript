@@ -1,0 +1,865 @@
+{
+  "entries": [
+    {
+      "callIndex": 0,
+      "id": "3fc6d71ea5a44243",
+      "matchKey": "POST api.openai.com/v1/responses",
+      "recordedAt": "2026-12-07T18:49:12.874Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "input": [
+              {
+                "content": [
+                  {
+                    "text": "Call code with exactly this JavaScript: return await tools.host({value: 6});",
+                    "type": "input_text"
+                  }
+                ],
+                "role": "user"
+              }
+            ],
+            "max_output_tokens": 120,
+            "model": "gpt-5.4-nano-2026-03-17",
+            "tool_choice": {
+              "name": "code",
+              "type": "function"
+            },
+            "tools": [
+              {
+                "description": "Execute code-mode TypeScript in an isolated sandbox.\n\nPut the full program in `js`; top-level `await`/`return` work. Return a JSON-serializable result.\nCall host tools only as async `tools.name(input)`; await each or use `Promise.all` for independent calls.\nUse exact names/types below. `JSON.parse`/`JSON.stringify` are available.\nFetch: `fetch` is not available.\n\nTools:\n```ts\ndeclare const tools: {\n  host: (input: { value: number; }) => Promise<unknown>;\n};\n```\n\nTool call examples:\n```ts\nconst result = await tools.host({\"value\":1});\nreturn result;\n```",
+                "name": "code",
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "js": {
+                      "description": "Code-mode TypeScript source to execute. The code-mode context lists the available global `tools` API, input types, and call examples.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["js"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              },
+              {
+                "name": "host",
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["value"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              }
+            ]
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "access_programs": null,
+            "background": false,
+            "billing": {
+              "payer": "developer"
+            },
+            "completed_at": 1796669352,
+            "created_at": 1796669352,
+            "error": null,
+            "frequency_penalty": 0,
+            "id": "resp_069e10f1524ee73d016b16ffa8243487d2b3390577755ce6a7",
+            "image": {
+              "context_compression": "disabled"
+            },
+            "incomplete_details": null,
+            "input_transformations": [],
+            "instructions": null,
+            "max_output_tokens": 120,
+            "max_tool_calls": null,
+            "metadata": {},
+            "model": "gpt-5.4-nano-2026-03-17",
+            "moderation": null,
+            "object": "response",
+            "output": [
+              {
+                "arguments": "{\"js\":\"return await tools.host({value: 6});\"}",
+                "call_id": "call_de3c18148a5342ff91210213d15514d6",
+                "id": "fc_069e10f1524ee73d016b16ffa89aac87d2affb1459e79a8acf",
+                "name": "code",
+                "status": "completed",
+                "type": "function_call"
+              }
+            ],
+            "parallel_tool_calls": true,
+            "presence_penalty": 0,
+            "previous_response_id": null,
+            "prompt_cache_key": "[REDACTED]",
+            "prompt_cache_retention": "in_memory",
+            "reasoning": {
+              "context": "current_turn",
+              "effort": "none",
+              "mode": "standard",
+              "summary": null
+            },
+            "safety_identifier": null,
+            "service_tier": "default",
+            "status": "completed",
+            "store": false,
+            "temperature": 1,
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "tool_choice": {
+              "name": "code",
+              "type": "function"
+            },
+            "tool_usage": {
+              "image_gen": {
+                "input_tokens": 0,
+                "input_tokens_details": {
+                  "image_tokens": 0,
+                  "text_tokens": 0
+                },
+                "output_tokens": 0,
+                "output_tokens_details": {
+                  "image_tokens": 0,
+                  "text_tokens": 0
+                },
+                "total_tokens": 0
+              },
+              "web_search": {
+                "num_requests": 0
+              }
+            },
+            "tools": [
+              {
+                "description": "Execute code-mode TypeScript in an isolated sandbox.\n\nPut the full program in `js`; top-level `await`/`return` work. Return a JSON-serializable result.\nCall host tools only as async `tools.name(input)`; await each or use `Promise.all` for independent calls.\nUse exact names/types below. `JSON.parse`/`JSON.stringify` are available.\nFetch: `fetch` is not available.\n\nTools:\n```ts\ndeclare const tools: {\n  host: (input: { value: number; }) => Promise<unknown>;\n};\n```\n\nTool call examples:\n```ts\nconst result = await tools.host({\"value\":1});\nreturn result;\n```",
+                "name": "code",
+                "output_schema": null,
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "js": {
+                      "description": "Code-mode TypeScript source to execute. The code-mode context lists the available global `tools` API, input types, and call examples.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["js"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              },
+              {
+                "description": null,
+                "name": "host",
+                "output_schema": null,
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["value"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              }
+            ],
+            "top_logprobs": 0,
+            "top_p": 0.98,
+            "truncation": "disabled",
+            "usage": {
+              "input_tokens": 237,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 26,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 263
+            },
+            "user": null
+          }
+        },
+        "headers": {
+          "access-control-expose-headers": "X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason, CF-Ray, CF-Ray",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-cache-status": "DYNAMIC",
+          "cf-ray": "a665b5727ddb0ff3-AMS",
+          "content-encoding": "gzip",
+          "content-type": "application/json",
+          "date": "Mon, 07 Dec 2026 18:49:12 GMT",
+          "openai-organization": "braintrust-data",
+          "openai-processing-ms": "736",
+          "openai-project": "proj_vsCSXafhhByzWOThMrJcZiw9",
+          "openai-version": "2020-10-01",
+          "server": "cloudflare",
+          "set-cookie": "[REDACTED]",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-ratelimit-limit-requests": "30000",
+          "x-ratelimit-limit-tokens": "180000000",
+          "x-ratelimit-remaining-requests": "29999",
+          "x-ratelimit-remaining-tokens": "180000000",
+          "x-ratelimit-reset-requests": "2ms",
+          "x-ratelimit-reset-tokens": "0s",
+          "x-request-id": "req_bece4442c2e140cc92a279b2c1933f30"
+        },
+        "status": 200
+      }
+    },
+    {
+      "callIndex": 1,
+      "id": "9cde948e19018885",
+      "matchKey": "POST api.openai.com/v1/responses",
+      "recordedAt": "2026-12-07T18:49:13.827Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "input": [
+              {
+                "content": [
+                  {
+                    "text": "Call host with value 8.",
+                    "type": "input_text"
+                  }
+                ],
+                "role": "user"
+              }
+            ],
+            "max_output_tokens": 80,
+            "model": "gpt-5.4-nano-2026-03-17",
+            "tool_choice": {
+              "name": "host",
+              "type": "function"
+            },
+            "tools": [
+              {
+                "name": "host",
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["value"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              }
+            ]
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "access_programs": null,
+            "background": false,
+            "billing": {
+              "payer": "developer"
+            },
+            "completed_at": 1796669353,
+            "created_at": 1796669353,
+            "error": null,
+            "frequency_penalty": 0,
+            "id": "resp_0ae0615078f6e083016b16ffa908bc87d2ba0366d2b5fd53b8",
+            "image": {
+              "context_compression": "disabled"
+            },
+            "incomplete_details": null,
+            "input_transformations": [],
+            "instructions": null,
+            "max_output_tokens": 80,
+            "max_tool_calls": null,
+            "metadata": {},
+            "model": "gpt-5.4-nano-2026-03-17",
+            "moderation": null,
+            "object": "response",
+            "output": [
+              {
+                "arguments": "{\"value\":8}",
+                "call_id": "call_412979de8a34461ba49236c1ca46dfed",
+                "id": "fc_0ae0615078f6e083016b16ffa9846887d2a4e680c617d46878",
+                "name": "host",
+                "status": "completed",
+                "type": "function_call"
+              }
+            ],
+            "parallel_tool_calls": true,
+            "presence_penalty": 0,
+            "previous_response_id": null,
+            "prompt_cache_key": "[REDACTED]",
+            "prompt_cache_retention": "in_memory",
+            "reasoning": {
+              "context": "current_turn",
+              "effort": "none",
+              "mode": "standard",
+              "summary": null
+            },
+            "safety_identifier": null,
+            "service_tier": "default",
+            "status": "completed",
+            "store": false,
+            "temperature": 1,
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "tool_choice": {
+              "name": "host",
+              "type": "function"
+            },
+            "tool_usage": {
+              "image_gen": {
+                "input_tokens": 0,
+                "input_tokens_details": {
+                  "image_tokens": 0,
+                  "text_tokens": 0
+                },
+                "output_tokens": 0,
+                "output_tokens_details": {
+                  "image_tokens": 0,
+                  "text_tokens": 0
+                },
+                "total_tokens": 0
+              },
+              "web_search": {
+                "num_requests": 0
+              }
+            },
+            "tools": [
+              {
+                "description": null,
+                "name": "host",
+                "output_schema": null,
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["value"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              }
+            ],
+            "top_logprobs": 0,
+            "top_p": 0.98,
+            "truncation": "disabled",
+            "usage": {
+              "input_tokens": 41,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 17,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 58
+            },
+            "user": null
+          }
+        },
+        "headers": {
+          "access-control-expose-headers": "X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason, CF-Ray, CF-Ray",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-cache-status": "DYNAMIC",
+          "cf-ray": "a665b57fc8c00ff3-AMS",
+          "content-encoding": "gzip",
+          "content-type": "application/json",
+          "date": "Mon, 07 Dec 2026 18:49:13 GMT",
+          "openai-organization": "braintrust-data",
+          "openai-processing-ms": "805",
+          "openai-project": "proj_vsCSXafhhByzWOThMrJcZiw9",
+          "openai-version": "2020-10-01",
+          "server": "cloudflare",
+          "set-cookie": "[REDACTED]",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-ratelimit-limit-requests": "30000",
+          "x-ratelimit-limit-tokens": "180000000",
+          "x-ratelimit-remaining-requests": "29999",
+          "x-ratelimit-remaining-tokens": "180000000",
+          "x-ratelimit-reset-requests": "2ms",
+          "x-ratelimit-reset-tokens": "0s",
+          "x-request-id": "req_fa67064a067142b794605c9cedce204f"
+        },
+        "status": 200
+      }
+    },
+    {
+      "callIndex": 2,
+      "id": "5d2c56c47c79604a",
+      "matchKey": "POST api.openai.com/v1/responses",
+      "recordedAt": "2026-12-07T18:49:14.747Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "input": [
+              {
+                "content": [
+                  {
+                    "text": "Call code with exactly this JavaScript: return await tools.host({value: 6});",
+                    "type": "input_text"
+                  }
+                ],
+                "role": "user"
+              }
+            ],
+            "max_output_tokens": 120,
+            "model": "gpt-5.4-nano-2026-03-17",
+            "tool_choice": {
+              "name": "code",
+              "type": "function"
+            },
+            "tools": [
+              {
+                "description": "Execute code-mode TypeScript in an isolated sandbox.\n\nPut the full program in `js`; top-level `await`/`return` work. Return a JSON-serializable result.\nCall host tools only as async `tools.name(input)`; await each or use `Promise.all` for independent calls.\nUse exact names/types below. `JSON.parse`/`JSON.stringify` are available.\nFetch: `fetch` is not available.\n\nTools:\n```ts\ndeclare const tools: {\n  host: (input: { value: number; }) => Promise<unknown>;\n};\n```\n\nTool call examples:\n```ts\nconst result = await tools.host({\"value\":1});\nreturn result;\n```",
+                "name": "code",
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "js": {
+                      "description": "Code-mode TypeScript source to execute. The code-mode context lists the available global `tools` API, input types, and call examples.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["js"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              },
+              {
+                "name": "host",
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["value"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              }
+            ]
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "access_programs": null,
+            "background": false,
+            "billing": {
+              "payer": "developer"
+            },
+            "completed_at": 1796669354,
+            "created_at": 1796669354,
+            "error": null,
+            "frequency_penalty": 0,
+            "id": "resp_01e4e13ce4fa9177016b16ffaa270487d2bbe17b96f23dada9",
+            "image": {
+              "context_compression": "disabled"
+            },
+            "incomplete_details": null,
+            "input_transformations": [],
+            "instructions": null,
+            "max_output_tokens": 120,
+            "max_tool_calls": null,
+            "metadata": {},
+            "model": "gpt-5.4-nano-2026-03-17",
+            "moderation": null,
+            "object": "response",
+            "output": [
+              {
+                "arguments": "{\"js\":\"return await tools.host({value: 6});\"}",
+                "call_id": "call_f29bcdde06ed4bbe917424a1504a919d",
+                "id": "fc_01e4e13ce4fa9177016b16ffaa64f887d2a5dc93cf7831f30d",
+                "name": "code",
+                "status": "completed",
+                "type": "function_call"
+              }
+            ],
+            "parallel_tool_calls": true,
+            "presence_penalty": 0,
+            "previous_response_id": null,
+            "prompt_cache_key": "[REDACTED]",
+            "prompt_cache_retention": "in_memory",
+            "reasoning": {
+              "context": "current_turn",
+              "effort": "none",
+              "mode": "standard",
+              "summary": null
+            },
+            "safety_identifier": null,
+            "service_tier": "default",
+            "status": "completed",
+            "store": false,
+            "temperature": 1,
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "tool_choice": {
+              "name": "code",
+              "type": "function"
+            },
+            "tool_usage": {
+              "image_gen": {
+                "input_tokens": 0,
+                "input_tokens_details": {
+                  "image_tokens": 0,
+                  "text_tokens": 0
+                },
+                "output_tokens": 0,
+                "output_tokens_details": {
+                  "image_tokens": 0,
+                  "text_tokens": 0
+                },
+                "total_tokens": 0
+              },
+              "web_search": {
+                "num_requests": 0
+              }
+            },
+            "tools": [
+              {
+                "description": "Execute code-mode TypeScript in an isolated sandbox.\n\nPut the full program in `js`; top-level `await`/`return` work. Return a JSON-serializable result.\nCall host tools only as async `tools.name(input)`; await each or use `Promise.all` for independent calls.\nUse exact names/types below. `JSON.parse`/`JSON.stringify` are available.\nFetch: `fetch` is not available.\n\nTools:\n```ts\ndeclare const tools: {\n  host: (input: { value: number; }) => Promise<unknown>;\n};\n```\n\nTool call examples:\n```ts\nconst result = await tools.host({\"value\":1});\nreturn result;\n```",
+                "name": "code",
+                "output_schema": null,
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "js": {
+                      "description": "Code-mode TypeScript source to execute. The code-mode context lists the available global `tools` API, input types, and call examples.",
+                      "type": "string"
+                    }
+                  },
+                  "required": ["js"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              },
+              {
+                "description": null,
+                "name": "host",
+                "output_schema": null,
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["value"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              }
+            ],
+            "top_logprobs": 0,
+            "top_p": 0.98,
+            "truncation": "disabled",
+            "usage": {
+              "input_tokens": 237,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 26,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 263
+            },
+            "user": null
+          }
+        },
+        "headers": {
+          "access-control-expose-headers": "X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason, CF-Ray, CF-Ray",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-cache-status": "DYNAMIC",
+          "cf-ray": "a665b586dcec0ff3-AMS",
+          "content-encoding": "gzip",
+          "content-type": "application/json",
+          "date": "Mon, 07 Dec 2026 18:49:14 GMT",
+          "openai-organization": "braintrust-data",
+          "openai-processing-ms": "604",
+          "openai-project": "proj_vsCSXafhhByzWOThMrJcZiw9",
+          "openai-version": "2020-10-01",
+          "server": "cloudflare",
+          "set-cookie": "[REDACTED]",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-ratelimit-limit-requests": "30000",
+          "x-ratelimit-limit-tokens": "180000000",
+          "x-ratelimit-remaining-requests": "29999",
+          "x-ratelimit-remaining-tokens": "180000000",
+          "x-ratelimit-reset-requests": "2ms",
+          "x-ratelimit-reset-tokens": "0s",
+          "x-request-id": "req_e4bb4a1d33874fd59de5ecdfe387ac49"
+        },
+        "status": 200
+      }
+    },
+    {
+      "callIndex": 3,
+      "id": "0c15f0e5736d5d6f",
+      "matchKey": "POST api.openai.com/v1/responses",
+      "recordedAt": "2026-12-07T18:49:17.294Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "input": [
+              {
+                "content": [
+                  {
+                    "text": "Call host with value 8.",
+                    "type": "input_text"
+                  }
+                ],
+                "role": "user"
+              }
+            ],
+            "max_output_tokens": 80,
+            "model": "gpt-5.4-nano-2026-03-17",
+            "tool_choice": {
+              "name": "host",
+              "type": "function"
+            },
+            "tools": [
+              {
+                "name": "host",
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["value"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              }
+            ]
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "access_programs": null,
+            "background": false,
+            "billing": {
+              "payer": "developer"
+            },
+            "completed_at": 1796669357,
+            "created_at": 1796669356,
+            "error": null,
+            "frequency_penalty": 0,
+            "id": "resp_01f9f8f50798b538016b16ffac1bcc87d284703c2c9aa2cb2e",
+            "image": {
+              "context_compression": "disabled"
+            },
+            "incomplete_details": null,
+            "input_transformations": [],
+            "instructions": null,
+            "max_output_tokens": 80,
+            "max_tool_calls": null,
+            "metadata": {},
+            "model": "gpt-5.4-nano-2026-03-17",
+            "moderation": null,
+            "object": "response",
+            "output": [
+              {
+                "arguments": "{\"value\":8}",
+                "call_id": "call_3981921035644f9798af944a6ecde09e",
+                "id": "fc_01f9f8f50798b538016b16ffad13c887d2966f826121be1191",
+                "name": "host",
+                "status": "completed",
+                "type": "function_call"
+              }
+            ],
+            "parallel_tool_calls": true,
+            "presence_penalty": 0,
+            "previous_response_id": null,
+            "prompt_cache_key": "[REDACTED]",
+            "prompt_cache_retention": "in_memory",
+            "reasoning": {
+              "context": "current_turn",
+              "effort": "none",
+              "mode": "standard",
+              "summary": null
+            },
+            "safety_identifier": null,
+            "service_tier": "default",
+            "status": "completed",
+            "store": false,
+            "temperature": 1,
+            "text": {
+              "format": {
+                "type": "text"
+              },
+              "verbosity": "medium"
+            },
+            "tool_choice": {
+              "name": "host",
+              "type": "function"
+            },
+            "tool_usage": {
+              "image_gen": {
+                "input_tokens": 0,
+                "input_tokens_details": {
+                  "image_tokens": 0,
+                  "text_tokens": 0
+                },
+                "output_tokens": 0,
+                "output_tokens_details": {
+                  "image_tokens": 0,
+                  "text_tokens": 0
+                },
+                "total_tokens": 0
+              },
+              "web_search": {
+                "num_requests": 0
+              }
+            },
+            "tools": [
+              {
+                "description": null,
+                "name": "host",
+                "output_schema": null,
+                "parameters": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": ["value"],
+                  "type": "object"
+                },
+                "strict": false,
+                "type": "function"
+              }
+            ],
+            "top_logprobs": 0,
+            "top_p": 0.98,
+            "truncation": "disabled",
+            "usage": {
+              "input_tokens": 41,
+              "input_tokens_details": {
+                "cache_write_tokens": 0,
+                "cache_write_tokens_details": {
+                  "ttl_12h_tokens": 0,
+                  "ttl_30m_tokens": 0
+                },
+                "cached_tokens": 0
+              },
+              "output_tokens": 17,
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              },
+              "total_tokens": 58
+            },
+            "user": null
+          }
+        },
+        "headers": {
+          "access-control-expose-headers": "X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason, CF-Ray, CF-Ray",
+          "alt-svc": "h3=\":443\"; ma=86400",
+          "cf-cache-status": "DYNAMIC",
+          "cf-ray": "a665b58b79760ff3-AMS",
+          "content-encoding": "gzip",
+          "content-type": "application/json",
+          "date": "Mon, 07 Dec 2026 18:49:17 GMT",
+          "openai-organization": "braintrust-data",
+          "openai-processing-ms": "1205",
+          "openai-project": "proj_vsCSXafhhByzWOThMrJcZiw9",
+          "openai-version": "2020-10-01",
+          "server": "cloudflare",
+          "set-cookie": "[REDACTED]",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-ratelimit-limit-requests": "30000",
+          "x-ratelimit-limit-tokens": "180000000",
+          "x-ratelimit-remaining-requests": "29999",
+          "x-ratelimit-remaining-tokens": "180000000",
+          "x-ratelimit-reset-requests": "2ms",
+          "x-ratelimit-reset-tokens": "0s",
+          "x-request-id": "req_aa4bc7ecafa34e31a8efbc9c1f543599"
+        },
+        "status": 200
+      }
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-07T18:49:17.340Z"
+  }
+}

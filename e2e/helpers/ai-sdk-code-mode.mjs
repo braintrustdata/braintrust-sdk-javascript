@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { setTimeout as delay } from "node:timers/promises";
 import { braintrustAISDKTelemetry, wrapAISDK } from "braintrust";
-import * as ai from "ai";
-import { runOperation } from "../../helpers/provider-runtime.mjs";
+import { runOperation } from "./provider-runtime.mjs";
 
-export async function runAISDKCodeMode(mode, packageName) {
-  const namespace = await import(packageName);
+export async function runAISDKCodeMode(mode, namespace, ai, createOpenAI) {
   const codeMode = mode === "auto-hook" ? namespace : wrapAISDK(namespace);
   const run = codeMode.experimental_runCodeMode;
   const root = (name, fn) =>
@@ -157,7 +155,6 @@ export async function runAISDKCodeMode(mode, packageName) {
   assert.equal(host.execute, originalExecute);
 
   if (mode !== "wrapped") {
-    const { createOpenAI } = await import("ai-sdk-openai-v7-latest");
     const openai = createOpenAI({ baseURL: process.env.OPENAI_BASE_URL });
     if (mode === "combined") ai.registerTelemetry(braintrustAISDKTelemetry());
     await root("generation", async () => {

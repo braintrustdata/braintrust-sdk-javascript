@@ -32,6 +32,12 @@ importers:
       mistral-sdk-v3-latest:
         specifier: npm:@mistralai/mistralai@3.5.0
         version: '@mistralai/mistralai@3.5.0'
+      mistral-sdk-v4:
+        specifier: npm:@mistralai/mistralai@4.1.0
+        version: '@mistralai/mistralai@4.1.0'
+      mistral-sdk-v4-latest:
+        specifier: npm:@mistralai/mistralai@4.1.0
+        version: '@mistralai/mistralai@4.1.0'
 
 packages:
 
@@ -76,6 +82,47 @@ packages:
 
   '@mistralai/mistralai@3.5.0':
     resolution: {integrity: sha512-8nwJc1lySdkEWETw1Y4jOCAfFkzWQecZ12L3DYs+87G0/KcG+k/+r/CWLHPj8zL2vNigj8SCZQDRM9/ZoUaD0g==}
+    peerDependencies:
+      '@aws-sdk/client-s3': ^3.300.0
+      '@azure/identity': ^4.0.0
+      '@azure/storage-blob': ^12.24.0
+      '@google-cloud/storage': ^7.0.0 || ^8.0.0
+      '@hpcc-js/wasm-zstd': ^1.16.0
+      '@livekit/rtc-node': ^0.13.28
+      '@msgpack/msgpack': ^3.0.0
+      '@opentelemetry/api': ^1.9.0
+      '@opentelemetry/exporter-trace-otlp-http': ^0.220.0
+      '@opentelemetry/resources': ^2.9.0
+      '@opentelemetry/sdk-trace-base': ^2.9.0
+      livekit-client: ^2.19.0
+    peerDependenciesMeta:
+      '@aws-sdk/client-s3':
+        optional: true
+      '@azure/identity':
+        optional: true
+      '@azure/storage-blob':
+        optional: true
+      '@google-cloud/storage':
+        optional: true
+      '@hpcc-js/wasm-zstd':
+        optional: true
+      '@livekit/rtc-node':
+        optional: true
+      '@msgpack/msgpack':
+        optional: true
+      '@opentelemetry/api':
+        optional: true
+      '@opentelemetry/exporter-trace-otlp-http':
+        optional: true
+      '@opentelemetry/resources':
+        optional: true
+      '@opentelemetry/sdk-trace-base':
+        optional: true
+      livekit-client:
+        optional: true
+
+  '@mistralai/mistralai@4.1.0':
+    resolution: {integrity: sha512-07Ys68l6MtnTZrfJzyh1PIFdUz7hZkUeNGhljmIIYZCwSHVzyDrfW0KOPMiPvLf7J60sWmjKhH1Tvb29M9O7uw==}
     peerDependencies:
       '@aws-sdk/client-s3': ^3.300.0
       '@azure/identity': ^4.0.0
@@ -539,6 +586,19 @@ snapshots:
       - utf-8-validate
 
   '@mistralai/mistralai@3.5.0':
+    dependencies:
+      '@modelcontextprotocol/sdk': 1.32.2(zod@4.3.6)
+      '@opentelemetry/semantic-conventions': 1.41.1
+      ws: 8.21.0
+      zod: 4.3.6
+      zod-to-json-schema: 3.25.2(zod@4.3.6)
+    transitivePeerDependencies:
+      - '@cfworker/json-schema'
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
+  '@mistralai/mistralai@4.1.0':
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.3.6)
       '@opentelemetry/semantic-conventions': 1.41.1
