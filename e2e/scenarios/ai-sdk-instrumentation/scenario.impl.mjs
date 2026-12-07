@@ -171,7 +171,7 @@ export const AI_SDK_SCENARIO_SPECS = [
     openaiModuleName: "ai-sdk-openai-v7-latest",
     packageName: "ai-sdk-v7-latest",
     snapshotName: "ai-sdk-v7-latest",
-    codeModeModuleName: "code-mode-v1-latest",
+    codeModeModuleName: "code-mode-v2-latest",
     supportsEvaluate: true,
     anthropicModuleName: "ai-sdk-anthropic-v7-latest",
     supportsAgentToolLoop: true,

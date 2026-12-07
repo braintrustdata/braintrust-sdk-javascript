@@ -829,11 +829,11 @@
       },
       {
         "variantKey": "ai-sdk-v7",
-        "label": "v7 pinned"
+        "label": "v7 pinned, code-mode v1"
       },
       {
         "variantKey": "ai-sdk-v7-latest",
-        "label": "v7 latest"
+        "label": "v7 latest, code-mode v2"
       }
     ]
   },

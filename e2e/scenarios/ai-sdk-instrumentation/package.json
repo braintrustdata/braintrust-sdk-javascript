@@ -60,9 +60,9 @@
           "package": "@ai-sdk/cohere",
           "range": "4"
         },
-        "code-mode-v1-latest": {
+        "code-mode-v2-latest": {
           "package": "@ai-sdk/code-mode",
-          "range": "1"
+          "range": "2"
         }
       }
     }
@@ -101,7 +101,7 @@
     "ai-sdk-cohere-v7-latest": "npm:@ai-sdk/cohere@4.0.25",
     "ai-sdk-workflow-v1": "npm:@ai-sdk/workflow@1.0.8",
     "code-mode-v1": "npm:@ai-sdk/code-mode@1.0.100",
-    "code-mode-v1-latest": "npm:@ai-sdk/code-mode@1.0.100"
+    "code-mode-v2-latest": "npm:@ai-sdk/code-mode@2.0.0"
   },
   "pnpm": {
     "overrides": {

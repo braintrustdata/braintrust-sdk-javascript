@@ -119,9 +119,9 @@ importers:
       code-mode-v1:
         specifier: npm:@ai-sdk/code-mode@1.0.100
         version: '@ai-sdk/code-mode@1.0.100(ai@7.0.143(zod@3.25.76))'
-      code-mode-v1-latest:
-        specifier: npm:@ai-sdk/code-mode@1.0.100
-        version: '@ai-sdk/code-mode@1.0.100(ai@7.0.143(zod@3.25.76))'
+      code-mode-v2-latest:
+        specifier: npm:@ai-sdk/code-mode@2.0.0
+        version: '@ai-sdk/code-mode@2.0.0(ai@7.0.143(zod@3.25.76))'
       zod:
         specifier: 3.25.76
         version: 3.25.76
@@ -169,6 +169,12 @@ packages:
     engines: {node: '>=22.13.0'}
     peerDependencies:
       ai: 7.0.143
+
+  '@ai-sdk/code-mode@2.0.0':
+    resolution: {integrity: sha512-ALfaZZ4j2xOWDaqfawsrS+S9nNVoPhPXiNRJFieNGxn47olH49X6sxtCNI8+4G0mhwbkkxswAlTRFa6WbrppbQ==}
+    engines: {node: '>=22.13.0'}
+    peerDependencies:
+      ai: 7.1.0
 
   '@ai-sdk/cohere@2.0.35':
     resolution: {integrity: sha512-bvdbfO3SUfKq5ziaK6EYy9NMJND65UTcr0Xd1WtyTxZHOfKB3svDI8dIFpKHx7Z9fsQfWLBsbpXIN7scs2stGg==}
@@ -738,6 +744,13 @@ snapshots:
       zod: 3.25.76
 
   '@ai-sdk/code-mode@1.0.100(ai@7.0.143(zod@3.25.76))':
+    dependencies:
+      ai: 7.0.143(zod@3.25.76)
+      run: 2.1.10
+    transitivePeerDependencies:
+      - typescript
+
+  '@ai-sdk/code-mode@2.0.0(ai@7.0.143(zod@3.25.76))':
     dependencies:
       ai: 7.0.143(zod@3.25.76)
       run: 2.1.10
