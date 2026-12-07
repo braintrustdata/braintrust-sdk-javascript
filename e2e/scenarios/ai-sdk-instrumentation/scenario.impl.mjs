@@ -171,7 +171,7 @@ export const AI_SDK_SCENARIO_SPECS = [
     openaiModuleName: "ai-sdk-openai-v7-latest",
     packageName: "ai-sdk-v7-latest",
     snapshotName: "ai-sdk-v7-latest",
-    codeModeModuleName: "code-mode-v2-latest",
+    codeModeModuleName: "code-mode-v1-latest",
     supportsEvaluate: true,
     anthropicModuleName: "ai-sdk-anthropic-v7-latest",
     supportsAgentToolLoop: true,
@@ -1272,12 +1272,15 @@ async function runAISDKInstrumentationScenario(
         });
       }
       if (process.env.AI_SDK_CODE_MODE_PACKAGE_NAME) {
-        const { runAISDKCodeMode } = await import("./scenario.code-mode.mjs");
+        const { runAISDKCodeMode } =
+          await import("../../helpers/ai-sdk-code-mode.mjs");
+        const namespace = await import(
+          process.env.AI_SDK_CODE_MODE_PACKAGE_NAME
+        );
+        const ai = await import("ai");
+        const { createOpenAI } = await import("ai-sdk-openai-v7-latest");
         for (const mode of options.codeModeModes) {
-          await runAISDKCodeMode(
-            mode,
-            process.env.AI_SDK_CODE_MODE_PACKAGE_NAME,
-          );
+          await runAISDKCodeMode(mode, namespace, ai, createOpenAI);
         }
       }
     },
