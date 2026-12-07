@@ -612,6 +612,14 @@
       {
         "variantKey": "mistral-v3-latest",
         "label": "v3 latest"
+      },
+      {
+        "variantKey": "mistral-v4",
+        "label": "v4 pinned"
+      },
+      {
+        "variantKey": "mistral-v4-latest",
+        "label": "v4 latest"
       }
     ]
   },

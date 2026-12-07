@@ -82,6 +82,18 @@ export const MISTRAL_SCENARIO_SPECS = [
     snapshotName: "mistral-v3-latest",
     wrapperEntry: "scenario.ts",
   }),
+  createMistralScenarioSpec({
+    autoEntry: "scenario.mjs",
+    dependencyName: "mistral-sdk-v4",
+    snapshotName: "mistral-v4",
+    wrapperEntry: "scenario.ts",
+  }),
+  createMistralScenarioSpec({
+    autoEntry: "scenario.mjs",
+    dependencyName: "mistral-sdk-v4-latest",
+    snapshotName: "mistral-v4-latest",
+    wrapperEntry: "scenario.ts",
+  }),
 ];
 
 function nonEmptyString(value) {
