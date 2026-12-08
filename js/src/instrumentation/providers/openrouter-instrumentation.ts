@@ -445,6 +445,12 @@ function parseOpenRouterMetricsFromUsage(
   const metrics: Record<string, number> = {};
 
   for (const [name, value] of Object.entries(usage)) {
+    if (name === "cost") {
+      if (typeof value === "number" && Number.isFinite(value)) {
+        metrics.estimated_cost = value;
+      }
+      continue;
+    }
     if (typeof value === "number") {
       metrics[TOKEN_NAME_MAP[name] || camelToSnake(name)] = value;
       continue;

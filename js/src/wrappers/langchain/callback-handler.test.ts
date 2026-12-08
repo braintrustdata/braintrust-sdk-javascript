@@ -234,6 +234,7 @@ describe("BraintrustLangChainCallbackHandler metrics", () => {
                 total_tokens: 30,
                 output_token_details: {
                   reasoning: 16,
+                  audio: 2,
                 },
               },
             },
@@ -246,6 +247,7 @@ describe("BraintrustLangChainCallbackHandler metrics", () => {
       prompt_tokens: 10,
       completion_tokens: 20,
       completion_reasoning_tokens: 16,
+      completion_audio_tokens: 2,
       tokens: 30,
     });
   });
@@ -279,6 +281,8 @@ describe("BraintrustLangChainCallbackHandler metrics", () => {
       prompt_tokens: 12,
       completion_tokens: 2,
       prompt_cached_tokens: 0,
+      prompt_audio_tokens: 0,
+      completion_audio_tokens: 0,
       completion_reasoning_tokens: 0,
       tokens: 14,
     });
