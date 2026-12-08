@@ -1,3 +1,4 @@
+import { DEFAULT_STREAMING_ATTACHMENT_BUFFER_BYTES } from "../config";
 import { pickExtractionProperties } from "./extraction-properties";
 import { serviceTierMetadata } from "../core/service-tier";
 import { aiSDKServiceTierMetadata } from "./ai-sdk-service-tier";
@@ -152,6 +153,7 @@ interface AISDKInstrumentationConfig {
    * Uses dot notation with array wildcards: "steps[].request.body"
    */
   denyOutputPaths?: string[];
+  streamingAttachmentBufferBytes?: number;
 }
 
 /**
@@ -318,7 +320,7 @@ class AISDKInstrumentationConsumer {
     );
     interceptAISDKModelGenerate(denyOutputPaths);
     interceptAISDKModelStream(denyOutputPaths);
-    interceptAISDKRealtimeSession();
+    interceptAISDKRealtimeSession(denyOutputPaths);
     interceptAISDKSteering();
     subscribeToHarnessAgentCreateSession();
     interceptHarnessAgentSteer();
@@ -363,7 +365,17 @@ class AISDKInstrumentationConsumer {
     );
 
     interceptAISDKGenerateVideo(denyOutputPaths);
-    interceptAISDKStreamAudio(denyOutputPaths);
+    interceptAISDKStreamAudio(
+      denyOutputPaths,
+      // Encoded audio cannot be split into valid files, so bound the buffer
+      // like other streaming audio providers do.
+      Math.max(
+        32 * 1024 * 1024,
+        2 *
+          (this.config.streamingAttachmentBufferBytes ??
+            DEFAULT_STREAMING_ATTACHMENT_BUFFER_BYTES),
+      ),
+    );
     aiSDKChannels.generateSpeech.intercept(
       (target, receiver, args, additional) =>
         traceAsyncCall<typeof aiSDKChannels.generateSpeech>(
@@ -1614,15 +1626,17 @@ type CollectedAudio = { mediaType?: string; fileData: unknown };
 /**
  * Collects audio only through the application's read path. Resolves with the
  * attachment once the stream completes, or with a placeholder when the stream
- * is cancelled, fails, or its media type is unknown.
+ * is cancelled, fails, exceeds `maxBytes`, or its media type is unknown.
  */
 function collectAudio(
   stream: unknown,
   mediaType: string | undefined,
-  { parts }: { parts: boolean },
+  { parts, maxBytes }: { parts: boolean; maxBytes: number },
 ): Promise<CollectedAudio> {
   return new Promise((resolve) => {
-    const chunks: Uint8Array[] = [];
+    let chunks: Uint8Array[] = [];
+    let bytes = 0;
+    let omitted = false;
     let resolvedType = mediaType;
     observeByteStream(stream, {
       onChunk: (chunk) => {
@@ -1630,20 +1644,27 @@ function collectAudio(
         const part: AISDKSpeechStreamPart = parts
           ? (chunk as unknown as AISDKSpeechStreamPart)
           : { type: "audio", audio: chunk };
-        if (part.type !== "audio" || !part.audio) return;
-        chunks.push(new Uint8Array(part.audio));
+        if (omitted || part.type !== "audio" || !part.audio) return;
         resolvedType = part.audioFormat?.type ?? resolvedType;
+        bytes += part.audio.byteLength;
+        if (bytes > maxBytes) {
+          omitted = true;
+          chunks = [];
+          return;
+        }
+        chunks.push(new Uint8Array(part.audio));
       },
       onComplete: () =>
         resolve({
           mediaType: resolvedType,
-          fileData: resolvedType
-            ? new Attachment({
-                data: new Blob(chunks as BlobPart[], { type: resolvedType }),
-                contentType: resolvedType,
-                filename: `audio.${getExtensionFromMediaType(resolvedType)}`,
-              })
-            : "<omitted>",
+          fileData:
+            resolvedType && !omitted
+              ? new Attachment({
+                  data: new Blob(chunks as BlobPart[], { type: resolvedType }),
+                  contentType: resolvedType,
+                  filename: `audio.${getExtensionFromMediaType(resolvedType)}`,
+                })
+              : "<omitted>",
         }),
       onCancel: () =>
         resolve({ mediaType: resolvedType, fileData: "<omitted>" }),
@@ -1656,6 +1677,7 @@ function prepareAISDKStreamAudioInput(
   operation: StreamAudioOperation,
   params: AISDKStreamAudioParams,
   span: Span,
+  maxAudioBytes: number,
 ): { input: unknown; metadata: Record<string, unknown> } {
   const metadata = extractBaseMetadata(params.model);
   if (operation === "streamSpeech") {
@@ -1681,14 +1703,15 @@ function prepareAISDKStreamAudioInput(
   });
   // The provider reads the input audio while the call streams.
   if (
-    _internalCaptureAttachmentsEnabled() &&
+    _internalCaptureAttachmentsEnabled(span) &&
     isEnvFlagEnabled("BRAINTRUST_CAPTURE_USER_AUDIO_ATTACHMENTS")
   )
-    void collectAudio(params.audio, mediaType, { parts: false }).then(
-      ({ fileData }) => {
-        if (fileData !== "<omitted>") span.log({ input: input(fileData) });
-      },
-    );
+    void collectAudio(params.audio, mediaType, {
+      parts: false,
+      maxBytes: maxAudioBytes,
+    }).then(({ fileData }) => {
+      if (fileData !== "<omitted>") span.log({ input: input(fileData) });
+    });
   return { input: input("<omitted>"), metadata };
 }
 
@@ -1738,7 +1761,10 @@ async function logAISDKStreamAudioResult(
   }
 }
 
-function interceptAISDKStreamAudio(defaultDenyOutputPaths: string[]): void {
+function interceptAISDKStreamAudio(
+  defaultDenyOutputPaths: string[],
+  maxAudioBytes: number,
+): void {
   for (const operation of [
     "streamSpeech",
     "streamTranscription",
@@ -1758,7 +1784,12 @@ function interceptAISDKStreamAudio(defaultDenyOutputPaths: string[]): void {
           type: SpanTypeAttribute.LLM,
           shouldTrace: () => args[0].telemetry?.isEnabled !== false,
           extractInput: ([params], _event, span) =>
-            prepareAISDKStreamAudioInput(operation, params, span),
+            prepareAISDKStreamAudioInput(
+              operation,
+              params,
+              span,
+              maxAudioBytes,
+            ),
           patchResult: ({ result, endEvent, span }) => {
             const [params] = args;
             // Each result getter claims the single-consumer stream. Observe
@@ -1782,13 +1813,14 @@ function interceptAISDKStreamAudio(defaultDenyOutputPaths: string[]): void {
                     const audio =
                       operation !== "streamSpeech"
                         ? undefined
-                        : _internalCaptureAttachmentsEnabled() &&
+                        : _internalCaptureAttachmentsEnabled(span) &&
                             isEnvFlagEnabled(
                               "BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS",
                             ) &&
                             (key === "audioStream" || key === "fullStream")
                           ? collectAudio(value, mediaType, {
                               parts: key === "fullStream",
+                              maxBytes: maxAudioBytes,
                             })
                           : Promise.resolve({
                               mediaType,
@@ -5593,11 +5625,11 @@ function omitAtPath(
 /**
  * Omit specified paths from an object.
  */
-export function omit(
-  obj: Record<string, unknown>,
+export function omit<T extends Record<string, unknown> | unknown[]>(
+  obj: T,
   paths: string[],
   deletePaths: string[] = [],
-): Record<string, unknown> {
+): T {
   const result = deepCopyEvent({ output: obj }).output;
   const deletePathSet = new Set(deletePaths);
 

@@ -344,13 +344,15 @@ export function wrapAISDK<T>(aiSDK: T, options: WrapAISDKOptions = {}): T {
                   writable: true,
                   value: function (
                     this: AISDKRealtimeSession,
-                    ...options: Parameters<typeof connect>
+                    ...connectArgs: Parameters<typeof connect>
                   ) {
                     return aiSDKChannels.realtimeConnect.invoke(
                       connect,
                       this,
-                      options,
-                      {},
+                      connectArgs,
+                      options.denyOutputPaths
+                        ? { denyOutputPaths: options.denyOutputPaths }
+                        : {},
                     );
                   },
                 },

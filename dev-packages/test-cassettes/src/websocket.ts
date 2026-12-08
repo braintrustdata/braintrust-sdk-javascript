@@ -150,8 +150,9 @@ export function proxyWebSocket(
  * Accept the client upgrade and play the recorded messages back. Each server
  * message is sent after the client has sent every client message that came
  * before it during recording, so interactive protocols keep their order.
- * `onUnexpectedMessage` fires once when the client sends more messages than
- * the recording has.
+ * Client messages are compared with the recording after `normalize`.
+ * `onMiss` fires once, for the first client message that differs from the
+ * recording or that the recording does not have.
  */
 export function replayWebSocket(
   req: IncomingMessage,
@@ -159,7 +160,8 @@ export function replayWebSocket(
   head: Buffer,
   recorded: RecordedResponse,
   sessions: Set<WebSocket>,
-  onUnexpectedMessage: () => void,
+  normalize: (message: WebSocketMessage) => string,
+  onMiss: (reason: string) => void,
 ): Promise<void> {
   const { messages, close } = recorded.websocket!;
   const protocol = recorded.headers["sec-websocket-protocol"];
@@ -168,7 +170,9 @@ export function replayWebSocket(
     handleProtocols: (offered) =>
       protocol !== undefined && offered.has(protocol) ? protocol : false,
   });
-  const expected = messages.filter((m) => m.from === "client").length;
+  const expected = messages
+    .filter((m) => m.from === "client")
+    .map((m) => normalize(m));
 
   return new Promise((resolve) => {
     // Also settles when the upgrade fails before a client connection exists.
@@ -176,11 +180,26 @@ export function replayWebSocket(
     server.handleUpgrade(req, socket, head, (client) => {
       sessions.add(client);
       let received = 0;
+      let missed = false;
       let clientClosed = false;
       let wake = () => {};
-      client.on("message", () => {
+      client.on("message", (data, isBinary) => {
+        const bytes = toBuffer(data);
+        const actual = normalize(
+          isBinary
+            ? { from: "client", base64: bytes.toString("base64") }
+            : { from: "client", text: bytes.toString("utf8") },
+        );
+        if (!missed && received >= expected.length) {
+          missed = true;
+          onMiss("received more client messages than were recorded");
+        } else if (!missed && actual !== expected[received]) {
+          missed = true;
+          onMiss(
+            `received client message ${received + 1} that differs from the recording`,
+          );
+        }
         received += 1;
-        if (received === expected + 1) onUnexpectedMessage();
         wake();
       });
       client.on("error", () => {});

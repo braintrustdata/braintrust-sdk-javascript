@@ -282,3 +282,33 @@ test("reports unrecorded WebSocket connections and extra client messages", async
   );
   await expect(miss.stop()).rejects.toThrow("Cassette miss for GET");
 });
+
+test("reports client messages that differ from the recording after redaction", async () => {
+  const upstreamOrigin = await startUpstream((wss) =>
+    wss.on("connection", (socket) =>
+      socket.on("message", () => socket.send("ack")),
+    ),
+  );
+  const options = await cassetteOptions(upstreamOrigin);
+  const session = async (mode: "record" | "replay", messages: string[]) => {
+    const cassette = createCassetteServer({ ...options, mode });
+    await cassette.start();
+    const socket = await connect(`${cassette.url}/provider/session`);
+    for (const message of messages) {
+      socket.send(message);
+      await nextMessage(socket);
+    }
+    socket.close();
+    await closeEvent(socket);
+    return cassette.stop();
+  };
+  await session("record", ["Bearer record-secret", "hello"]);
+  await expect(
+    session("replay", ["Bearer replay-secret", "hello"]),
+  ).resolves.toBeUndefined();
+  await expect(
+    session("replay", ["Bearer replay-secret", "goodbye"]),
+  ).rejects.toThrow(
+    "received client message 2 that differs from the recording",
+  );
+});

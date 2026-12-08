@@ -73,7 +73,8 @@ export const aiSDKChannels = defineInterceptor("ai", {
   >({ channelName: "Steering.queue" }),
   realtimeConnect: channel<
     Parameters<AISDKRealtimeSession["connect"]>,
-    Promise<void>
+    Promise<void>,
+    { denyOutputPaths?: string[] }
   >({ channelName: "RealtimeSession.connect" }),
   realtimeDisconnect: channel<[], void>({
     channelName: "RealtimeSession.disconnect",

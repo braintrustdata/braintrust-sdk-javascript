@@ -11,7 +11,7 @@ import type {
   AISDKRealtimeSession,
 } from "../../vendor-sdk-types/ai-sdk-common";
 import { observeResult, runInstrumentation } from "../core/observe-result";
-import { extractBaseMetadata } from "./ai-sdk-instrumentation";
+import { extractBaseMetadata, omit } from "./ai-sdk-instrumentation";
 import { aiSDKChannels } from "./ai-sdk-interceptors";
 import { extractTokenMetrics } from "./ai-sdk-metrics";
 import { traceAISDKTool } from "./ai-sdk-tool-tracing";
@@ -24,6 +24,7 @@ type RealtimeTrace = {
   recordedMessages: number;
   /** Token usage summed over all responses of the session. */
   usage: Record<string, number>;
+  denyOutputPaths: string[];
 };
 
 const realtimeTraces = new WeakMap<AISDKRealtimeSession, RealtimeTrace>();
@@ -64,10 +65,13 @@ function endResponse(trace: RealtimeTrace, messages: AISDKRealtimeMessage[]) {
   if (!response) return;
   trace.response = undefined;
   response.span.log({
-    output: messages
-      .slice(response.firstMessage)
-      .filter((message) => message.role === "assistant")
-      .map(loggedMessage),
+    output: omit(
+      messages
+        .slice(response.firstMessage)
+        .filter((message) => message.role === "assistant")
+        .map(loggedMessage),
+      trace.denyOutputPaths,
+    ),
   });
   response.span.end();
 }
@@ -119,7 +123,10 @@ function recordRealtimeEvent(
         SpanTypeAttribute.TASK,
       );
       transcriptSpan.log({
-        output: [{ role: "user", content: event.transcript }],
+        output: omit(
+          [{ role: "user", content: event.transcript }],
+          trace.denyOutputPaths,
+        ),
         metadata: { "contrib.ai-sdk.item_id": event.itemId },
       });
       transcriptSpan.end();
@@ -164,11 +171,14 @@ function endRealtimeSession(
   endResponse(trace, session.state.messages);
   const state = session.state.session;
   trace.modelSpan.log({
-    output: {
-      status: session.state.status,
-      finalization: state?.finalization,
-      reason: state?.terminationReason,
-    },
+    output: omit(
+      {
+        status: session.state.status,
+        finalization: state?.finalization,
+        reason: state?.terminationReason,
+      },
+      trace.denyOutputPaths,
+    ),
     metadata: { "contrib.ai-sdk.session_id": state?.sessionId },
     metrics: state?.usage ? { usage_seconds: state.usage.seconds } : undefined,
     error,
@@ -178,62 +188,67 @@ function endRealtimeSession(
   trace.sessionSpan.end();
 }
 
-export function interceptAISDKRealtimeSession(): void {
-  aiSDKChannels.realtimeConnect.intercept((target, receiver, args) => {
-    const session = receiver as AISDKRealtimeSession;
-    if (realtimeTraces.has(session))
-      return Reflect.apply(target, receiver, args);
-    const sessionSpan = startSpan(
-      withSpanInstrumentationName(
-        {
-          name: "session",
-          spanAttributes: { type: SpanTypeAttribute.TASK },
-          event: {
-            metadata: { "audio.schema.version": AUDIO_SCHEMA_VERSION },
+export function interceptAISDKRealtimeSession(
+  defaultDenyOutputPaths: string[],
+): void {
+  aiSDKChannels.realtimeConnect.intercept(
+    (target, receiver, args, additional) => {
+      const session = receiver as AISDKRealtimeSession;
+      if (realtimeTraces.has(session))
+        return Reflect.apply(target, receiver, args);
+      const sessionSpan = startSpan(
+        withSpanInstrumentationName(
+          {
+            name: "session",
+            spanAttributes: { type: SpanTypeAttribute.TASK },
+            event: {
+              metadata: { "audio.schema.version": AUDIO_SCHEMA_VERSION },
+            },
           },
-        },
-        INSTRUMENTATION_NAMES.AI_SDK,
-      ),
-    );
-    const modelSpan = span(
-      sessionSpan,
-      "RealtimeSession",
-      SpanTypeAttribute.LLM,
-    );
-    const trace: RealtimeTrace = {
-      sessionSpan,
-      modelSpan,
-      recordedMessages: session.state.messages.length,
-      usage: {},
-    };
-    realtimeTraces.set(session, trace);
-    runInstrumentation(() => {
-      observeRealtimeCallbacks(session);
-      modelSpan.log({
-        input: session.options.sessionConfig?.instructions,
-        metadata: {
-          ...extractBaseMetadata(session.options.model),
-          "audio.scope": "session",
-        },
-      });
-    });
-    // A failed connect usually disconnects first, which ends the spans.
-    const fail = (error: unknown) => {
-      if (realtimeTraces.get(session) !== trace) return;
-      realtimeTraces.delete(session);
-      runInstrumentation(() => endRealtimeSession(session, trace, error));
-    };
-    try {
-      return observeResult(
-        withCurrent(modelSpan, () => Reflect.apply(target, receiver, args)),
-        () => {},
-        fail,
+          INSTRUMENTATION_NAMES.AI_SDK,
+        ),
       );
-    } catch (error) {
-      fail(error);
-      throw error;
-    }
-  });
+      const modelSpan = span(
+        sessionSpan,
+        "RealtimeSession",
+        SpanTypeAttribute.LLM,
+      );
+      const trace: RealtimeTrace = {
+        sessionSpan,
+        modelSpan,
+        recordedMessages: session.state.messages.length,
+        usage: {},
+        denyOutputPaths: additional.denyOutputPaths ?? defaultDenyOutputPaths,
+      };
+      realtimeTraces.set(session, trace);
+      runInstrumentation(() => {
+        observeRealtimeCallbacks(session);
+        modelSpan.log({
+          input: session.options.sessionConfig?.instructions,
+          metadata: {
+            ...extractBaseMetadata(session.options.model),
+            "audio.scope": "session",
+          },
+        });
+      });
+      // A failed connect usually disconnects first, which ends the spans.
+      const fail = (error: unknown) => {
+        if (realtimeTraces.get(session) !== trace) return;
+        realtimeTraces.delete(session);
+        runInstrumentation(() => endRealtimeSession(session, trace, error));
+      };
+      try {
+        return observeResult(
+          withCurrent(modelSpan, () => Reflect.apply(target, receiver, args)),
+          () => {},
+          fail,
+        );
+      } catch (error) {
+        fail(error);
+        throw error;
+      }
+    },
+  );
   aiSDKChannels.realtimeDisconnect.intercept((target, receiver, args) => {
     const session = receiver as AISDKRealtimeSession;
     const trace = realtimeTraces.get(session);

@@ -18,6 +18,7 @@ import type {
   CassetteMode,
   RecordedRequest,
   RecordedResponse,
+  WebSocketMessage,
 } from "./cassette";
 import { trackConnectRequest } from "./internal/connect-request";
 import { AggregateCassetteMissError, CassetteMissError } from "./errors";
@@ -336,6 +337,41 @@ function findReplayMatch(
   });
   ctx.misses.push(error);
   return error;
+}
+
+/**
+ * Redact and filter a WebSocket message the way recorded entries and HTTP
+ * request bodies are, so replay can compare it with the recorded message.
+ */
+function normalizeWebSocketMessage(
+  ctx: CassetteContext,
+  request: RecordedRequest,
+  message: WebSocketMessage,
+): string {
+  const [redacted] = applyResponseRedaction(
+    {
+      status: 101,
+      headers: {},
+      body: { kind: "empty" },
+      websocket: {
+        messages: [message],
+        close: { from: "client", code: 1000, reason: "" },
+      },
+    },
+    ctx.redact,
+  ).websocket!.messages;
+  if (!redacted || !("text" in redacted)) return JSON.stringify(redacted);
+  let value: unknown;
+  try {
+    value = JSON.parse(redacted.text);
+  } catch {
+    return JSON.stringify(redacted);
+  }
+  const { body } = applyFilters(
+    { ...request, body: { kind: "json", value } },
+    ctx.filters,
+  );
+  return JSON.stringify(body);
 }
 
 function handleReplay(
@@ -702,17 +738,24 @@ export function createCassetteServer(
         );
         return;
       }
-      await replayWebSocket(req, socket, head, match.response, sockets, () =>
-        ctx.misses.push(
-          new CassetteMissError({
-            request: recorded,
-            cassetteName: ctx.name,
-            matchKey: match.matchKey,
-            message:
-              `WebSocket ${match.matchKey} in cassette "${ctx.name}" received more client messages than were recorded. ` +
-              `Re-run with mode='record' to capture this interaction.`,
-          }),
-        ),
+      await replayWebSocket(
+        req,
+        socket,
+        head,
+        match.response,
+        sockets,
+        (message) => normalizeWebSocketMessage(ctx, recorded, message),
+        (reason) =>
+          ctx.misses.push(
+            new CassetteMissError({
+              request: recorded,
+              cassetteName: ctx.name,
+              matchKey: match.matchKey,
+              message:
+                `WebSocket ${match.matchKey} in cassette "${ctx.name}" ${reason}. ` +
+                `Re-run with mode='record' to capture this interaction.`,
+            }),
+          ),
       );
       return;
     }

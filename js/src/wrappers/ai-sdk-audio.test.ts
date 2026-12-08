@@ -680,6 +680,127 @@ test("records responses, tool calls and transcripts of a realtime session", asyn
   });
 });
 
+test("applies denyOutputPaths to realtime responses and transcripts", async () => {
+  type Message = { role: string; parts: Record<string, unknown>[] };
+  class RealtimeSession {
+    state = { status: "connected", messages: [] as Message[] };
+    onEvent: (event: Record<string, unknown>) => unknown;
+    constructor(public options: Record<string, any>) {
+      this.onEvent = options.onEvent;
+    }
+    async connect() {}
+    disconnect() {
+      this.state.status = "disconnected";
+    }
+  }
+  const ai = wrapAISDK(
+    { Experimental_AbstractRealtimeSession: RealtimeSession },
+    { denyOutputPaths: ["[].content"] },
+  );
+  const session = new ai.Experimental_AbstractRealtimeSession({ model });
+  await session.connect();
+  await session.onEvent({ type: "response-created", responseId: "r1" });
+  session.state.messages = [
+    { role: "assistant", parts: [{ type: "text", text: "Private reply" }] },
+  ];
+  await session.onEvent({ type: "response-done", status: "completed" });
+  await session.onEvent({
+    type: "input-transcription-completed",
+    itemId: "i1",
+    transcript: "Private transcript",
+  });
+  session.disconnect();
+
+  const spans = (await backgroundLogger.drain()) as any[];
+  const output = (name: string) =>
+    spans.find((span) => span.span_attributes.name === name)?.output;
+  expect(output("llm_response")).toEqual([
+    { role: "assistant", content: "<omitted>" },
+  ]);
+  expect(output("transcript_received")).toEqual([
+    { role: "user", content: "<omitted>" },
+  ]);
+  expect(JSON.stringify(spans)).not.toContain("Private");
+});
+
+test("streamed speech capture follows the attachment policy of the call's logger", async () => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", "true");
+  const audioStream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array([1, 2]));
+      controller.close();
+    },
+  });
+  const result = {
+    get audioStream() {
+      return audioStream;
+    },
+  };
+  const ai = wrapAISDK({
+    experimental_streamSpeech: (_params: object) => result,
+  });
+  const logger = initLogger({
+    projectName: "ai-sdk-audio.test.ts",
+    projectId: "test-project-id",
+    setCurrent: false,
+    autoCaptureAttachments: false,
+  });
+  logger.traced(() =>
+    ai.experimental_streamSpeech({
+      model,
+      text: "Hello",
+      outputFormat: { type: "audio/pcm", rate: 24000 },
+    }),
+  );
+  // Read the stream outside the logger's span.
+  const reader = result.audioStream.getReader();
+  while (!(await reader.read()).done);
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  const span = ((await backgroundLogger.drain()) as any[]).find(
+    (row) => row.span_attributes.name === "streamSpeech",
+  );
+  expect(span.output).toEqual({
+    content: [
+      { type: "file", file: { filename: "audio.pcm", file_data: "<omitted>" } },
+    ],
+  });
+});
+
+test("omits streamed speech audio that exceeds the capture bound", async () => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", "true");
+  const audioStream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array(16 * 1024 * 1024));
+      controller.enqueue(new Uint8Array(16 * 1024 * 1024 + 1));
+      controller.close();
+    },
+  });
+  const result = {
+    get audioStream() {
+      return audioStream;
+    },
+  };
+  const ai = wrapAISDK({
+    experimental_streamSpeech: (_params: object) => result,
+  });
+  ai.experimental_streamSpeech({
+    model,
+    text: "Hello",
+    outputFormat: { type: "audio/mpeg" },
+  });
+  const reader = result.audioStream.getReader();
+  while (!(await reader.read()).done);
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  const [span] = (await backgroundLogger.drain()) as any[];
+  expect(span.output).toEqual({
+    content: [
+      { type: "file", file: { filename: "audio.mp3", file_data: "<omitted>" } },
+    ],
+  });
+});
+
 test("captures streamed speech audio through the application's reads", async () => {
   vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
   vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", "true");
