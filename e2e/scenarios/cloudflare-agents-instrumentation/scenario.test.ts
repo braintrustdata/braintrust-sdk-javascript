@@ -53,6 +53,16 @@ const scenarios = await Promise.all(
       label: "v0.34 latest",
       variantKey: "cloudflare-agents-v0-34-latest",
     },
+    {
+      dependencyName: "agents-v0-35",
+      label: "v0.35 pinned",
+      variantKey: "cloudflare-agents-v0-35",
+    },
+    {
+      dependencyName: "agents-v0-35-latest",
+      label: "v0.35 latest",
+      variantKey: "cloudflare-agents-v0-35-latest",
+    },
   ].map(async (scenario) => ({
     ...scenario,
     version: await readInstalledPackageVersion(
