@@ -67,7 +67,79 @@ describe("registerCloudflareAIChatInstrumentation", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.clearAllMocks();
+  });
+
+  it("traces turns through the facade returned by _forTurns", async () => {
+    registerCloudflareAIChatInstrumentation();
+    const response = new Response("stream");
+    const agent: Record<string, any> = {
+      messages: [],
+      onChatResponse: vi.fn(),
+    };
+    const host = channels
+      .get("orchestrion:@cloudflare/ai-chat:AIChatAgent._forTurns")!
+      .invoke(
+        () => ({
+          self: agent,
+          onChatMessage: (onFinish: unknown, options: unknown) =>
+            agent.onChatMessage(onFinish, options),
+        }),
+        agent,
+        [],
+        {},
+      );
+    // Subclass class fields are assigned after the base constructor ran
+    // _forTurns.
+    agent.onChatMessage = vi.fn(async () => response);
+
+    await expect(
+      host.onChatMessage(async () => {}, { requestId: "queued-1" }),
+    ).resolves.toBe(response);
+    expect(agent.onChatMessage).toHaveBeenCalledTimes(1);
+    expect(mockStartSpan).toHaveBeenCalledTimes(1);
+    const span = mockStartSpan.mock.results[0].value;
+    expect(span.end).not.toHaveBeenCalled();
+    agent.onChatResponse({ requestId: "queued-1", status: "completed" });
+    expect(span.end).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps queued-host spans open until the response arrives", async () => {
+    registerCloudflareAIChatInstrumentation();
+    vi.useFakeTimers();
+    const response = new Response("stream");
+    const agent = { messages: [], onChatResponse: vi.fn() };
+    const target = vi.fn(async () => response);
+    const hook = channels.get(
+      "orchestrion:@cloudflare/ai-chat:AIChatAgent.onChatMessage",
+    )!;
+    const result = await hook.invoke(
+      target,
+      agent,
+      [async () => {}, { requestId: "queued-1" }],
+      {},
+    );
+    expect(result).toBe(response);
+    expect(target).toHaveBeenCalledTimes(1);
+    const span = mockStartSpan.mock.results[0].value;
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(span.end).not.toHaveBeenCalled();
+    agent.onChatResponse({
+      requestId: "queued-1",
+      status: "error",
+      error: "stream failed",
+      message: {
+        role: "assistant",
+        parts: [{ type: "text", text: "partial" }],
+      },
+    });
+    expect(span.log).toHaveBeenCalledWith({
+      input: [],
+      output: { role: "assistant", parts: [{ type: "text", text: "partial" }] },
+      error: "stream failed",
+    });
+    expect(span.end).toHaveBeenCalledTimes(1);
   });
 
   it("captures the full successful turn and binds queued work", async () => {

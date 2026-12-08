@@ -31,7 +31,7 @@ const scenarios = await Promise.all(
     },
     {
       cassetteVariantKey: "cloudflare-ai-chat-v0-latest",
-      agentsPackageName: "agents",
+      agentsPackageName: "agents-v0-35",
       dependencyName: "cloudflare-ai-chat-v0-12-latest",
       variantKey: "cloudflare-ai-chat-v0-12-latest",
     },

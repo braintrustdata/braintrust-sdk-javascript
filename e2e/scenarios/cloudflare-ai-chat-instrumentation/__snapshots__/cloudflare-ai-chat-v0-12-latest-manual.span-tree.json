@@ -812,7 +812,7 @@
             "id": "<span:1>",
             "parts": [
               {
-                "state": "streaming",
+                "state": "done",
                 "text": "partial response",
                 "type": "text"
               }

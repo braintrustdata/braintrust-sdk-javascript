@@ -23,7 +23,18 @@ export interface CloudflareAIChatAgent {
     options?: CloudflareAIChatTurnOptions,
   ): Promise<unknown>;
   onChatResponse(result: CloudflareAIChatResponseResult): unknown;
+  _turns?: { agent?: CloudflareAIChatTurnHost };
   [key: string | symbol]: unknown;
+}
+
+/** The facade that `_forTurns` hands to the queued turn host (>=0.12.4). */
+export interface CloudflareAIChatTurnHost {
+  self: CloudflareAIChatAgent;
+  onChatMessage(
+    onFinish: CloudflareAIChatTurnCallback,
+    options: { requestId: string; [key: string]: unknown },
+  ): Promise<unknown>;
+  [key: string]: unknown;
 }
 
 export type CloudflareAIChatTurnCallback = () => Promise<unknown>;
