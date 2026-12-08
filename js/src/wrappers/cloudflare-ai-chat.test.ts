@@ -12,7 +12,10 @@ const { invoke } = vi.hoisted(() => ({
 }));
 vi.mock("../global-instrumentation-hooks", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../global-instrumentation-hooks")>()),
-  newGlobalInvocationHook: vi.fn(() => ({ invoke })),
+  newGlobalInvocationHook: vi.fn(() => ({
+    invoke,
+    intercept: vi.fn(() => vi.fn()),
+  })),
 }));
 
 import { wrapCloudflareAIChat } from "./cloudflare-ai-chat";
@@ -72,6 +75,28 @@ describe("wrapCloudflareAIChat", () => {
       arguments: ["request-1", expect.any(Function)],
       self: agent,
     });
+  });
+
+  it("wraps the queued host callback and preserves its promise", async () => {
+    const response = Promise.resolve(new Response("reply"));
+    class AIChatAgent {
+      onChatMessage(
+        _onFinish: () => Promise<void>,
+        _options: { requestId: string },
+      ) {
+        return response;
+      }
+      onChatResponse() {}
+    }
+    const wrapped = wrapCloudflareAIChat({ AIChatAgent });
+    const agent = new wrapped.AIChatAgent();
+    const onFinish = async () => {};
+    const options = { requestId: "queued-1" };
+    expect(agent.onChatMessage(onFinish, options)).toBe(response);
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke.mock.calls[0]?.[1]).toBe(agent);
+    expect(invoke.mock.calls[0]?.[2]).toEqual([onFinish, options]);
+    await response;
   });
 
   it("preserves errors and does not double-wrap the class", async () => {

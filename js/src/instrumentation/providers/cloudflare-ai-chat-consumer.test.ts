@@ -67,7 +67,45 @@ describe("registerCloudflareAIChatInstrumentation", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.clearAllMocks();
+  });
+
+  it("keeps queued-host spans open until the response arrives", async () => {
+    registerCloudflareAIChatInstrumentation();
+    vi.useFakeTimers();
+    const response = new Response("stream");
+    const agent = { messages: [], onChatResponse: vi.fn() };
+    const target = vi.fn(async () => response);
+    const hook = channels.get(
+      "orchestrion:@cloudflare/ai-chat:AIChatAgent.onChatMessage",
+    )!;
+    const result = await hook.invoke(
+      target,
+      agent,
+      [async () => {}, { requestId: "queued-1" }],
+      {},
+    );
+    expect(result).toBe(response);
+    expect(target).toHaveBeenCalledTimes(1);
+    const span = mockStartSpan.mock.results[0].value;
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(span.end).not.toHaveBeenCalled();
+    agent.onChatResponse({
+      requestId: "queued-1",
+      status: "error",
+      error: "stream failed",
+      message: {
+        role: "assistant",
+        parts: [{ type: "text", text: "partial" }],
+      },
+    });
+    expect(span.log).toHaveBeenCalledWith({
+      input: [],
+      output: { role: "assistant", parts: [{ type: "text", text: "partial" }] },
+      error: "stream failed",
+    });
+    expect(span.end).toHaveBeenCalledTimes(1);
   });
 
   it("captures the full successful turn and binds queued work", async () => {

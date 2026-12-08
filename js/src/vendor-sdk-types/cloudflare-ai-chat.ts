@@ -22,6 +22,10 @@ export interface CloudflareAIChatAgent {
     callback: CloudflareAIChatTurnCallback,
     options?: CloudflareAIChatTurnOptions,
   ): Promise<unknown>;
+  onChatMessage(
+    onFinish: CloudflareAIChatTurnCallback,
+    options: { requestId: string },
+  ): Promise<unknown>;
   onChatResponse(result: CloudflareAIChatResponseResult): unknown;
   [key: string | symbol]: unknown;
 }

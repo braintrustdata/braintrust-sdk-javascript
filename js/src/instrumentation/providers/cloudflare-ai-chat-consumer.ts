@@ -15,7 +15,10 @@ import type {
 } from "../../vendor-sdk-types/cloudflare-ai-chat";
 import type { ChannelMessage } from "../core/tracing-types";
 import { cloudflareAIChatChannels } from "./cloudflare-ai-chat-interceptors";
-import { instrumentCloudflareAIChatResponseHook } from "./cloudflare-ai-chat-instrumentation";
+import {
+  instrumentCloudflareAIChatAgent,
+  instrumentCloudflareAIChatResponseHook,
+} from "./cloudflare-ai-chat-instrumentation";
 
 type TurnChannel = typeof cloudflareAIChatChannels.runExclusiveChatTurn;
 type ResponseChannel = typeof cloudflareAIChatChannels.onChatResponse;
@@ -30,6 +33,7 @@ type TurnState = {
   pendingError?: unknown;
   responseObserved: boolean;
   settled: boolean;
+  waitForResponse?: boolean;
   span: Span;
 };
 
@@ -47,6 +51,22 @@ class CloudflareAIChatInstrumentationConsumer {
   public register(): void {
     this.subscribeToResponseHook();
     this.subscribeToTurnRunner();
+    cloudflareAIChatChannels.forTurns.intercept((target, receiver, args) => {
+      instrumentCloudflareAIChatAgent(receiver as CloudflareAIChatAgent);
+      return Reflect.apply(target, receiver, args);
+    });
+    cloudflareAIChatChannels.onChatMessage.intercept(
+      (target, receiver, args) => {
+        const event = {
+          arguments: [
+            args[1].requestId,
+            () => Reflect.apply(target, receiver, args),
+          ],
+          self: receiver,
+        } as ChannelMessage<TurnChannel>;
+        return this.traceTurn(event, () => event.arguments[1](), true);
+      },
+    );
   }
 
   private subscribeToTurnRunner(): void {
@@ -58,41 +78,50 @@ class CloudflareAIChatInstrumentationConsumer {
         arguments: args,
         self: receiver,
       } as ChannelMessage<TurnChannel>;
-      const spanState = runInstrumentation(() => this.ensureEventState(event));
-      const prepare = (event: ChannelMessage<TurnChannel>) => {
-        this.ensureEventState(event);
-      };
-      const resolved = (event: ChannelMessage<TurnChannel>) => {
-        this.finishEvent(event);
-      };
-      const failed = (event: ChannelMessage<TurnChannel>) => {
-        this.finishEvent(event, event.error);
-      };
-      const invoke = () => {
-        runInstrumentation(() => prepare(event));
-        let result;
-        try {
-          result = Reflect.apply(target, receiver, args);
-        } catch (error) {
-          Object.assign(event, { error });
-          runInstrumentation(() => failed(event));
-          throw error;
-        }
-
-        return observeResult(
-          result,
-          (value) => {
-            Object.assign(event, { result: value });
-            resolved(event);
-          },
-          (error) => {
-            Object.assign(event, { error });
-            failed(event);
-          },
-        );
-      };
-      return spanState ? withCurrent(spanState.span, invoke) : invoke();
+      return this.traceTurn(event, () => Reflect.apply(target, receiver, args));
     });
+  }
+
+  private traceTurn<T>(
+    event: ChannelMessage<TurnChannel>,
+    call: () => T,
+    waitForResponse = false,
+  ): T {
+    const spanState = runInstrumentation(() => this.ensureEventState(event));
+    if (spanState) spanState.waitForResponse = waitForResponse;
+    const prepare = (event: ChannelMessage<TurnChannel>) => {
+      this.ensureEventState(event);
+    };
+    const resolved = (event: ChannelMessage<TurnChannel>) => {
+      this.finishEvent(event);
+    };
+    const failed = (event: ChannelMessage<TurnChannel>) => {
+      this.finishEvent(event, event.error);
+    };
+    const invoke = () => {
+      runInstrumentation(() => prepare(event));
+      let result;
+      try {
+        result = call();
+      } catch (error) {
+        Object.assign(event, { error });
+        runInstrumentation(() => failed(event));
+        throw error;
+      }
+
+      return observeResult(
+        result,
+        (value) => {
+          Object.assign(event, { result: value });
+          resolved(event);
+        },
+        (error) => {
+          Object.assign(event, { error });
+          failed(event);
+        },
+      );
+    };
+    return spanState ? withCurrent(spanState.span, invoke) : invoke();
   }
 
   private subscribeToResponseHook(): void {
@@ -281,11 +310,22 @@ class CloudflareAIChatInstrumentationConsumer {
     }
     state.depth -= 1;
     if (state.depth === 0) {
+      // A host callback with no response does not trigger onChatResponse.
+      if (state.waitForResponse && event.result == null) {
+        state.waitForResponse = false;
+        state.responseObserved = true;
+      }
       state.settled = true;
-      this.endState(state);
+      if (
+        !state.waitForResponse ||
+        state.responseObserved ||
+        error !== undefined
+      ) {
+        this.endState(state);
+      }
       if (state.responseObserved || error !== undefined) {
         this.cleanupState(state);
-      } else {
+      } else if (!state.waitForResponse) {
         state.cleanupTimer = setTimeout(
           () => this.cleanupState(state),
           RESPONSE_STATE_RETENTION_MS,

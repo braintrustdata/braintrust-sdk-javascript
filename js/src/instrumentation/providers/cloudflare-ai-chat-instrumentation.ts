@@ -13,6 +13,28 @@ export function instrumentCloudflareAIChatAgent(
 ): CloudflareAIChatAgent {
   try {
     const original = Reflect.get(agent, "_runExclusiveChatTurn");
+    if (typeof original !== "function") {
+      const onChatMessage = agent.onChatMessage;
+      if (
+        typeof onChatMessage === "function" &&
+        !wrappedTurnRunners.has(onChatMessage)
+      ) {
+        const wrapped = function (
+          this: CloudflareAIChatAgent,
+          ...args: Parameters<CloudflareAIChatAgent["onChatMessage"]>
+        ) {
+          return cloudflareAIChatChannels.onChatMessage.invoke(
+            onChatMessage,
+            this,
+            args,
+            {},
+          );
+        };
+        wrappedTurnRunners.add(wrapped);
+        defineWrappedMethod(agent, "onChatMessage", onChatMessage, wrapped);
+      }
+      return agent;
+    }
     if (typeof original !== "function" || wrappedTurnRunners.has(original)) {
       return agent;
     }
