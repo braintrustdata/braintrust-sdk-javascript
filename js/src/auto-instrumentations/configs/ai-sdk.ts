@@ -186,14 +186,14 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
   },
 
   // AI SDK v7 exposes its telemetry lifecycle through a dispatcher created for
-  // each operation. Newer builds put it in a shared, hashed bundle chunk rather
-  // than an entrypoint, so match all dist files that can define the dispatcher.
+  // each operation. Before v7.1, the dispatcher can live in the entrypoints.
+  // v7.1 moved it to the shared, hashed bundle chunk matched below.
   // Patching the dispatcher also captures operations without explicit telemetry.
   ...["dist/*.js", "dist/internal/index.js"].map((filePath) => ({
     channelName: aiSDKChannels.v7CreateTelemetryDispatcher.channelName,
     module: {
       name: "ai",
-      versionRange: ">=7.0.0-0 <8.0.0",
+      versionRange: ">=7.0.0-0 <7.1.0",
       filePath,
     },
     functionQuery: {

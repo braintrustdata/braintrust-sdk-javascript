@@ -52,7 +52,13 @@ export async function runHarnessAgentScenario(HarnessAgent) {
     sandbox: dockerSandbox.provider,
   });
   try {
-    let session = await agent.createSession({ sessionId: SESSION_ID });
+    const sandboxSession = await dockerSandbox.provider.createSession({
+      sessionId: SESSION_ID,
+    });
+    let session = await agent.createSession({
+      sessionId: SESSION_ID,
+      sandboxSession,
+    });
     const generated = agent.generate({
       prompt:
         'Run the built-in bash command "touch /workspace/generate-started; sleep 5; printf GENERATE_OK" exactly once. After it finishes, reply exactly GENERATE_OK.',
@@ -67,6 +73,7 @@ export async function runHarnessAgentScenario(HarnessAgent) {
 
     session = await agent.createSession({
       sessionId: SESSION_ID,
+      sandboxSession,
       continueFrom: generateContinuationState,
     });
     await agent.continueGenerate({
@@ -76,7 +83,10 @@ export async function runHarnessAgentScenario(HarnessAgent) {
     });
     await session.destroy();
 
-    session = await agent.createSession({ sessionId: SESSION_ID });
+    session = await agent.createSession({
+      sessionId: SESSION_ID,
+      sandboxSession,
+    });
     const streamed = await agent.stream({
       messages: [
         {
@@ -101,6 +111,7 @@ export async function runHarnessAgentScenario(HarnessAgent) {
 
     session = await agent.createSession({
       sessionId: SESSION_ID,
+      sandboxSession,
       continueFrom: streamContinuationState,
     });
     const continuedStream = await agent.continueStream({
