@@ -1,9 +1,11 @@
-import { describe } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
+import { findAllSpans, findChildSpans } from "../../helpers/trace-selectors";
 import { describeVariant } from "../../helpers/describe-variant";
 import {
   prepareScenarioDir,
   readInstalledPackageVersion,
   resolveScenarioDir,
+  withScenarioHarness,
 } from "../../helpers/scenario-harness";
 import { defineClaudeAgentSDKInstrumentationAssertions } from "./assertions";
 
@@ -86,6 +88,47 @@ describe.concurrent("auto-hook instrumentation", () => {
         snapshotName: `${scenario.snapshotName}-auto-hook`,
         testFileUrl: import.meta.url,
         timeoutMs: TIMEOUT_MS,
+      });
+    });
+  }
+});
+
+describeVariant("latest SDK background subagent", () => {
+  for (const mode of ["wrapped", "auto-hook"] as const) {
+    test(mode, { timeout: TIMEOUT_MS }, async () => {
+      await withScenarioHarness(async (harness) => {
+        await harness.runNodeScenarioDir({
+          entry: "scenario.background.mjs",
+          env: { CLAUDE_AGENT_SDK_MODE: mode },
+          nodeArgs:
+            mode === "auto-hook" ? ["--import", "braintrust/hook.mjs"] : [],
+          runContext: {
+            originalScenarioDir,
+            variantKey: "claude-agent-sdk-v0-latest",
+            cassette: { variantKey: "claude-agent-sdk-v0-latest-background" },
+          },
+          scenarioDir,
+          timeoutMs: TIMEOUT_MS,
+        });
+        const events = harness.events();
+        const [tool] = findAllSpans(events, "tool: Agent");
+        expect(tool?.span.ended).toBe(true);
+        expect(tool.output).toMatchObject({
+          status: "async_launched",
+          isAsync: true,
+        });
+        const { description } = tool.input as { description: string };
+        const tasks = findChildSpans(
+          events,
+          `Agent: ${description}`,
+          tool.span.id,
+        );
+        expect(tasks).toHaveLength(1);
+        expect(tasks[0]).toMatchObject({
+          span: { type: "task", ended: true },
+          output: { summary: "BACKGROUND_OK" },
+          row: { metadata: { "claude_agent_sdk.task_status": "completed" } },
+        });
       });
     });
   }
