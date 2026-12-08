@@ -31,7 +31,7 @@
     "mistral-sdk-v3": "npm:@mistralai/mistralai@3.5.0",
     "mistral-sdk-v3-latest": "npm:@mistralai/mistralai@3.5.0",
     "mistral-sdk-v1-media": "npm:@mistralai/mistralai@1.9.17",
-    "mistral-sdk-v4": "npm:@mistralai/mistralai@4.1.0",
+    "mistral-sdk-v4": "npm:@mistralai/mistralai@4.0.0",
     "mistral-sdk-v4-latest": "npm:@mistralai/mistralai@4.1.0"
   },
   "pnpm": {
