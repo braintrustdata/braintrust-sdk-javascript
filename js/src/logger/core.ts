@@ -6156,36 +6156,45 @@ export function deepCopyEvent<T extends Partial<BackgroundLogEvent>>(
   // in case the objects are modified, the logging is unaffected. In the future,
   // this could be changed to a "real" deep copy so that immutable types (long
   // strings) do not have to be copied.
-  const serialized = JSON.stringify(event, (_k, v) => {
-    if (v instanceof Error) {
-      return v.message;
-    } else if (v instanceof SpanImpl || v instanceof NoopSpan) {
-      return `<span>`;
-    } else if (
-      v &&
-      typeof v === "object" &&
-      v.__braintrust_experiment_marker === true
-    ) {
-      return `<experiment>`;
-    } else if (
-      v &&
-      typeof v === "object" &&
-      v.__braintrust_dataset_marker === true
-    ) {
-      return `<dataset>`;
-    } else if (v instanceof Logger) {
-      return `<logger>`;
-    } else if (v instanceof BaseAttachment) {
-      const idx = attachments.push(v);
-      return {
-        [ATTACHMENT_INDEX_KEY]: idx - 1,
-        [ATTACHMENT_MARKER_KEY]: attachmentMarker,
-      };
-    } else if (v instanceof ReadonlyAttachment) {
-      return v.reference;
-    }
-    return v;
-  });
+  const serialized = JSON.stringify(
+    event,
+    function (this: Record<string, unknown>, k, v) {
+      // JSON.stringify calls `toJSON()` before the replacer, which can turn
+      // errors into plain objects (e.g. with response headers), so check the
+      // original value too.
+      const original = this[k];
+      if (original instanceof Error) {
+        return original.message;
+      } else if (v instanceof Error) {
+        return v.message;
+      } else if (v instanceof SpanImpl || v instanceof NoopSpan) {
+        return `<span>`;
+      } else if (
+        v &&
+        typeof v === "object" &&
+        v.__braintrust_experiment_marker === true
+      ) {
+        return `<experiment>`;
+      } else if (
+        v &&
+        typeof v === "object" &&
+        v.__braintrust_dataset_marker === true
+      ) {
+        return `<dataset>`;
+      } else if (v instanceof Logger) {
+        return `<logger>`;
+      } else if (v instanceof BaseAttachment) {
+        const idx = attachments.push(v);
+        return {
+          [ATTACHMENT_INDEX_KEY]: idx - 1,
+          [ATTACHMENT_MARKER_KEY]: attachmentMarker,
+        };
+      } else if (v instanceof ReadonlyAttachment) {
+        return v.reference;
+      }
+      return v;
+    },
+  );
   const x = JSON.parse(serialized, (_k, v) => {
     if (isDeepCopyAttachmentPlaceholder(v, attachmentMarker)) {
       return attachments[v[ATTACHMENT_INDEX_KEY]];

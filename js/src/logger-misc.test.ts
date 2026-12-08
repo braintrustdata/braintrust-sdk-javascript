@@ -190,6 +190,20 @@ test("deepCopyEvent serializes Error values", () => {
   expect(deepCopyEvent({ error: new Error("logged failure") })).toEqual({
     error: "logged failure",
   });
+
+  class ErrorWithToJSON extends Error {
+    responseHeaders = { "set-cookie": "session=secret" };
+    toJSON() {
+      return { message: this.message, responseHeaders: this.responseHeaders };
+    }
+  }
+  const error = new ErrorWithToJSON("Unauthorized");
+  expect(
+    deepCopyEvent({ error, metadata: { nested: [{ cause: error }] } }),
+  ).toEqual({
+    error: "Unauthorized",
+    metadata: { nested: [{ cause: "Unauthorized" }] },
+  });
 });
 
 test("deepCopyEvent preserves attachments", () => {
