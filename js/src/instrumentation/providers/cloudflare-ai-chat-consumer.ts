@@ -16,8 +16,8 @@ import type {
 import type { ChannelMessage } from "../core/tracing-types";
 import { cloudflareAIChatChannels } from "./cloudflare-ai-chat-interceptors";
 import {
-  instrumentCloudflareAIChatAgent,
   instrumentCloudflareAIChatResponseHook,
+  instrumentCloudflareAIChatTurnHost,
 } from "./cloudflare-ai-chat-instrumentation";
 
 type TurnChannel = typeof cloudflareAIChatChannels.runExclusiveChatTurn;
@@ -52,11 +52,14 @@ class CloudflareAIChatInstrumentationConsumer {
     this.subscribeToResponseHook();
     this.subscribeToTurnRunner();
     cloudflareAIChatChannels.forTurns.intercept((target, receiver, args) => {
-      instrumentCloudflareAIChatAgent(receiver as CloudflareAIChatAgent);
-      return Reflect.apply(target, receiver, args);
+      const host = Reflect.apply(target, receiver, args);
+      instrumentCloudflareAIChatTurnHost(host);
+      return host;
     });
     cloudflareAIChatChannels.onChatMessage.intercept(
       (target, receiver, args) => {
+        // Shape the call like a turn runner call so both hosts share the turn
+        // state handling. The response ends the span, not the returned promise.
         const event = {
           arguments: [
             args[1].requestId,
@@ -310,22 +313,25 @@ class CloudflareAIChatInstrumentationConsumer {
     }
     state.depth -= 1;
     if (state.depth === 0) {
-      // A host callback with no response does not trigger onChatResponse.
-      if (state.waitForResponse && event.result == null) {
-        state.waitForResponse = false;
-        state.responseObserved = true;
-      }
       state.settled = true;
+      // The queued host only calls onChatResponse for turns that returned a
+      // response. That call ends the span once the response has streamed.
       if (
-        !state.waitForResponse ||
+        state.waitForResponse &&
+        event.result != null &&
+        error === undefined &&
+        !state.responseObserved
+      ) {
+        return;
+      }
+      this.endState(state);
+      if (
         state.responseObserved ||
+        state.waitForResponse ||
         error !== undefined
       ) {
-        this.endState(state);
-      }
-      if (state.responseObserved || error !== undefined) {
         this.cleanupState(state);
-      } else if (!state.waitForResponse) {
+      } else {
         state.cleanupTimer = setTimeout(
           () => this.cleanupState(state),
           RESPONSE_STATE_RETENTION_MS,

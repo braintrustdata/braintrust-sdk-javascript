@@ -1,9 +1,9 @@
 import { channel, defineInterceptor } from "../core/interceptor-definitions";
 
 import type {
-  CloudflareAIChatAgent,
   CloudflareAIChatResponseResult,
   CloudflareAIChatTurnCallback,
+  CloudflareAIChatTurnHost,
   CloudflareAIChatTurnOptions,
 } from "../../vendor-sdk-types/cloudflare-ai-chat";
 
@@ -22,11 +22,15 @@ export const cloudflareAIChatChannels = defineInterceptor(
       channelName: "AIChatAgent._runExclusiveChatTurn",
     }),
 
-    forTurns: channel<[], unknown, CloudflareAIChatChannelContext>({
+    forTurns: channel<
+      [],
+      CloudflareAIChatTurnHost,
+      CloudflareAIChatChannelContext
+    >({
       channelName: "AIChatAgent._forTurns",
     }),
     onChatMessage: channel<
-      Parameters<CloudflareAIChatAgent["onChatMessage"]>,
+      Parameters<CloudflareAIChatTurnHost["onChatMessage"]>,
       Promise<unknown>,
       CloudflareAIChatChannelContext
     >({

@@ -5,8 +5,9 @@ const cloudflareAIChatVersionRange = ">=0.9.0 <0.10.0 || >=0.12.0 <0.12.4";
 
 export const cloudflareAIChatConfigs: InstrumentationConfig[] = [
   {
-    // 0.12.4 replaced the exclusive runner with a queued turn host. Its facade
-    // calls subclass onChatMessage methods, so wrap those before creating it.
+    // 0.12.4 replaced the exclusive runner with a queued turn host. The host
+    // calls onChatMessage through the facade that _forTurns returns, so wrap
+    // the facade's onChatMessage.
     channelName: cloudflareAIChatChannels.forTurns.channelName,
     module: {
       name: "@cloudflare/ai-chat",

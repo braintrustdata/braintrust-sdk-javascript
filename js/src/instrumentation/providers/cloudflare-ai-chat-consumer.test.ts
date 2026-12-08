@@ -71,6 +71,40 @@ describe("registerCloudflareAIChatInstrumentation", () => {
     vi.clearAllMocks();
   });
 
+  it("traces turns through the facade returned by _forTurns", async () => {
+    registerCloudflareAIChatInstrumentation();
+    const response = new Response("stream");
+    const agent: Record<string, any> = {
+      messages: [],
+      onChatResponse: vi.fn(),
+    };
+    const host = channels
+      .get("orchestrion:@cloudflare/ai-chat:AIChatAgent._forTurns")!
+      .invoke(
+        () => ({
+          self: agent,
+          onChatMessage: (onFinish: unknown, options: unknown) =>
+            agent.onChatMessage(onFinish, options),
+        }),
+        agent,
+        [],
+        {},
+      );
+    // Subclass class fields are assigned after the base constructor ran
+    // _forTurns.
+    agent.onChatMessage = vi.fn(async () => response);
+
+    await expect(
+      host.onChatMessage(async () => {}, { requestId: "queued-1" }),
+    ).resolves.toBe(response);
+    expect(agent.onChatMessage).toHaveBeenCalledTimes(1);
+    expect(mockStartSpan).toHaveBeenCalledTimes(1);
+    const span = mockStartSpan.mock.results[0].value;
+    expect(span.end).not.toHaveBeenCalled();
+    agent.onChatResponse({ requestId: "queued-1", status: "completed" });
+    expect(span.end).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps queued-host spans open until the response arrives", async () => {
     registerCloudflareAIChatInstrumentation();
     vi.useFakeTimers();
