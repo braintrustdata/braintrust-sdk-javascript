@@ -42,7 +42,8 @@ part of the SDK's API surface.
 
 ## Public API
 
-Keep public exports minimal. Generally, export only the requested runtime APIs and do not export types unless explicitly requested.
+Keep public exports minimal: export only the runtime APIs the task needs, and export types only when explicitly requested.
+Every export becomes API surface that must stay compatible across releases; the `js-api-compatibility` CI job fails when a non-major release removes or changes an export of the latest published `braintrust` package.
 
 ## Instrumentation
 
@@ -54,12 +55,12 @@ Preserve instrumented application behavior, coordination between SDK copies, and
 
 Use the normal Orchestrion config plus plugin/channel path by default. Special-case source patches should be rare exceptions only when the target SDK cannot be instrumented through the standard transformer path, and the reason should be documented next to the patch.
 
-API wrapping and span instrumentation are separate concepts.
+API wrapping and span instrumentation are separate concepts, so invocation hooks work independently of the SDK and manual and generated wrappers invoke the same hook (see `js/src/instrumentation/README.md`).
 Use `defineInterceptor` to define invocation hooks and `intercept`/`invoke` exclusively as generic wrapping machinery.
 Wrapping definitions and runtime code must not depend on spans, tracing lifecycle events, provenance, or SDK initialization.
 Keep span creation, context propagation, and finalization in separate tracing functions.
 Provider plugins explicitly register those functions through interceptors; tracing helpers accept callables and tracing configuration, never hooks or registration responsibilities.
-Do not introduce combined APIs such as `traceInvocation` or `interceptAndTrace`, including internal convenience APIs.
+Do not introduce combined APIs such as `traceInvocation` or `interceptAndTrace`, including internal convenience APIs, or keep a tracing-event compatibility path.
 Manual wrappers and generated wrappers only invoke hooks.
 
 Instrumentation patches generally do not need to be removed during teardown. Prefer leaving behavior-preserving patches installed when they are idempotent; do not add unpatching machinery by default.
@@ -68,7 +69,7 @@ Span names should generally remain stable across calls and versions. Do not incl
 
 ## Testing
 
-Uses Vitest. Prefer running the **narrowest relevant test** rather than the full suite.
+Uses Vitest. While iterating, run the narrowest relevant test rather than a full suite; CI runs the full suites on every pull request.
 
 Generally, do not add tests for build or linting code or their configuration. Validate tooling changes by running the relevant build or lint commands instead.
 
@@ -100,27 +101,30 @@ pnpm run test:e2e:update          # Update e2e snapshots without re-recording ca
 pnpm run test:e2e:record          # Re-record provider cassettes and update snapshots
 ```
 
-When adding or modifying e2e tests, run the relevant e2e verification twice before stopping so flakes are caught proactively. After running `pnpm run test:e2e:update` or `pnpm run test:e2e:record`, always run the normal e2e tests afterward to verify there is no snapshot drift or unstable output.
+An e2e change is done when each affected scenario passes in normal replay mode (`pnpm run test:e2e -- <scenario-name>`) three runs in a row without snapshot changes.
+This includes runs after `pnpm run test:e2e:update` or `pnpm run test:e2e:record`: those commands rewrite snapshots, so nondeterministic output (ids, timestamps, ordering) only shows up as a failure on a later run.
 
-New instrumentation e2e coverage must test both a pinned SDK dependency and a separately named latest dependency alias for every supported version line. Only the latest alias should participate in `test:e2e:bump`; add pinned and latest variants to the CI e2e summary.
+New instrumentation e2e coverage must test both a pinned SDK dependency and a separately named latest dependency alias for every supported version line. Only the latest alias should participate in `test:e2e:bump`, so the pinned version stays fixed while the latest alias tracks new releases; add pinned and latest variants to the CI e2e summary (`e2e/config/pr-comment-scenarios.json`).
 
 Span-tree snapshots are paired: `*.span-tree.json` is the structural contract, and `*.span-tree.txt` is the human-readable ASCII tree generated from the same normalized spans. Both files are asserted and should be updated together through `pnpm run test:e2e:update` or `pnpm run test:e2e:record`; do not hand-edit only one side of the pair.
 
 **From repo root:**
 
 ```bash
-pnpm run test       # Run all workspace tests via turbo
+pnpm run test       # Run all workspace tests via vp
 ```
 
 ## Linting & Formatting
 
-Run from the repo root. **Always run `fix:formatting` before committing** — there is a pre-commit hook that will reject unformatted code.
+Run from the repo root. CI's `formatting` and `lint` jobs run `pnpm run formatting` and `pnpm run check`.
+The pre-commit hook formats staged files with `vp fmt --write` (via lint-staged), so run `fix:formatting` yourself when the hook did not run (hooks not installed, `HUSKY=0`, or `--no-verify`).
 
 ```bash
-pnpm run formatting      # Check formatting (prettier)
-pnpm run lint            # Run eslint checks
+pnpm run formatting      # Check formatting (vp fmt)
+pnpm run lint            # Run lint checks (vp lint)
+pnpm run check           # Format, lint, and type checks (vp check)
 pnpm run fix:formatting  # Auto-fix formatting
-pnpm run fix:lint        # Auto-fix eslint issues
+pnpm run fix:lint        # Auto-fix lint issues
 ```
 
 ## Vendored Forks and Licenses

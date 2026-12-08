@@ -5,6 +5,8 @@ description: Create or update Changesets for this repository with a Conventional
 
 # Create a Changeset
 
+CI requires a changeset when a pull request touches a publishable package (listed in `scripts/release/_shared.mjs`). When no release is intended, apply the `skip-changeset` label or put `#skip-changeset` in the PR title or body instead.
+
 Inspect the diff to identify every publishable package affected and choose the appropriate semantic version bump for each package.
 Create the changeset by writing a new Markdown file under `.changeset/` directly, with a short kebab-case filename such as `.changeset/fix-queued-login-race.md`.
 
@@ -46,7 +48,7 @@ Use the exact same summary for every changeset created for the branch, and prese
 Additional release-note detail may follow on later lines.
 Do not put introductory prose, a Markdown heading, or a list marker before the Conventional Commit summary.
 
-After creating or editing the changeset, run:
+After creating or editing the changeset, run the same validation as CI's `changeset` job:
 
 ```bash
 node scripts/release/validate-changesets.mjs

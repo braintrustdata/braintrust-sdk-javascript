@@ -28,7 +28,7 @@ If intentionally distinct changeset summaries cannot share an accurate title, pr
 If no changeset exists, derive a Conventional Commit title from the complete branch diff.
 Reuse that exact title if a changeset is subsequently created for the same pull request.
 
-Before creating or updating the pull request, run:
+Before creating or updating the pull request, run the same validation as CI's `changeset` job:
 
 ```bash
 node scripts/release/validate-changesets.mjs
