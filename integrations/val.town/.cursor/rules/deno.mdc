@@ -9,7 +9,8 @@ alwaysApply: false
 This directory is a Deno 2 project rather than a pnpm package. `vals/` holds the Val Town example vals, and `src/cli.ts` is the Deno CLI that the `val.town` GitHub workflow runs (`./integrations/val.town/src/cli.ts update`) to sync them to Val Town.
 
 - Prefer Deno runtime APIs (`Deno.env`, `Deno.readTextFile`, `Deno.Command` for subprocesses) and `@std` modules from JSR over Node built-ins and npm equivalents.
-- Add dependencies with `deno add` so the `deno.json` import map stays the source of versions, using `jsr:` or `npm:` specifiers.
+- For the CLI under `src/`, add dependencies with `deno add` so the `deno.json` import map stays the source of versions, using `jsr:` or `npm:` specifiers.
+- For examples under `vals/`, keep dependencies and their versions in inline imports (e.g. `npm:braintrust@^3.30.0`): the CLI uploads only each example's source text, not `deno.json`.
 - Formatting comes from the repo root (`pnpm run fix:formatting`); CI's `formatting` job checks the TypeScript, JSON, and Markdown files here too.
 
 References: [Deno namespace](https://docs.deno.com/api/deno/~/Deno), [Web APIs](https://docs.deno.com/api/web), [`@std` packages](https://jsr.io/@std).
