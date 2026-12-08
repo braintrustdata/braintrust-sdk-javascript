@@ -160,9 +160,7 @@ export function defineMCPInstrumentationAssertions(options: {
         expect(alerts?.row.error).toBe("Tool returned an error result");
       }
       expect(alerts?.row.metadata?.["error.type"]).toBe("tool_error");
-      expect(
-        alerts?.row.metadata?.["rpc.response.status_code"],
-      ).toBeUndefined();
+      expect(alerts?.row.metadata?.["rpc.status_code"]).toBeUndefined();
       expect(weather?.row.metadata).toMatchObject({
         "mcp.method.name": "tools/call",
       });
@@ -265,9 +263,10 @@ export function defineMCPInstrumentationAssertions(options: {
       expect(discovery?.output).toBeUndefined();
       expect(missing?.row.error).toBeUndefined();
       expect(missing?.row.metadata?.["error.type"]).toBeUndefined();
-      expect(missing?.row.metadata?.["rpc.response.status_code"]).toBe(
-        "-32601",
-      );
+      expect(missing?.row.metadata?.["rpc.status_code"]).toBe("-32601");
+      expect(
+        missing?.row.metadata?.["rpc.response.status_code"],
+      ).toBeUndefined();
       expect(invalid?.row.error).toEqual(expect.any(String));
       expect(cancelled?.row.metadata?.["mcp.cancelled"]).toBe(true);
       expect(cancelled?.row.error).toBeUndefined();
@@ -351,9 +350,7 @@ export function defineMCPInstrumentationAssertions(options: {
       const failed = notices.find((event) => event.row.error !== undefined);
       const succeeded = notices.find((event) => event.row.error === undefined);
       expect(failed?.row.metadata?.["error.type"]).toEqual(expect.any(String));
-      expect(
-        failed?.row.metadata?.["rpc.response.status_code"],
-      ).toBeUndefined();
+      expect(failed?.row.metadata?.["rpc.status_code"]).toBeUndefined();
       expect(failed?.metrics?.end).toEqual(expect.any(Number));
       expect(
         findChildSpans(events, "validated-notice-work", succeeded?.span.id),

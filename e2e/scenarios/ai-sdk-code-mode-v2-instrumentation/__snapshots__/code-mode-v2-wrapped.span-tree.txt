@@ -1,0 +1,251 @@
+span_tree:
+└── ai-sdk-code-mode-v2-instrumentation [task]
+    metadata: {
+      "scenario": "ai-sdk-code-mode-v2-instrumentation",
+      "testRunId": "<run:1>"
+    }
+    ├── ai-sdk-code-mode-wrapped-sequential-operation
+    │   metadata: {
+    │     "operation": "code-mode-wrapped-sequential",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── codeMode [tool]
+    │       input: {
+    │         "js": "const a = await tools.host({value: 2}); return await tools.host(a);"
+    │       }
+    │       output: {
+    │         "value": 8
+    │       }
+    │       metadata: {
+    │         "toolCallId": "<toolCallId:1>"
+    │       }
+    │       ├── host [function]
+    │       │   input: {
+    │       │     "value": 2
+    │       │   }
+    │       │   output: {
+    │       │     "value": 4
+    │       │   }
+    │       │   metadata: {
+    │       │     "toolCallId": "<toolCallId:1>"
+    │       │   }
+    │       └── host [function]
+    │           input: {
+    │             "value": 4
+    │           }
+    │           output: {
+    │             "value": 8
+    │           }
+    │           metadata: {
+    │             "toolCallId": "<toolCallId:1>"
+    │           }
+    ├── ai-sdk-code-mode-wrapped-parallel-operation
+    │   metadata: {
+    │     "operation": "code-mode-wrapped-parallel",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── codeMode [tool]
+    │       input: {
+    │         "js": "return await Promise.all([tools.parallel({value: 1}), tools.parallel({value: 2})]);"
+    │       }
+    │       output: [
+    │         {
+    │           "value": 1
+    │         },
+    │         {
+    │           "value": 2
+    │         }
+    │       ]
+    │       metadata: {
+    │         "toolCallId": "<toolCallId:1>"
+    │       }
+    │       ├── parallel [function]
+    │       │   input: {
+    │       │     "value": 1
+    │       │   }
+    │       │   output: {
+    │       │     "value": 1
+    │       │   }
+    │       │   metadata: {
+    │       │     "toolCallId": "<toolCallId:1>"
+    │       │   }
+    │       └── parallel [function]
+    │           input: {
+    │             "value": 2
+    │           }
+    │           output: {
+    │             "value": 2
+    │           }
+    │           metadata: {
+    │             "toolCallId": "<toolCallId:1>"
+    │           }
+    ├── ai-sdk-code-mode-wrapped-nested-operation
+    │   metadata: {
+    │     "operation": "code-mode-wrapped-nested",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── codeMode [tool]
+    │       input: {
+    │         "js": "return await tools.nested({value: 3});"
+    │       }
+    │       output: {
+    │         "value": 6
+    │       }
+    │       metadata: {
+    │         "toolCallId": "<toolCallId:1>"
+    │       }
+    │       └── nested [function]
+    │           input: {
+    │             "value": 3
+    │           }
+    │           output: {
+    │             "value": 6
+    │           }
+    │           metadata: {
+    │             "toolCallId": "<toolCallId:1>"
+    │           }
+    │           └── host [function]
+    │               input: {
+    │                 "value": 3
+    │               }
+    │               output: {
+    │                 "value": 6
+    │               }
+    │               metadata: {
+    │                 "toolCallId": "<toolCallId:1>"
+    │               }
+    ├── ai-sdk-code-mode-wrapped-host-error-operation
+    │   metadata: {
+    │     "operation": "code-mode-wrapped-host-error",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── codeMode [tool]
+    │       input: {
+    │         "js": "return await tools.fail({value: 1});"
+    │       }
+    │       metadata: {
+    │         "toolCallId": "<toolCallId:1>"
+    │       }
+    │       error: "Host tool failed."
+    │       └── fail [function]
+    │           input: {
+    │             "value": 1
+    │           }
+    │           metadata: {
+    │             "toolCallId": "<toolCallId:1>"
+    │           }
+    │           error: "host failure"
+    ├── ai-sdk-code-mode-wrapped-code-error-operation
+    │   metadata: {
+    │     "operation": "code-mode-wrapped-code-error",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── codeMode [tool]
+    │       input: {
+    │         "js": "throw new Error(\"code failure\");"
+    │       }
+    │       metadata: {
+    │         "toolCallId": "<toolCallId:1>"
+    │       }
+    │       error: "code failure"
+    ├── ai-sdk-code-mode-wrapped-caught-error-operation
+    │   metadata: {
+    │     "operation": "code-mode-wrapped-caught-error",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── codeMode [tool]
+    │       input: {
+    │         "js": "try { await tools.fail({value: 1}); } catch { return \"recovered\"; }"
+    │       }
+    │       output: "recovered"
+    │       metadata: {
+    │         "toolCallId": "<toolCallId:1>"
+    │       }
+    │       └── fail [function]
+    │           input: {
+    │             "value": 1
+    │           }
+    │           metadata: {
+    │             "toolCallId": "<toolCallId:1>"
+    │           }
+    │           error: "host failure"
+    ├── ai-sdk-code-mode-wrapped-stream-output-operation
+    │   metadata: {
+    │     "operation": "code-mode-wrapped-stream-output",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── codeMode [tool]
+    │       input: {
+    │         "js": "return await tools.stream({value: 9});"
+    │       }
+    │       output: {
+    │         "value": 9
+    │       }
+    │       metadata: {
+    │         "toolCallId": "<toolCallId:1>"
+    │       }
+    │       └── stream [function]
+    │           input: {
+    │             "value": 9
+    │           }
+    │           output: {
+    │             "value": 9
+    │           }
+    │           metadata: {
+    │             "toolCallId": "<toolCallId:1>"
+    │           }
+    ├── ai-sdk-code-mode-wrapped-concurrent-operation
+    │   metadata: {
+    │     "operation": "code-mode-wrapped-concurrent",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   ├── codeMode [tool]
+    │   │   input: {
+    │   │     "js": "return await tools.host({value: 4});"
+    │   │   }
+    │   │   output: {
+    │   │     "value": 8
+    │   │   }
+    │   │   metadata: {
+    │   │     "toolCallId": "<toolCallId:1>"
+    │   │   }
+    │   │   └── host [function]
+    │   │       input: {
+    │   │         "value": 4
+    │   │       }
+    │   │       output: {
+    │   │         "value": 8
+    │   │       }
+    │   │       metadata: {
+    │   │         "toolCallId": "<toolCallId:1>"
+    │   │       }
+    │   └── codeMode [tool]
+    │       input: {
+    │         "js": "return await tools.host({value: 5});"
+    │       }
+    │       output: {
+    │         "value": 10
+    │       }
+    │       metadata: {
+    │         "toolCallId": "<toolCallId:1>"
+    │       }
+    │       └── host [function]
+    │           input: {
+    │             "value": 5
+    │           }
+    │           output: {
+    │             "value": 10
+    │           }
+    │           metadata: {
+    │             "toolCallId": "<toolCallId:1>"
+    │           }
+    └── ai-sdk-code-mode-wrapped-direct-operation
+        metadata: {
+          "operation": "code-mode-wrapped-direct",
+          "testRunId": "<run:1>"
+        }
+        └── codeMode [tool]
+            input: {
+              "js": "return 42;"
+            }
+            output: 42

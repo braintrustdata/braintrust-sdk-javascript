@@ -1,4 +1,4 @@
-/** The execution surface of @ai-sdk/code-mode 1.x. */
+/** The execution surface of @ai-sdk/code-mode 1.x and 2.x. */
 export interface AISDKCodeModeExecutionOptions {
   toolCallId?: string;
   [key: string]: unknown;
