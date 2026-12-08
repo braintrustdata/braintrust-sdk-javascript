@@ -49,6 +49,19 @@ describe("ID Generation", () => {
     });
   });
 
+  describe("OTELIDGenerator trace ids", () => {
+    test("are undashed UUIDv7 values carrying the creation time", () => {
+      const before = Date.now();
+      const traceId = new OTELIDGenerator().getTraceId();
+      const after = Date.now();
+
+      expect(traceId).toMatch(/^[0-9a-f]{12}7[0-9a-f]{3}[89ab][0-9a-f]{15}$/);
+      const createdMs = parseInt(traceId.slice(0, 12), 16);
+      expect(createdMs).toBeGreaterThanOrEqual(before);
+      expect(createdMs).toBeLessThanOrEqual(after);
+    });
+  });
+
   describe("getIdGenerator env selection", () => {
     let prevLegacy: string | undefined;
     let prevOtel: string | undefined;
