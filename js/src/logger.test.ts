@@ -27,6 +27,7 @@ import {
   Attachment,
   deepCopyEvent,
   flush,
+  login,
   type InitLoggerOptions,
 } from "./logger/core";
 import { init, ReadonlyExperiment } from "./logger/experiments";
@@ -524,6 +525,20 @@ test("logger and tracing APIs preserve return shapes without implicit flushing",
     expect(flushSpy).toHaveBeenCalledTimes(3);
   } finally {
     _exportsForTestingOnly.clearTestBackgroundLogger();
+    _exportsForTestingOnly.simulateLogoutForTests();
+  }
+});
+
+test("login mismatch error does not include API keys", async () => {
+  try {
+    await _exportsForTestingOnly.simulateLoginForTests();
+
+    await expect(login({ apiKey: "different-api-key" })).rejects.toThrow(
+      new Error(
+        "Re-logging in with different apiKey than original. To force re-login, pass `forceLogin: true`",
+      ),
+    );
+  } finally {
     _exportsForTestingOnly.simulateLogoutForTests();
   }
 });
