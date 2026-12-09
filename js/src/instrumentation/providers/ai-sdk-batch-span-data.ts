@@ -177,11 +177,13 @@ export async function aiSDKBatchInput(
 export function aiSDKBatchOutput(
   item: AISDKBatchItem,
   denyOutputPaths: string[],
+  captureAttachments?: boolean,
 ): unknown {
   if (item.type === "image") {
     return processAISDKGenerateImageOutput(
       { images: item.images },
       denyOutputPaths,
+      captureAttachments,
     );
   }
   const output = processAISDKOutput(
@@ -191,6 +193,7 @@ export function aiSDKBatchOutput(
       finishReason: item.finishReason,
     },
     denyOutputPaths,
+    captureAttachments,
   );
   const message = batchMessages([
     {

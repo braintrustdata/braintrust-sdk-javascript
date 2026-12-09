@@ -19,6 +19,7 @@ import {
   inferImageMediaType,
   isEnvFlagEnabled,
 } from "../../wrappers/attachment-utils";
+import { debugLogger } from "../../debug-logger";
 import { runInstrumentation } from "../core/observe-result";
 import {
   convertDataToAttachment,
@@ -33,6 +34,7 @@ export function videoMediaPart(
   mediaType: string,
   readData: () => unknown,
   remote?: string | URL,
+  captureAttachments = _internalCaptureAttachmentsEnabled(),
 ) {
   const url = remote == null ? undefined : new URL(remote);
   const external =
@@ -40,10 +42,15 @@ export function videoMediaPart(
       ? url.origin + url.pathname
       : undefined;
   const image = direction === "USER" && mediaType.startsWith("image/");
+  // Generated videos and non-image references need their own consent flag.
   const capture =
-    _internalCaptureAttachmentsEnabled() &&
+    captureAttachments &&
     (image ||
-      isEnvFlagEnabled(`BRAINTRUST_CAPTURE_${direction}_AUDIO_ATTACHMENTS`));
+      isEnvFlagEnabled(
+        direction === "AGENT"
+          ? "BRAINTRUST_CAPTURE_AGENT_VIDEO_ATTACHMENTS"
+          : "BRAINTRUST_CAPTURE_USER_AUDIO_ATTACHMENTS",
+      ));
   const filename = `file.${getExtensionFromMediaType(mediaType)}`;
   const reference =
     external ??
@@ -117,6 +124,8 @@ export function prepareAISDKVideoInput(params: AISDKVideoParams) {
   };
 }
 
+type VideoContext = { span: string; captureAttachments: boolean };
+
 export async function captureAISDKVideoStart({
   params,
   startTime,
@@ -133,7 +142,14 @@ export async function captureAISDKVideoStart({
         INSTRUMENTATION_NAMES.AI_SDK,
       ),
     );
-    return span === NOOP_SPAN ? undefined : span.export();
+    if (span === NOOP_SPAN) return;
+    // Completion can run under another logger or process, so keep the
+    // attachment setting that applied when the job was submitted.
+    const context: VideoContext = {
+      span: await span.export(),
+      captureAttachments: _internalCaptureAttachmentsEnabled(span),
+    };
+    return JSON.stringify(context);
   })?.catch(() => undefined);
 }
 
@@ -143,7 +159,21 @@ export function captureAISDKVideoCompletion(
 ): void {
   if (result.status === "pending") return;
   runInstrumentation(() => {
-    const span = _internalResumeSpan({ exported: context });
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(context);
+    } catch {}
+    if (
+      !isObject(parsed) ||
+      typeof parsed.span !== "string" ||
+      typeof parsed.captureAttachments !== "boolean"
+    ) {
+      // Never include the serialized context in diagnostics.
+      debugLogger.debug("Invalid AI SDK video trace context");
+      return;
+    }
+    const { captureAttachments } = parsed;
+    const span = _internalResumeSpan({ exported: parsed.span });
     if (result.status === "error") {
       span.log({ error: result.error });
     } else {
@@ -159,6 +189,7 @@ export function captureAISDKVideoCompletion(
                       video.mediaType,
                       () => (video.type === "url" ? undefined : video.data),
                       video.type === "url" ? video.url : undefined,
+                      captureAttachments,
                     ),
                   ],
             ),

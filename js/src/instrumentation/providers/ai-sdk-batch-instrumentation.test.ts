@@ -271,6 +271,7 @@ describe("manual AI SDK batch capture", () => {
     expect(JSON.parse(second!).inputDigest).toHaveLength(64);
     expect(Object.keys(JSON.parse(second!)).sort()).toEqual([
       "batch",
+      "captureAttachments",
       "inputDigest",
       "parent",
       "startTime",
@@ -595,6 +596,48 @@ describe("manual AI SDK batch capture", () => {
       metrics: { tokens: 7, end: expect.any(Number) },
     });
   });
+  it("captures result images with the attachment setting of the submitting logger", async () => {
+    vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+    const disabled = initLogger({
+      projectName: "ai-sdk-batch.test",
+      projectId: "test-project-id",
+      setCurrent: false,
+      autoCaptureAttachments: false,
+    });
+    const imageRequests: AISDKBatchRequest[] = [
+      { id: "img", type: "image", model: "openai/test-image", prompt: "A" },
+    ];
+    const capture = async (legacy: boolean) => {
+      const reference = { ...batch, id: `${batch.id}-${legacy}` };
+      const context = await disabled.traced(() =>
+        startAISDKBatchTrace({ batch: reference, requests: imageRequests }),
+      );
+      const { captureAttachments: _, ...withoutSetting } = JSON.parse(context!);
+      // Complete outside the submitting logger's span.
+      await completeAISDKBatchTrace({
+        batch: reference,
+        requests: imageRequests,
+        context: legacy ? JSON.stringify(withoutSetting) : context,
+        status: { status: "completed" },
+        results: [
+          {
+            id: "img",
+            type: "image",
+            status: "succeeded",
+            images: [{ base64: "aGVsbG8=", mediaType: "image/png" }],
+          },
+        ],
+      });
+      const rows = (await background.drain()) as TestRow[];
+      return JSON.stringify(
+        rows.find((row) => row.metadata?.request_id === "img"),
+      );
+    };
+    expect(await capture(false)).not.toContain("braintrust_attachment");
+    // Contexts from SDK versions without the setting use the completing caller's.
+    expect(await capture(true)).toContain("braintrust_attachment");
+  });
+
   it("skips unsupported inputs and disabled capture", async () => {
     expect(
       await startAISDKBatchTrace({

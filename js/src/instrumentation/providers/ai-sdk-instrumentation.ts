@@ -5105,6 +5105,7 @@ export function processAISDKOutput(
 export function processAISDKGenerateImageOutput(
   output: AISDKResult,
   denyOutputPaths: string[],
+  captureAttachments = _internalCaptureAttachmentsEnabled(),
 ): Record<string, unknown> | AISDKResult {
   if (!output || typeof output !== "object") {
     return output;
@@ -5138,7 +5139,9 @@ export function processAISDKGenerateImageOutput(
   ) as Record<string, unknown>;
   if (generatedFiles.length > 0) {
     const images = generatedFiles
-      .map((file, index) => convertAISDKGeneratedFileToAttachment(file, index))
+      .map((file, index) =>
+        convertAISDKGeneratedFileToAttachment(file, index, captureAttachments),
+      )
       .filter((image) => image !== undefined);
     if (images.length) {
       // `omit` deep-copies, so only copy the images when a deny path targets
@@ -5157,12 +5160,13 @@ export function processAISDKGenerateImageOutput(
 function convertAISDKGeneratedFileToAttachment(
   file: unknown,
   index: number,
+  captureAttachments: boolean,
 ): unknown {
   if (!file || typeof file !== "object") {
     return file;
   }
 
-  if (!_internalCaptureAttachmentsEnabled()) return undefined;
+  if (!captureAttachments) return undefined;
 
   const generatedFile = file as AISDKGeneratedFile & Record<string, unknown>;
   const generatedMediaType = safeSerializableFieldRead(

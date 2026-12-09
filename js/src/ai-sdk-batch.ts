@@ -12,7 +12,8 @@ import type {
  * Persist the returned opaque context alongside the batch reference and original
  * requests. Pass them to `completeAISDKBatchTrace` after collecting the results,
  * including in another process. Flush the logger before handing off the work.
- * The context contains routing and an input-identity digest, not prompts or keys.
+ * The context contains routing, an input-identity digest, and the attachment
+ * capture setting at submission, not prompts or keys.
  * Treat it as trusted application state. Returns undefined if capture is disabled
  * or the supplied data is unsupported.
  */
@@ -37,6 +38,7 @@ export function startAISDKBatchTrace(
  *
  * Without context, captures inputs and results together under the current parent.
  * Original request IDs/models must match the context when one is supplied.
+ * Result attachments follow the capture setting saved in the context.
  * Verify webhook signatures in application code; a webhook is not trace context.
  */
 export function completeAISDKBatchTrace(

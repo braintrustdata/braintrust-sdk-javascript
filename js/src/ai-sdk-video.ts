@@ -30,7 +30,9 @@ export function startAISDKVideoTrace(
  * Pass the trusted context saved at submission and the result returned by
  * `experimental_getVideoStatus`. A pending result leaves the span open.
  * A completed or failed result finishes the same span, including in another
- * process. An optional endTime specifies the Unix timestamp in seconds.
+ * process. Attachment capture follows the setting that applied at submission,
+ * and generated video bytes also require BRAINTRUST_CAPTURE_AGENT_VIDEO_ATTACHMENTS.
+ * An optional endTime specifies the Unix timestamp in seconds.
  */
 export function completeAISDKVideoTrace(
   args: CompleteAISDKVideoTraceArgs,

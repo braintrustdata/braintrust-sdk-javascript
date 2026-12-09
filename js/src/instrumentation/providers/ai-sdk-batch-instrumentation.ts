@@ -5,6 +5,7 @@ import { debugLogger } from "../../debug-logger";
 import {
   _internalStartSpanWithInitialMerge,
   _internalStartSpanWithInitialMergeAndParentSpanIds,
+  _internalCaptureAttachmentsEnabled,
   getSpanParentObject,
   NOOP_SPAN,
   withCurrent,
@@ -37,6 +38,11 @@ type BatchContext = {
   parent: string;
   startTime: number;
   inputDigest: string;
+  /**
+   * Attachment setting at submission. Contexts from SDK versions before this
+   * field use the setting of the code that completes the batch.
+   */
+  captureAttachments?: boolean;
 };
 type BatchRequestIdentity = {
   rowId: string;
@@ -170,7 +176,9 @@ async function batchContext(
         typeof value.parent !== "string" ||
         typeof value.startTime !== "number" ||
         !Number.isFinite(value.startTime) ||
-        value.startTime < 0
+        value.startTime < 0 ||
+        (value.captureAttachments !== undefined &&
+          typeof value.captureAttachments !== "boolean")
       ) {
         throw new Error("Invalid batch context");
       }
@@ -184,6 +192,7 @@ async function batchContext(
         }).toStr(),
         startTime: value.startTime,
         inputDigest,
+        captureAttachments: value.captureAttachments,
       };
     } catch {
       // Never include untrusted serialized context in diagnostics.
@@ -212,6 +221,7 @@ async function batchContext(
           ? createdAt
           : getCurrentUnixTimestamp(),
     inputDigest,
+    captureAttachments: _internalCaptureAttachmentsEnabled(parent),
   };
 }
 
@@ -346,6 +356,7 @@ export async function captureAISDKBatchCompletion(
           output: aiSDKBatchOutput(
             item,
             args.denyOutputPaths ?? denyOutputPaths,
+            context.captureAttachments,
           ),
           metrics: extractTokenMetrics({
             usage: item.usage,

@@ -28,6 +28,7 @@ beforeEach(async () => {
   vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "");
   vi.stubEnv("BRAINTRUST_CAPTURE_USER_AUDIO_ATTACHMENTS", "");
   vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", "");
+  vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_VIDEO_ATTACHMENTS", "");
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -1058,6 +1059,51 @@ test("finishes an explicitly captured video job on its original span", async () 
   expect(JSON.stringify(spans)).not.toContain("secret");
 });
 
+test("completes video capture with the attachment setting of the submitting logger", async () => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_VIDEO_ATTACHMENTS", "true");
+  const result = {
+    status: "completed",
+    videos: [
+      { type: "binary", mediaType: "video/mp4", data: new Uint8Array([1]) },
+    ],
+  } as const;
+  const complete = async (logger?: ReturnType<typeof initLogger>) => {
+    const start = () =>
+      startAISDKVideoTrace({ params: { model: "video/model", prompt: "A" } });
+    const context = await (logger ? logger.traced(start) : start());
+    // Complete outside the submitting logger's span.
+    await completeAISDKVideoTrace({
+      context: context!,
+      result: { ...result, videos: [...result.videos] },
+    });
+    const spans = (await backgroundLogger.drain()) as any[];
+    return spans.find((span) => span.span_attributes.name === "generateVideo")
+      .output.content[0].file.file_data;
+  };
+  expect(
+    await complete(
+      initLogger({
+        projectName: "ai-sdk-audio.test.ts",
+        projectId: "test-project-id",
+        setCurrent: false,
+        autoCaptureAttachments: false,
+      }),
+    ),
+  ).toBe("<omitted>");
+  expect(await complete()).toMatchObject({
+    reference: { type: "braintrust_attachment", content_type: "video/mp4" },
+  });
+});
+
+test("ignores invalid video contexts", async () => {
+  await completeAISDKVideoTrace({
+    context: "not a context",
+    result: { status: "error", error: "failed" },
+  });
+  expect(await backgroundLogger.drain()).toHaveLength(0);
+});
+
 test("returns no video context when the span cannot be exported", async () => {
   vi.spyOn(SpanImpl.prototype, "export").mockRejectedValueOnce(
     new Error("export failed"),
@@ -1133,4 +1179,25 @@ test("traces video generation for direct and job models", async () => {
         ],
       },
     });
+});
+
+test.each([
+  ["BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", false],
+  ["BRAINTRUST_CAPTURE_AGENT_VIDEO_ATTACHMENTS", true],
+])("generated video capture with %s: %s", async (flag, captured) => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  vi.stubEnv(flag, "true");
+  const ai = wrapAISDK({
+    experimental_generateVideo: async (_params: object) => ({
+      videos: [{ mediaType: "video/mp4", uint8Array: new Uint8Array([1]) }],
+    }),
+  });
+  await ai.experimental_generateVideo({ model: "video/model", prompt: "A" });
+  const [span] = (await backgroundLogger.drain()) as any[];
+  const fileData = span.output.content[0].file.file_data;
+  if (captured)
+    expect(fileData).toMatchObject({
+      reference: { type: "braintrust_attachment", content_type: "video/mp4" },
+    });
+  else expect(fileData).toBe("<omitted>");
 });
