@@ -25,8 +25,8 @@
   },
   "dependencies": {
     "tinyrainbow": "3.1.0",
-    "vitest": "4.1.11",
-    "vitest-evals": "0.13.1",
+    "vitest": "5.0.3",
+    "vitest-evals": "0.19.0",
     "vitest-v2": "npm:vitest@2.1.9",
     "vitest-v2-latest": "npm:vitest@2.1.9",
     "vitest-v3": "npm:vitest@3.2.4",

@@ -36,19 +36,36 @@ span_tree:
         }
       },
       "session": {
-        "messages": [
+        "events": [
           {
             "content": "Refund invoice inv_123",
-            "role": "user"
+            "role": "user",
+            "type": "message"
+          },
+          {
+            "arguments": {
+              "invoiceId": "inv_123"
+            },
+            "id": "<span:1>",
+            "name": "lookupInvoice",
+            "type": "tool_call"
+          },
+          {
+            "content": {
+              "refundable": true
+            },
+            "toolCallId": "<span:1>",
+            "type": "tool_result"
           },
           {
             "content": "Invoice inv_123 is refundable and the refund is approved.",
-            "role": "assistant"
+            "role": "assistant",
+            "type": "message"
           }
         ]
       },
       "status": "passed",
-      "testId": "-2057137040_0_0",
+      "testId": "718787984_0_0",
       "thresholdFailed": false
     }
     metrics: {

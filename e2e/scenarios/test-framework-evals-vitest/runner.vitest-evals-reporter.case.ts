@@ -21,9 +21,21 @@ const refundHarness = createHarness<string, RefundOutput>({
       scenario,
       testRunId,
     },
-    messages: [
-      { role: "user", content: input },
+    events: [
+      { type: "message", role: "user", content: input },
       {
+        type: "tool_call",
+        id: "invoice-lookup",
+        name: "lookupInvoice",
+        arguments: { invoiceId: "inv_123" },
+      },
+      {
+        type: "tool_result",
+        toolCallId: "invoice-lookup",
+        content: { refundable: true },
+      },
+      {
+        type: "message",
         role: "assistant",
         content: "Invoice inv_123 is refundable and the refund is approved.",
       },
@@ -32,13 +44,6 @@ const refundHarness = createHarness<string, RefundOutput>({
       message: "Invoice inv_123 is refundable and the refund is approved.",
       status: "approved",
     },
-    toolCalls: [
-      {
-        name: "lookupInvoice",
-        arguments: { invoiceId: "inv_123" },
-        result: { refundable: true },
-      },
-    ],
     traces: [
       {
         id: "refund-trace",
