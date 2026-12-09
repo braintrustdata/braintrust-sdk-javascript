@@ -75,7 +75,7 @@
                       "mcp__calculator__calculator"
                     ],
                     "query": "select:mcp__calculator__calculator",
-                    "total_deferred_tools": 78
+                    "total_deferred_tools": 0
                   },
                   "metadata": {
                     "claude_agent_sdk.cwd": "<repo>/e2e/scenarios/claude-agent-sdk-instrumentation/",
@@ -562,7 +562,7 @@
                               "mcp__calculator__calculator"
                             ],
                             "query": "select:mcp__calculator__calculator",
-                            "total_deferred_tools": 78
+                            "total_deferred_tools": 0
                           },
                           "metadata": {
                             "claude_agent_sdk.cwd": "<repo>/e2e/scenarios/claude-agent-sdk-instrumentation/",
@@ -1260,7 +1260,7 @@
                       "mcp__calculator__calculator"
                     ],
                     "query": "select:mcp__calculator__calculator",
-                    "total_deferred_tools": 78
+                    "total_deferred_tools": 0
                   },
                   "metadata": {
                     "claude_agent_sdk.cwd": "<repo>/e2e/scenarios/claude-agent-sdk-instrumentation/",

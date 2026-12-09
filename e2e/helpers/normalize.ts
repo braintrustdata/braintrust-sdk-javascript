@@ -75,6 +75,7 @@ const ZERO_NUMBER_KEYS = new Set([
   "duration",
   "github_copilot.context_window.current",
   "time_to_first_token",
+  "total_deferred_tools", // ToolSearch counts the tools available on the host.
   "wall_time_seconds",
 ]);
 const XACT_VERSION_KEYS = new Set([
