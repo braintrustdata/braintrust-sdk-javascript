@@ -107,7 +107,7 @@ export function registerTanStackAIInstrumentation(): void {
  * Trace one chat() call. A root span covers the whole run, the injected
  * middleware adds one span per model call, and wrapped tools add tool spans.
  */
-export function traceTanStackAIChat(
+function traceTanStackAIChat(
   call: (options: TanStackAIChatOptions) => TanStackAIChatResult,
   options: TanStackAIChatOptions,
 ): TanStackAIChatResult {
