@@ -1,6 +1,6 @@
 {
   "name": "@braintrust/otel",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "SDK for integrating Braintrust with OpenTelemetry",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
