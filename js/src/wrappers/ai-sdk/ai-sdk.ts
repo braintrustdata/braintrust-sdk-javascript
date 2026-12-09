@@ -7,7 +7,14 @@ import {
   codeModeChannels,
   BRAINTRUST_WRAPPED_AI_SDK_MODEL,
   harnessAgentChannels,
+  workflowAgentChannels,
 } from "../../instrumentation/providers/ai-sdk-interceptors";
+import type {
+  ChannelSpec,
+  InvocationChannel,
+} from "../../instrumentation/core/interceptor-definitions";
+import type { AISDKChannelContext } from "../../instrumentation/providers/ai-sdk-interceptors";
+import type { AISDKRealtimeSession } from "../../vendor-sdk-types/ai-sdk-common";
 import type {
   AISDK,
   AISDKAgentClass,
@@ -20,8 +27,6 @@ import type {
   AISDKGenerateFunction,
   AISDKGenerateImageFunction,
   AISDKGenerateImageParams,
-  AISDKGenerateSpeechParams,
-  AISDKTranscribeParams,
   AISDKHarnessAgentCallParams,
   AISDKHarnessAgentCreateSessionFunction,
   AISDKHarnessAgentGenerateFunction,
@@ -56,6 +61,33 @@ type AISDKNamespaceObject = Record<PropertyKey, unknown>;
 type SupportedAISDKLanguageModel = AISDKLanguageModel & {
   doGenerate: NonNullable<AISDKLanguageModel["doGenerate"]>;
 };
+
+function wrapAISDKOperation<Params extends object, Result>(
+  operation: ((params: Params) => Result) | undefined,
+  channel: InvocationChannel<
+    ChannelSpec<[Params], Result, AISDKChannelContext, never>
+  >,
+  options: WrapAISDKOptions,
+  aiSDK: AISDK,
+) {
+  if (typeof operation !== "function") return operation;
+  const target = operation;
+  return function (this: unknown, allParams: Params & SpanInfo) {
+    let params: Params = allParams;
+    let span_info: SpanInfo["span_info"];
+    if ("span_info" in allParams) {
+      const { span_info: info, ...rest } = allParams;
+      span_info = info;
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      params = rest as Params;
+    }
+    return channel.invoke(target, this, [params], {
+      aiSDK,
+      denyOutputPaths: options.denyOutputPaths,
+      span_info,
+    });
+  };
+}
 
 /**
  * Detects if an object is an ES module namespace (ModuleRecord).
@@ -200,54 +232,59 @@ export function wrapAISDK<T>(aiSDK: T, options: WrapAISDKOptions = {}): T {
               }
             : original;
         }
+        case "experimental_generateVideo":
+          return wrapAISDKOperation(
+            typedAISDK[prop],
+            aiSDKChannels.generateVideo,
+            options,
+            typedAISDK,
+          );
+        case "experimental_streamSpeech":
+          return wrapAISDKOperation(
+            typedAISDK[prop],
+            aiSDKChannels.streamSpeech,
+            options,
+            typedAISDK,
+          );
+        case "streamTranscription":
+        case "experimental_streamTranscribe":
+          return wrapAISDKOperation(
+            typedAISDK[prop],
+            aiSDKChannels.streamTranscription,
+            options,
+            typedAISDK,
+          );
+        case "streamSpeechTranslation":
+        case "experimental_streamTranslate":
+          return wrapAISDKOperation(
+            typedAISDK[prop],
+            aiSDKChannels.streamSpeechTranslation,
+            options,
+            typedAISDK,
+          );
+        case "experimental_streamTextLowMemory":
+          return wrapAISDKOperation(
+            typedAISDK[prop],
+            aiSDKChannels.streamTextLowMemory,
+            options,
+            typedAISDK,
+          );
         case "generateSpeech":
-        case "experimental_generateSpeech": {
-          const operation = typedAISDK[prop];
-          return typeof operation === "function"
-            ? function (
-                this: unknown,
-                allParams: AISDKGenerateSpeechParams & SpanInfo,
-              ) {
-                let params = allParams;
-                let span_info: SpanInfo["span_info"];
-                if ("span_info" in allParams) {
-                  const { span_info: info, ...rest } = allParams;
-                  span_info = info;
-                  params = rest;
-                }
-                return aiSDKChannels.generateSpeech.invoke(
-                  operation,
-                  this,
-                  [params],
-                  { denyOutputPaths: options.denyOutputPaths, span_info },
-                );
-              }
-            : original;
-        }
+        case "experimental_generateSpeech":
+          return wrapAISDKOperation(
+            typedAISDK[prop],
+            aiSDKChannels.generateSpeech,
+            options,
+            typedAISDK,
+          );
         case "transcribe":
-        case "experimental_transcribe": {
-          const operation = typedAISDK[prop];
-          return typeof operation === "function"
-            ? function (
-                this: unknown,
-                allParams: AISDKTranscribeParams & SpanInfo,
-              ) {
-                let params = allParams;
-                let span_info: SpanInfo["span_info"];
-                if ("span_info" in allParams) {
-                  const { span_info: info, ...rest } = allParams;
-                  span_info = info;
-                  params = rest;
-                }
-                return aiSDKChannels.transcribe.invoke(
-                  operation,
-                  this,
-                  [params],
-                  { denyOutputPaths: options.denyOutputPaths, span_info },
-                );
-              }
-            : original;
-        }
+        case "experimental_transcribe":
+          return wrapAISDKOperation(
+            typedAISDK[prop],
+            aiSDKChannels.transcribe,
+            options,
+            typedAISDK,
+          );
         case "generateText":
           return wrapGenerateText(typedAISDK.generateText, options, typedAISDK);
         case "generateImage":
@@ -277,6 +314,64 @@ export function wrapAISDK<T>(aiSDK: T, options: WrapAISDKOptions = {}): T {
           return typedAISDK.rerank
             ? wrapRerank(typedAISDK.rerank, options, typedAISDK)
             : typedAISDK.rerank;
+        case "experimental_createSteering": {
+          const create = typedAISDK.experimental_createSteering;
+          if (!create) return original;
+          return function (this: unknown) {
+            const steering = create.call(this);
+            for (const name of ["steer", "queue"] as const) {
+              const method = steering[name];
+              steering[name] = function (...args) {
+                return aiSDKChannels[name].invoke(method, this, args, {});
+              };
+            }
+            return steering;
+          };
+        }
+        case "Experimental_AbstractRealtimeSession":
+          if (typeof original !== "function") return original;
+          return new Proxy(original, {
+            construct(target, args, newTarget) {
+              const session = Reflect.construct(
+                target,
+                args,
+                newTarget,
+              ) as AISDKRealtimeSession;
+              const { connect, disconnect } = session;
+              Object.defineProperties(session, {
+                connect: {
+                  configurable: true,
+                  writable: true,
+                  value: function (
+                    this: AISDKRealtimeSession,
+                    ...connectArgs: Parameters<typeof connect>
+                  ) {
+                    return aiSDKChannels.realtimeConnect.invoke(
+                      connect,
+                      this,
+                      connectArgs,
+                      options.denyOutputPaths
+                        ? { denyOutputPaths: options.denyOutputPaths }
+                        : {},
+                    );
+                  },
+                },
+                disconnect: {
+                  configurable: true,
+                  writable: true,
+                  value: function (this: AISDKRealtimeSession) {
+                    return aiSDKChannels.realtimeDisconnect.invoke(
+                      disconnect,
+                      this,
+                      [],
+                      {},
+                    );
+                  },
+                },
+              });
+              return session;
+            },
+          });
         case "Agent":
         case "Experimental_Agent":
         case "ToolLoopAgent":
@@ -395,6 +490,16 @@ export const wrapAgentClass = (
 
           if (harnessAgent && typeof original === "function") {
             switch (prop) {
+              case "experimental_steer": {
+                const steer = harnessAgent.experimental_steer!;
+                return (...args: Parameters<typeof steer>) =>
+                  harnessAgentChannels.steer.invoke(
+                    steer,
+                    harnessAgent,
+                    args,
+                    {},
+                  );
+              }
               case "createSession":
                 return wrapHarnessAgentCreateSession(
                   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
@@ -436,11 +541,17 @@ export const wrapAgentClass = (
             }
           }
 
-          if (
-            prop === "generate" &&
-            typeof original === "function" &&
-            instanceTarget.constructor.name !== "WorkflowAgent"
-          ) {
+          if (prop === "generate" && typeof original === "function") {
+            if (instanceTarget.constructor.name === "WorkflowAgent") {
+              const generate = original.bind(instanceTarget);
+              return (params: AISDKCallParams) =>
+                workflowAgentChannels.generate.invoke(
+                  generate,
+                  instanceTarget,
+                  [params],
+                  { denyOutputPaths: options.denyOutputPaths },
+                );
+            }
             return wrapAgentGenerate(original, instanceTarget, options);
           }
 
@@ -584,7 +695,7 @@ function streamChannelForAgent(agentName: string) {
   }
 
   if (agentName === "WorkflowAgent") {
-    return aiSDKChannels.workflowAgentStream;
+    return workflowAgentChannels.stream;
   }
 
   return aiSDKChannels.agentStream;
@@ -815,7 +926,7 @@ const makeStreamWrapper = (
     | typeof harnessAgentChannels.stream
     | typeof harnessAgentChannels.continueStream
     | typeof aiSDKChannels.toolLoopAgentStream
-    | typeof aiSDKChannels.workflowAgentStream,
+    | typeof workflowAgentChannels.stream,
   name: string,
   streamText: AISDKStreamFunction | AISDKHarnessAgentStreamFunction,
   contextOptions: {

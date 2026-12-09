@@ -9,6 +9,7 @@ import {
 } from "vite-plus/test";
 import { _exportsForTestingOnly } from "../../logger/testing";
 import {
+  _internalGetGlobalState,
   Attachment,
   currentSpan,
   initLogger,
@@ -77,6 +78,28 @@ describe("braintrustAISDKTelemetry", () => {
       expect(await backgroundLogger.drain()).toHaveLength(1);
     },
   );
+
+  it("does not duplicate model and tool spans inside a wrapped stream", async () => {
+    const telemetry = braintrustAISDKTelemetry();
+    const event = {
+      callId: "wrapped-stream",
+      operationId: "ai.streamText",
+      provider: "openai",
+      modelId: "test-model",
+    };
+    const toolCall = { toolCallId: "tool-1", toolName: "lookup", input: {} };
+    await runWithAutoInstrumentationSuppressed(async () => {
+      telemetry.onStart(event);
+      telemetry.onStepStart({ ...event, stepNumber: 0 });
+      telemetry.onLanguageModelCallStart(event);
+      await Promise.resolve();
+      telemetry.onLanguageModelCallEnd({ ...event, text: "Hello" });
+      telemetry.onToolExecutionStart({ ...event, toolCall });
+      telemetry.onToolExecutionEnd({ ...event, toolCall, output: "done" });
+      telemetry.onEnd(event);
+    });
+    expect(await backgroundLogger.drain()).toEqual([]);
+  });
 
   it.each(["generateText", "streamText", "generateObject"])(
     "captures %s tiers with content capture disabled and resets them between steps",
@@ -1110,6 +1133,121 @@ describe("braintrustAISDKTelemetry", () => {
       expect(JSON.stringify(spans)).not.toContain("user@example.com");
     },
   );
+
+  it("parents live durable model calls to the root completed by a separate integration", async () => {
+    vi.stubEnv("BRAINTRUST_API_KEY", "unit-test-key");
+    const start = {
+      callId: "durable-run",
+      operationId: "ai.workflowAgent.stream",
+      prompt: "Hello",
+    };
+    const run =
+      await braintrustAISDKTelemetry().experimental_durable.captureContext(
+        start,
+      );
+    expect(run).toBeDefined();
+    const live = braintrustAISDKTelemetry();
+    live.onLanguageModelCallStart({
+      ...start,
+      durableContext: { run, phase: "live" },
+    });
+    live.onLanguageModelCallEnd({
+      ...start,
+      content: [{ type: "text", text: "Hello" }],
+    });
+    const replay = braintrustAISDKTelemetry();
+    replay.onStart({
+      ...start,
+      timestamp: 10000,
+      durableContext: { run, phase: "replay" },
+    });
+    const toolCall = { toolCallId: "lookup-1", toolName: "lookup", input: {} };
+    replay.onToolExecutionStart({ ...start, toolCall, timestamp: 12000 });
+    replay.onToolExecutionEnd({
+      ...start,
+      toolCall,
+      output: "done",
+      timestamp: 14000,
+    });
+    replay.onEnd({ ...start, timestamp: 16000 });
+    const spans = await backgroundLogger.drain();
+    expect(spans).toHaveLength(3);
+    expect(spans).toContainEqual(
+      expect.objectContaining({
+        span_parents: [run.rootSpanId],
+        metrics: expect.objectContaining({ start: 12, end: 14 }),
+      }),
+    );
+    expect(
+      spans.find(
+        (span) => "span_id" in span && span.span_id === run.rootSpanId,
+      ),
+    ).toMatchObject({ metrics: { start: 10, end: 16 } });
+    expect(
+      spans.find(
+        (span) => "span_id" in span && span.span_id !== run.rootSpanId,
+      ),
+    ).toMatchObject({
+      root_span_id: run.traceId,
+      span_parents: [run.rootSpanId],
+      metrics: { end: expect.any(Number) },
+    });
+  });
+
+  it("uses a wrapper-owned WorkflowAgent span as the durable root", async () => {
+    vi.stubEnv("BRAINTRUST_API_KEY", "unit-test-key");
+    const start = {
+      callId: "durable-wrapped-run",
+      operationId: "ai.workflowAgent.stream",
+      prompt: "Hello",
+    };
+    const wrapperSpan = startSpan({ name: "WorkflowAgent.stream" });
+    registerWorkflowAgentWrapperSpan(wrapperSpan);
+    try {
+      await withCurrent(wrapperSpan, async () => {
+        const telemetry = braintrustAISDKTelemetry();
+        const run = await telemetry.experimental_durable.captureContext(start);
+        expect(run).toMatchObject({ rootSpanId: wrapperSpan.spanId });
+        telemetry.onLanguageModelCallStart({
+          ...start,
+          durableContext: { run, phase: "live" },
+        });
+        telemetry.onLanguageModelCallEnd({
+          ...start,
+          content: [{ type: "text", text: "Hello" }],
+        });
+        telemetry.onStart({
+          ...start,
+          timestamp: 10000,
+          durableContext: { run, phase: "replay" },
+        });
+        telemetry.onEnd({ ...start, timestamp: 16000 });
+      });
+    } finally {
+      unregisterWorkflowAgentWrapperSpan(wrapperSpan);
+      wrapperSpan.end();
+    }
+    const spans = (await backgroundLogger.drain()) as Array<
+      Record<string, any>
+    >;
+    expect(spans).toHaveLength(2);
+    expect(
+      spans.find((span) => span.span_id !== wrapperSpan.spanId),
+    ).toMatchObject({ span_parents: [wrapperSpan.spanId] });
+  });
+
+  it("stays a non-durable integration without a signing key", () => {
+    const state = _internalGetGlobalState();
+    const secret = vi
+      .spyOn(state, "_internalGetTraceContextSigningSecret")
+      .mockReturnValue(undefined);
+    try {
+      expect(braintrustAISDKTelemetry().experimental_durable).toBeUndefined();
+    } finally {
+      secret.mockRestore();
+    }
+    expect(braintrustAISDKTelemetry().experimental_durable).toBeDefined();
+  });
 
   it("normalizes WorkflowAgent stream operation names", async () => {
     const telemetry = braintrustAISDKTelemetry();

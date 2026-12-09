@@ -49,6 +49,81 @@ const scenarios = await Promise.all(
   })),
 );
 
+type HarnessScenarioHarness = Parameters<
+  Parameters<typeof withScenarioHarness>[0]
+>[0];
+
+async function runHarnessScenario(
+  harness: HarnessScenarioHarness,
+  mode: "wrapped" | "auto-hook",
+  scenario: {
+    codexDependencyName: string;
+    dependencyName: string;
+    variantKey: string;
+  },
+  extraEnv: Record<string, string> = {},
+) {
+  const runContext = { variantKey: scenario.variantKey, originalScenarioDir };
+  const env = {
+    // An ambient gateway key must not bypass the OpenAI cassette.
+    AI_GATEWAY_API_KEY: "unused-harness-e2e-gateway-key",
+    AI_SDK_HARNESS_CODEX_PACKAGE_NAME: scenario.codexDependencyName,
+    AI_SDK_HARNESS_PACKAGE_NAME: scenario.dependencyName,
+    ...extraEnv,
+  };
+  if (mode === "wrapped") {
+    await harness.runScenarioDir({
+      entry: "scenario.ts",
+      env,
+      runContext,
+      scenarioDir,
+      timeoutMs: TIMEOUT_MS,
+    });
+  } else {
+    await harness.runNodeScenarioDir({
+      entry: "scenario.mjs",
+      env,
+      nodeArgs: ["--import", "braintrust/hook.mjs"],
+      runContext,
+      scenarioDir,
+      timeoutMs: TIMEOUT_MS,
+    });
+  }
+}
+
+// Fields that a Codex turn reports at different lifecycle points.
+const omittedKeys = [
+  "callId",
+  "content",
+  "responseMessages",
+  "steps",
+  "text",
+  "toolCalls",
+  "toolResults",
+];
+
+// HarnessAgent.experimental_steer was added in @ai-sdk/harness 1.0.78.
+const steerScenarios = await Promise.all(
+  [
+    {
+      codexDependencyName: "ai-sdk-harness-codex-v1",
+      dependencyName: "ai-sdk-harness-v1-steer",
+      variantKey: "ai-sdk-harness-v1-steer",
+    },
+    {
+      codexDependencyName: "ai-sdk-harness-codex-v1",
+      dependencyName: "ai-sdk-harness-v1-latest",
+      variantKey: "ai-sdk-harness-v1-latest-steer",
+    },
+  ].map(async (scenario) => ({
+    ...scenario,
+    version: await readInstalledPackageVersion(
+      scenarioDir,
+      scenario.dependencyName,
+    ),
+  })),
+);
+
 describe("HarnessAgent instrumentation variants", () => {
   test(
     "preserves a turn across a real subprocess handoff",
@@ -161,34 +236,7 @@ describe("HarnessAgent instrumentation variants", () => {
         for (const mode of ["wrapped", "auto-hook"] as const) {
           test(mode, { timeout: TIMEOUT_MS }, async () => {
             await withScenarioHarness(async (harness) => {
-              const runContext = {
-                variantKey: scenario.variantKey,
-                originalScenarioDir,
-              };
-              const env = {
-                // An ambient gateway key must not bypass the OpenAI cassette.
-                AI_GATEWAY_API_KEY: "unused-harness-e2e-gateway-key",
-                AI_SDK_HARNESS_CODEX_PACKAGE_NAME: scenario.codexDependencyName,
-                AI_SDK_HARNESS_PACKAGE_NAME: scenario.dependencyName,
-              };
-              if (mode === "wrapped") {
-                await harness.runScenarioDir({
-                  entry: "scenario.ts",
-                  env,
-                  runContext,
-                  scenarioDir,
-                  timeoutMs: TIMEOUT_MS,
-                });
-              } else {
-                await harness.runNodeScenarioDir({
-                  entry: "scenario.mjs",
-                  env,
-                  nodeArgs: ["--import", "braintrust/hook.mjs"],
-                  runContext,
-                  scenarioDir,
-                  timeoutMs: TIMEOUT_MS,
-                });
-              }
+              await runHarnessScenario(harness, mode, scenario);
 
               const events = harness.events();
               const turns = turnNames.flatMap((name) =>
@@ -360,17 +408,51 @@ describe("HarnessAgent instrumentation variants", () => {
                     // These fields can be split across either side of a
                     // suspended Codex turn. The trace hierarchy and model
                     // ordering remain stable and are snapshot-tested.
-                    omittedKeys: [
-                      "callId",
-                      "content",
-                      "responseMessages",
-                      "steps",
-                      "text",
-                      "toolCalls",
-                      "toolResults",
-                    ],
+                    omittedKeys,
                   },
                 },
+              );
+            });
+          });
+        }
+      },
+    );
+  }
+
+  for (const scenario of steerScenarios) {
+    describe(
+      `@ai-sdk/harness ${scenario.version} steering`,
+      { concurrent: false },
+      () => {
+        for (const mode of ["wrapped", "auto-hook"] as const) {
+          test(mode, { timeout: TIMEOUT_MS }, async () => {
+            await withScenarioHarness(async (harness) => {
+              await runHarnessScenario(harness, mode, scenario, {
+                AI_SDK_HARNESS_SCENARIO: "steer",
+              });
+              const events = harness.events();
+              const [turn, ...otherTurns] = findAllSpans(
+                events,
+                "HarnessAgent.generate",
+              );
+              expect(otherTurns).toHaveLength(0);
+              expect(turn?.span.ended).toBe(true);
+              const steers = findAllSpans(events, "HarnessAgent.steer");
+              expect(steers).toHaveLength(1);
+              expect(steers[0]).toMatchObject({
+                input: "After the command finishes, reply exactly STEERED.",
+                metadata: { sessionId: "steered-harness-session" },
+              });
+              expect(steers[0]?.span.type).toBe("function");
+              expect(steers[0]?.span.parentIds).toEqual([turn?.span.id]);
+              expect(steers[0]?.span.ended).toBe(true);
+              await matchSpanTreeSnapshot(
+                events.filter((event) => event.span.name !== "bash"),
+                resolveFileSnapshotPath(
+                  import.meta.url,
+                  `${scenario.variantKey}-${mode}.span-tree.json`,
+                ),
+                { normalize: { omittedKeys } },
               );
             });
           });

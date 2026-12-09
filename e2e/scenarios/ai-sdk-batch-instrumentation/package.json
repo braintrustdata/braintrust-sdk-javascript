@@ -8,12 +8,18 @@
         "ai-sdk-v7-latest": {
           "package": "ai",
           "range": "7"
+        },
+        "ai-sdk-google-v4-latest": {
+          "package": "@ai-sdk/google",
+          "range": "4"
         }
       }
     }
   },
   "dependencies": {
     "ai-sdk-v7": "npm:ai@7.0.108",
-    "ai-sdk-v7-latest": "npm:ai@7.0.179"
+    "ai-sdk-v7-latest": "npm:ai@7.1.0",
+    "ai-sdk-google-v4": "npm:@ai-sdk/google@4.0.68",
+    "ai-sdk-google-v4-latest": "npm:@ai-sdk/google@4.0.133"
   }
 }

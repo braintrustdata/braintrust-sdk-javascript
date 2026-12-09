@@ -107,7 +107,7 @@ export async function auditCassettes({
 
   // Finish validating the entire input before deleting any artifacts.
   if (clean) {
-    const { createJsonFileStore } = await import("@braintrust/seinfeld");
+    const { createJsonFileStore } = await import("test-cassettes");
     for (const { cassetteDir, variantKey } of unused) {
       await createJsonFileStore({ rootDir: cassetteDir }).delete(variantKey);
     }

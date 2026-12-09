@@ -1,0 +1,114 @@
+{
+  "entries": [
+    {
+      "callIndex": 0,
+      "id": "c600a5ae45b4a325",
+      "matchKey": "POST generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:batchGenerateContent",
+      "recordedAt": "2026-12-07T19:59:22.962Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "batch": {
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "inputConfig": {
+                "requests": {
+                  "requests": [
+                    {
+                      "metadata": {
+                        "key": "one"
+                      },
+                      "request": {
+                        "contents": [
+                          {
+                            "parts": [
+                              {
+                                "text": "A single flat red circle on a white background."
+                              }
+                            ],
+                            "role": "user"
+                          }
+                        ],
+                        "generationConfig": {
+                          "imageConfig": {
+                            "aspectRatio": "1:1"
+                          },
+                          "responseModalities": ["IMAGE"]
+                        }
+                      }
+                    },
+                    {
+                      "metadata": {
+                        "key": "two"
+                      },
+                      "request": {
+                        "contents": [
+                          {
+                            "parts": [
+                              {
+                                "text": "A single flat blue square on a white background."
+                              }
+                            ],
+                            "role": "user"
+                          }
+                        ],
+                        "generationConfig": {
+                          "imageConfig": {
+                            "aspectRatio": "1:1"
+                          },
+                          "responseModalities": ["IMAGE"]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:batchGenerateContent"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "metadata": {
+              "@type": "type.googleapis.com/google.ai.generativelanguage.v1main.GenerateContentBatch",
+              "batchStats": {
+                "pendingRequestCount": "2",
+                "requestCount": "2"
+              },
+              "createTime": "2026-12-07T19:59:19.198292774Z",
+              "displayName": "ai-sdk-batch-mn11TnGS6M5G24z4",
+              "model": "models/gemini-2.5-flash-image",
+              "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g",
+              "state": "BATCH_STATE_PENDING",
+              "updateTime": "2026-12-07T19:59:19.198292774Z"
+            },
+            "name": "batches/fe893eo4tibi6zytufulwii1bln0xunwvc5g"
+          }
+        },
+        "headers": {
+          "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+          "content-encoding": "gzip",
+          "content-type": "application/json; charset=UTF-8",
+          "date": "Mon, 07 Dec 2026 19:59:22 GMT",
+          "server": "scaffolding on HTTPServer2",
+          "server-timing": "gfet4t7; dur=4249",
+          "transfer-encoding": "chunked",
+          "vary": "Origin, X-Origin, Referer",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "x-xss-protection": "0"
+        },
+        "status": 200,
+        "statusText": "OK"
+      }
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-07T19:59:23.022Z"
+  }
+}

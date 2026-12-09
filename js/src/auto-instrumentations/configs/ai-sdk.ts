@@ -3,6 +3,7 @@ import {
   aiSDKChannels,
   codeModeChannels,
   harnessAgentChannels,
+  workflowAgentChannels,
 } from "../../instrumentation/providers/ai-sdk-interceptors";
 
 /**
@@ -17,6 +18,61 @@ import {
  * "orchestrion:ai-sdk:generateText"
  */
 export const aiSDKConfigs: InstrumentationConfig[] = [
+  ...(
+    [
+      ["experimental_generateVideo", aiSDKChannels.generateVideo.channelName],
+      ["streamSpeech", aiSDKChannels.streamSpeech.channelName],
+      ["streamTranscription", aiSDKChannels.streamTranscription.channelName],
+      [
+        "streamSpeechTranslation",
+        aiSDKChannels.streamSpeechTranslation.channelName,
+      ],
+    ] as const
+  ).map(([functionName, channelName]) => ({
+    channelName,
+    module: {
+      name: "ai",
+      versionRange: ">=7.1.0 <8.0.0",
+      filePath: "dist/index.js",
+    },
+    functionQuery: { functionName },
+  })),
+  ...(["generate", "stream"] as const).map((methodName) => ({
+    channelName: workflowAgentChannels[methodName].channelName,
+    module: {
+      name: "@ai-sdk/workflow",
+      versionRange: ">=2.0.0 <3.0.0",
+      filePath: "dist/index.js",
+    },
+    functionQuery: { className: "WorkflowAgent", methodName, index: 0 },
+  })),
+  ...(
+    [
+      ["connect", aiSDKChannels.realtimeConnect.channelName],
+      ["disconnect", aiSDKChannels.realtimeDisconnect.channelName],
+    ] as const
+  ).map(([methodName, channelName]) => ({
+    channelName,
+    module: {
+      name: "ai",
+      versionRange: ">=7.1.0 <8.0.0",
+      filePath: "dist/index.js",
+    },
+    functionQuery: {
+      className: "AbstractRealtimeSession",
+      methodName,
+      index: 0,
+    },
+  })),
+  ...(["steer", "queue"] as const).map((methodName) => ({
+    channelName: aiSDKChannels[methodName].channelName,
+    module: {
+      name: "ai",
+      versionRange: ">=7.1.0 <8.0.0",
+      filePath: "dist/index.js",
+    },
+    functionQuery: { className: "DefaultSteering", methodName, index: 0 },
+  })),
   // Think needs the synchronous invocation boundary to keep its task open
   // until v7's asynchronous telemetry callbacks take over.
   {
@@ -68,6 +124,7 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
   // `./agent` entrypoint. Target the class binding so similarly named getters
   // on stream result classes are not mistaken for agent turn methods.
   ...[
+    ["experimental_steer", harnessAgentChannels.steer.channelName],
     ["createSession", harnessAgentChannels.createSession.channelName],
     ["generate", harnessAgentChannels.generate.channelName],
     ["stream", harnessAgentChannels.stream.channelName],

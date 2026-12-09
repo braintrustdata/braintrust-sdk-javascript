@@ -7,7 +7,8 @@ import {
   test,
   vi,
 } from "vite-plus/test";
-import { currentSpan, initLogger } from "../logger/core";
+import { startAISDKVideoTrace, completeAISDKVideoTrace } from "../ai-sdk-video";
+import { currentSpan, initLogger, SpanImpl } from "../logger/core";
 import { _exportsForTestingOnly } from "../logger/testing";
 import { configureNode } from "../node/config";
 import { wrapAISDK } from "./ai-sdk/ai-sdk";
@@ -27,6 +28,7 @@ beforeEach(async () => {
   vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "");
   vi.stubEnv("BRAINTRUST_CAPTURE_USER_AUDIO_ATTACHMENTS", "");
   vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", "");
+  vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_VIDEO_ATTACHMENTS", "");
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -437,4 +439,765 @@ test("does not trace Deepgram callback delivery", async () => {
   await wrapped.transcribe(params);
   expect(operation).toHaveBeenCalledExactlyOnceWith(params);
   expect(await backgroundLogger.drain()).toHaveLength(0);
+});
+
+test.each([
+  ["experimental_streamSpeech", "streamSpeech"],
+  ["streamTranscription", "streamTranscription"],
+  ["experimental_streamTranscribe", "streamTranscription"],
+  ["streamSpeechTranslation", "streamSpeechTranslation"],
+  ["experimental_streamTranslate", "streamSpeechTranslation"],
+])("%s leaves stream ownership with the caller", async (name, spanName) => {
+  let claimed = false;
+  const stream = new ReadableStream();
+  const result = {
+    get fullStream() {
+      if (claimed) throw new Error("already claimed");
+      claimed = true;
+      return stream;
+    },
+    get usage() {
+      claimed = true;
+      return Promise.resolve({ inputTokens: 2 });
+    },
+  };
+  const ai = wrapAISDK({
+    [name]: (_params: { model: typeof model }) => result,
+  });
+  expect(ai[name]({ model })).toBe(result);
+  expect(claimed).toBe(false);
+  expect(result.fullStream).toBe(stream);
+  expect(() => result.fullStream).toThrow("already claimed");
+  await result.usage;
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  const spans = await backgroundLogger.drain();
+  expect(spans).toHaveLength(1);
+  expect(spans[0]).toMatchObject({
+    span_attributes: { name: spanName },
+    metrics: { end: expect.any(Number) },
+  });
+});
+
+test("ends continuous realtime sessions on disconnect and captures final usage", async () => {
+  class RealtimeSession {
+    state = {
+      status: "connected",
+      messages: [],
+      session: { usage: { seconds: 4 }, finalization: "confirmed" },
+    };
+    options = { model, api: { token: "private-token" } };
+    async connect() {}
+    disconnect() {
+      this.state.status = "disconnected";
+    }
+  }
+  const ai = wrapAISDK({
+    Experimental_AbstractRealtimeSession: RealtimeSession,
+  });
+  const session = new ai.Experimental_AbstractRealtimeSession();
+  await session.connect();
+  session.disconnect();
+  session.disconnect();
+  const spans = (await backgroundLogger.drain()) as {
+    span_id?: string;
+    span_attributes?: { name?: string };
+  }[];
+  expect(spans).toHaveLength(2);
+  const parent = spans.find((row) => row.span_attributes?.name === "session");
+  expect(parent).toMatchObject({
+    span_attributes: { type: "task" },
+    metadata: { "audio.schema.version": "3.2.0" },
+    metrics: { end: expect.any(Number) },
+  });
+  expect(
+    spans.find((row) => row.span_attributes?.name === "RealtimeSession"),
+  ).toMatchObject({
+    span_attributes: { name: "RealtimeSession", type: "llm" },
+    span_parents: [parent?.span_id],
+    metadata: { "audio.scope": "session" },
+    metrics: { usage_seconds: 4 },
+    output: { finalization: "confirmed" },
+  });
+  expect(JSON.stringify(spans)).not.toContain("private-token");
+});
+
+test.each([true, false])(
+  "ends realtime spans with the error of a failed connect (disconnects first: %s)",
+  async (disconnectsFirst) => {
+    const error = new Error("startup failed");
+    class RealtimeSession {
+      state = { status: "connecting", messages: [] };
+      attempt?: { cause?: Error };
+      options = { model };
+      async connect() {
+        this.attempt = { cause: error };
+        if (disconnectsFirst) this.disconnect();
+        throw error;
+      }
+      disconnect() {
+        this.state.status = "error";
+      }
+    }
+    const ai = wrapAISDK({
+      Experimental_AbstractRealtimeSession: RealtimeSession,
+    });
+    const session = new ai.Experimental_AbstractRealtimeSession();
+    await expect(session.connect()).rejects.toBe(error);
+    const spans = await backgroundLogger.drain();
+    expect(spans).toHaveLength(2);
+    for (const span of spans)
+      expect(span).toMatchObject({
+        error: expect.stringContaining("startup failed"),
+        metrics: { end: expect.any(Number) },
+      });
+  },
+);
+
+test("records responses, tool calls and transcripts of a realtime session", async () => {
+  type Message = { role: string; parts: Record<string, unknown>[] };
+  class RealtimeSession {
+    state = { status: "connected", messages: [] as Message[] };
+    onEvent: (event: Record<string, unknown>) => unknown;
+    onToolCall: (options: Record<string, any>) => unknown;
+    constructor(public options: Record<string, any>) {
+      this.onEvent = options.onEvent;
+      this.onToolCall = options.onToolCall;
+    }
+    async connect() {}
+    disconnect() {
+      this.state.status = "disconnected";
+    }
+  }
+  const ai = wrapAISDK({
+    Experimental_AbstractRealtimeSession: RealtimeSession,
+  });
+  const events: unknown[] = [];
+  const session = new ai.Experimental_AbstractRealtimeSession({
+    model,
+    onEvent: (event: { type: string }) => events.push(event.type),
+    onToolCall: async () => ({ temperature: 20 }),
+  });
+  await session.connect();
+  const user = { role: "user", parts: [{ type: "text", text: "Weather?" }] };
+  session.state.messages = [user];
+  await session.onEvent({ type: "response-created", responseId: "r1" });
+  const toolCall = {
+    toolCallId: "c1",
+    toolName: "get_weather",
+    args: { city: "Paris" },
+  };
+  expect(await session.onToolCall({ toolCall })).toEqual({ temperature: 20 });
+  const call = {
+    role: "assistant",
+    parts: [
+      {
+        type: "dynamic-tool",
+        toolCallId: "c1",
+        toolName: "get_weather",
+        input: { city: "Paris" },
+      },
+    ],
+  };
+  session.state.messages = [user, call];
+  await session.onEvent({
+    type: "response-done",
+    status: "completed",
+    usage: { inputTokens: 10, outputTokens: 4, inputAudioTokens: 3 },
+  });
+  await session.onEvent({ type: "response-created", responseId: "r2" });
+  session.state.messages = [
+    user,
+    call,
+    { role: "assistant", parts: [{ type: "text", text: "Sunny." }] },
+  ];
+  await session.onEvent({
+    type: "response-done",
+    status: "completed",
+    usage: { inputTokens: 20, outputTokens: 2 },
+  });
+  await session.onEvent({
+    type: "input-transcription-completed",
+    itemId: "i1",
+    transcript: "Thanks",
+  });
+  session.disconnect();
+  expect(events).toEqual([
+    "response-created",
+    "response-done",
+    "response-created",
+    "response-done",
+    "input-transcription-completed",
+  ]);
+
+  const spans = (await backgroundLogger.drain()) as any[];
+  const named = (name: string) =>
+    spans.filter((span) => span.span_attributes.name === name);
+  const [sessionSpan] = named("session");
+  expect(named("RealtimeSession")[0]).toMatchObject({
+    metrics: {
+      prompt_tokens: 30,
+      completion_tokens: 6,
+      prompt_audio_tokens: 3,
+    },
+  });
+  const responses = named("llm_response");
+  expect(responses).toHaveLength(2);
+  for (const span of [...responses, ...named("get_weather")])
+    expect(span).toMatchObject({
+      span_parents: [sessionSpan.span_id],
+      metrics: { end: expect.any(Number) },
+    });
+  expect(responses[0]).toMatchObject({
+    span_attributes: { type: "task" },
+    input: [{ role: "user", content: "Weather?" }],
+    output: [
+      {
+        role: "assistant",
+        tool_calls: [
+          {
+            id: "c1",
+            function: { name: "get_weather", arguments: '{"city":"Paris"}' },
+          },
+        ],
+      },
+    ],
+    metadata: {
+      "contrib.ai-sdk.response_id": "r1",
+      "contrib.ai-sdk.response_status": "completed",
+    },
+  });
+  expect(responses[1]).toMatchObject({
+    input: [],
+    output: [{ role: "assistant", content: "Sunny." }],
+  });
+  expect(named("get_weather")[0]).toMatchObject({
+    span_attributes: { type: "tool" },
+    input: { city: "Paris" },
+    output: { temperature: 20 },
+  });
+  expect(named("transcript_received")[0]).toMatchObject({
+    span_parents: [sessionSpan.span_id],
+    output: [{ role: "user", content: "Thanks" }],
+  });
+});
+
+test("applies denyOutputPaths to realtime responses and transcripts", async () => {
+  type Message = { role: string; parts: Record<string, unknown>[] };
+  class RealtimeSession {
+    state = { status: "connected", messages: [] as Message[] };
+    onEvent: (event: Record<string, unknown>) => unknown;
+    constructor(public options: Record<string, any>) {
+      this.onEvent = options.onEvent;
+    }
+    async connect() {}
+    disconnect() {
+      this.state.status = "disconnected";
+    }
+  }
+  const ai = wrapAISDK(
+    { Experimental_AbstractRealtimeSession: RealtimeSession },
+    { denyOutputPaths: ["[].content"] },
+  );
+  const session = new ai.Experimental_AbstractRealtimeSession({ model });
+  await session.connect();
+  await session.onEvent({ type: "response-created", responseId: "r1" });
+  session.state.messages = [
+    { role: "assistant", parts: [{ type: "text", text: "Private reply" }] },
+  ];
+  await session.onEvent({ type: "response-done", status: "completed" });
+  await session.onEvent({
+    type: "input-transcription-completed",
+    itemId: "i1",
+    transcript: "Private transcript",
+  });
+  session.disconnect();
+
+  const spans = (await backgroundLogger.drain()) as any[];
+  const output = (name: string) =>
+    spans.find((span) => span.span_attributes.name === name)?.output;
+  expect(output("llm_response")).toEqual([
+    { role: "assistant", content: "<omitted>" },
+  ]);
+  expect(output("transcript_received")).toEqual([
+    { role: "user", content: "<omitted>" },
+  ]);
+  expect(JSON.stringify(spans)).not.toContain("Private");
+});
+
+test("streamed speech capture follows the attachment policy of the call's logger", async () => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", "true");
+  const audioStream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array([1, 2]));
+      controller.close();
+    },
+  });
+  const result = {
+    get audioStream() {
+      return audioStream;
+    },
+  };
+  const ai = wrapAISDK({
+    experimental_streamSpeech: (_params: object) => result,
+  });
+  const logger = initLogger({
+    projectName: "ai-sdk-audio.test.ts",
+    projectId: "test-project-id",
+    setCurrent: false,
+    autoCaptureAttachments: false,
+  });
+  logger.traced(() =>
+    ai.experimental_streamSpeech({
+      model,
+      text: "Hello",
+      outputFormat: { type: "audio/pcm", rate: 24000 },
+    }),
+  );
+  // Read the stream outside the logger's span.
+  const reader = result.audioStream.getReader();
+  while (!(await reader.read()).done);
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  const span = ((await backgroundLogger.drain()) as any[]).find(
+    (row) => row.span_attributes.name === "streamSpeech",
+  );
+  expect(span.output).toEqual({
+    content: [
+      { type: "file", file: { filename: "audio.pcm", file_data: "<omitted>" } },
+    ],
+  });
+});
+
+test("omits streamed speech audio that exceeds the capture bound", async () => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", "true");
+  const audioStream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array(16 * 1024 * 1024));
+      controller.enqueue(new Uint8Array(16 * 1024 * 1024 + 1));
+      controller.close();
+    },
+  });
+  const result = {
+    get audioStream() {
+      return audioStream;
+    },
+  };
+  const ai = wrapAISDK({
+    experimental_streamSpeech: (_params: object) => result,
+  });
+  ai.experimental_streamSpeech({
+    model,
+    text: "Hello",
+    outputFormat: { type: "audio/mpeg" },
+  });
+  const reader = result.audioStream.getReader();
+  while (!(await reader.read()).done);
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  const [span] = (await backgroundLogger.drain()) as any[];
+  expect(span.output).toEqual({
+    content: [
+      { type: "file", file: { filename: "audio.mp3", file_data: "<omitted>" } },
+    ],
+  });
+});
+
+test("captures streamed speech audio through the application's reads", async () => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", "true");
+  const audioStream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array([1, 2]));
+      controller.enqueue(new Uint8Array([3]));
+      controller.close();
+    },
+  });
+  const result = {
+    get audioStream() {
+      return audioStream;
+    },
+    get usage() {
+      return Promise.resolve({ inputTokens: 4, outputAudioTokens: 7 });
+    },
+  };
+  const ai = wrapAISDK({
+    experimental_streamSpeech: (_params: object) => result,
+  });
+  ai.experimental_streamSpeech({
+    model,
+    text: "Hello",
+    voice: "alloy",
+    outputFormat: { type: "audio/pcm", rate: 24000 },
+  });
+  const reader = result.audioStream.getReader();
+  const chunks: number[] = [];
+  for (let read = await reader.read(); !read.done; read = await reader.read())
+    chunks.push(...read.value);
+  expect(chunks).toEqual([1, 2, 3]);
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  const [span] = (await backgroundLogger.drain()) as any[];
+  expect(span).toMatchObject({
+    input: {
+      operation: "speech",
+      prompt: "Hello",
+      parameters: { voice: "alloy", format: { type: "audio/pcm" } },
+    },
+    output: {
+      content: [
+        {
+          type: "file",
+          file: {
+            filename: "audio.pcm",
+            file_data: {
+              reference: {
+                type: "braintrust_attachment",
+                content_type: "audio/pcm",
+              },
+            },
+          },
+        },
+      ],
+    },
+    metrics: { prompt_tokens: 4, completion_audio_tokens: 7 },
+  });
+  expect(span.metrics.end).toEqual(expect.any(Number));
+});
+
+test.each([
+  ["streamTranscription", "transcribe"],
+  ["streamSpeechTranslation", "translate"],
+] as const)(
+  "%s logs the canonical transcription shape and captures input audio",
+  async (name, operation) => {
+    vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+    vi.stubEnv("BRAINTRUST_CAPTURE_USER_AUDIO_ATTACHMENTS", "true");
+    const ai = wrapAISDK({
+      [name]: (params: {
+        audio: ReadableStream<Uint8Array>;
+        [key: string]: unknown;
+      }) => {
+        const text = (async () => {
+          const reader = params.audio.getReader();
+          while (!(await reader.read()).done);
+          return "Hola";
+        })();
+        return {
+          get text() {
+            return operation === "transcribe" ? text : undefined;
+          },
+          get translationText() {
+            return text;
+          },
+          get sourceText() {
+            return operation === "translate"
+              ? Promise.resolve("Hello")
+              : undefined;
+          },
+          get language() {
+            return operation === "transcribe"
+              ? Promise.resolve("es")
+              : undefined;
+          },
+          get durationInSeconds() {
+            return Promise.resolve(1.5);
+          },
+        };
+      },
+    });
+    const audio = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array([1, 2]));
+        controller.close();
+      },
+    });
+    const result = ai[name]({
+      model,
+      audio,
+      inputAudioFormat: { type: "audio/pcm", rate: 24000 },
+      sourceLanguage: "en",
+      targetLanguage: "es",
+    });
+    expect(await (result.text ?? result.translationText)).toBe("Hola");
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const spans = (await backgroundLogger.drain()) as any[];
+    const span = spans.find((row) => row.output) ?? spans[0];
+    expect(span).toMatchObject({
+      span_attributes: { name },
+      output: {
+        content: [{ type: "text", text: "Hola" }],
+        annotations: {
+          language: "es",
+          duration: 1.5,
+          ...(operation === "translate" && { source_text: "Hello" }),
+        },
+      },
+    });
+    expect(span.metrics).not.toHaveProperty("usage_seconds");
+    const input = [...spans].reverse().find((row) => row.input)?.input;
+    expect(input).toMatchObject({
+      operation,
+      parameters: { language: "en" },
+      content: [
+        {
+          type: "file",
+          file: {
+            file_data: {
+              reference: {
+                type: "braintrust_attachment",
+                content_type: "audio/pcm",
+              },
+            },
+          },
+        },
+      ],
+    });
+  },
+);
+
+test("ends steering spans when the message is accepted", async () => {
+  const outcome = new Promise(() => {});
+  const ai = wrapAISDK({
+    experimental_createSteering: () => ({
+      steer: (..._args: unknown[]) => outcome,
+      queue: (..._args: unknown[]) => outcome,
+    }),
+  });
+  const steering = ai.experimental_createSteering();
+  expect(steering.steer("Stop", { id: "m1", interrupt: true })).toBe(outcome);
+  expect(steering.queue({ role: "user", content: "Later" })).toBe(outcome);
+  const spans = await backgroundLogger.drain();
+  expect(spans).toHaveLength(2);
+  expect(spans).toContainEqual(
+    expect.objectContaining({
+      span_attributes: expect.objectContaining({
+        name: "Steering.steer",
+        type: "function",
+      }),
+      metadata: expect.objectContaining({ id: "m1", interrupt: true }),
+      metrics: expect.objectContaining({ end: expect.any(Number) }),
+    }),
+  );
+  expect(spans).toContainEqual(
+    expect.objectContaining({
+      span_attributes: expect.objectContaining({ name: "Steering.queue" }),
+      metrics: expect.objectContaining({ end: expect.any(Number) }),
+    }),
+  );
+});
+
+test("traces streamTextLowMemory like streamText without claiming the stream", async () => {
+  const result = {
+    get textStream(): never {
+      throw new Error("instrumentation claimed the stream");
+    },
+    totalUsage: Promise.resolve({ inputTokens: 3, outputTokens: 2 }),
+    finishReason: Promise.resolve("stop"),
+  };
+  const ai = wrapAISDK({
+    experimental_streamTextLowMemory: (_params: object) => result,
+  });
+  expect(ai.experimental_streamTextLowMemory({ model, prompt: "Hello" })).toBe(
+    result,
+  );
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  const spans = await backgroundLogger.drain();
+  expect(spans).toHaveLength(1);
+  expect(spans[0]).toMatchObject({
+    span_attributes: { name: "streamText", type: "function" },
+    input: { prompt: "Hello" },
+    metadata: { finish_reason: "stop" },
+    metrics: {
+      prompt_tokens: 3,
+      completion_tokens: 2,
+      end: expect.any(Number),
+    },
+  });
+});
+
+test("finishes an explicitly captured video job on its original span", async () => {
+  const context = await startAISDKVideoTrace({
+    params: { model: "video/model", prompt: "A bird" },
+    startTime: 10,
+  });
+  expect(context).toBeDefined();
+  await completeAISDKVideoTrace({
+    context: context!,
+    result: { status: "pending" },
+  });
+  const result = {
+    status: "completed",
+    videos: [
+      {
+        type: "url",
+        mediaType: "video/mp4",
+        url: "https://username:secret@cdn.example.com/clip.mp4?token=secret#secret",
+      },
+    ],
+  } as const;
+  for (let i = 0; i < 2; i++)
+    await completeAISDKVideoTrace({
+      context: context!,
+      result: { ...result, videos: [...result.videos] },
+      endTime: 20,
+    });
+  const spans = await backgroundLogger.drain();
+  expect(spans).toHaveLength(1);
+  expect(spans[0]).toMatchObject({
+    metrics: { start: 10, end: 20 },
+    output: {
+      content: [
+        {
+          type: "file",
+          file: {
+            filename: "file.mp4",
+            file_data: "https://cdn.example.com/clip.mp4",
+          },
+        },
+      ],
+    },
+  });
+  expect(JSON.stringify(spans)).not.toContain("secret");
+});
+
+test("completes video capture with the attachment setting of the submitting logger", async () => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_VIDEO_ATTACHMENTS", "true");
+  const result = {
+    status: "completed",
+    videos: [
+      { type: "binary", mediaType: "video/mp4", data: new Uint8Array([1]) },
+    ],
+  } as const;
+  const complete = async (logger?: ReturnType<typeof initLogger>) => {
+    const start = () =>
+      startAISDKVideoTrace({ params: { model: "video/model", prompt: "A" } });
+    const context = await (logger ? logger.traced(start) : start());
+    // Complete outside the submitting logger's span.
+    await completeAISDKVideoTrace({
+      context: context!,
+      result: { ...result, videos: [...result.videos] },
+    });
+    const spans = (await backgroundLogger.drain()) as any[];
+    return spans.find((span) => span.span_attributes.name === "generateVideo")
+      .output.content[0].file.file_data;
+  };
+  expect(
+    await complete(
+      initLogger({
+        projectName: "ai-sdk-audio.test.ts",
+        projectId: "test-project-id",
+        setCurrent: false,
+        autoCaptureAttachments: false,
+      }),
+    ),
+  ).toBe("<omitted>");
+  expect(await complete()).toMatchObject({
+    reference: { type: "braintrust_attachment", content_type: "video/mp4" },
+  });
+});
+
+test("ignores invalid video contexts", async () => {
+  await completeAISDKVideoTrace({
+    context: "not a context",
+    result: { status: "error", error: "failed" },
+  });
+  expect(await backgroundLogger.drain()).toHaveLength(0);
+});
+
+test("returns no video context when the span cannot be exported", async () => {
+  vi.spyOn(SpanImpl.prototype, "export").mockRejectedValueOnce(
+    new Error("export failed"),
+  );
+  await expect(
+    startAISDKVideoTrace({ params: { model: "video/model", prompt: "A" } }),
+  ).resolves.toBeUndefined();
+});
+
+test("detects raw image types of video inputs", async () => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
+  const webp = new Uint8Array([
+    0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+  ]);
+  const context = await startAISDKVideoTrace({
+    params: {
+      model: "video/model",
+      prompt: { text: "A", image: jpeg },
+      frameImages: [{ frameType: "first", image: webp }],
+    },
+  });
+  await completeAISDKVideoTrace({
+    context: context!,
+    result: { status: "completed", videos: [] },
+  });
+  const [span] = (await backgroundLogger.drain()) as any[];
+  expect(
+    span.input.content.map(
+      (part: any) => part.image_url.url.reference.content_type,
+    ),
+  ).toEqual(["image/jpeg", "image/webp"]);
+});
+
+test("traces video generation for direct and job models", async () => {
+  const file = {
+    mediaType: "video/mp4",
+    get uint8Array(): Uint8Array {
+      throw new Error("unrequested video bytes");
+    },
+  };
+  const result = { videos: [file] };
+  const ai = wrapAISDK({
+    experimental_generateVideo: async (_params: object) => result,
+  });
+  const direct = {
+    modelId: "video-model",
+    provider: "test.video",
+    doGenerate() {},
+  };
+  const job = { ...direct, doStart() {}, doStatus() {} };
+  for (const options of [
+    { model: direct },
+    { model: job, poll: {} },
+    { model: "video/model" },
+    { model: "video/model", poll: {} },
+  ]) {
+    expect(
+      await ai.experimental_generateVideo({ ...options, prompt: "A bird" }),
+    ).toBe(result);
+  }
+  const spans = await backgroundLogger.drain();
+  expect(spans).toHaveLength(4);
+  for (const span of spans)
+    expect(span).toMatchObject({
+      input: { operation: "generate", prompt: "A bird" },
+      output: {
+        content: [
+          {
+            type: "file",
+            file: { filename: "file.mp4", file_data: "<omitted>" },
+          },
+        ],
+      },
+    });
+});
+
+test.each([
+  ["BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", false],
+  ["BRAINTRUST_CAPTURE_AGENT_VIDEO_ATTACHMENTS", true],
+])("generated video capture with %s: %s", async (flag, captured) => {
+  vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+  vi.stubEnv(flag, "true");
+  const ai = wrapAISDK({
+    experimental_generateVideo: async (_params: object) => ({
+      videos: [{ mediaType: "video/mp4", uint8Array: new Uint8Array([1]) }],
+    }),
+  });
+  await ai.experimental_generateVideo({ model: "video/model", prompt: "A" });
+  const [span] = (await backgroundLogger.drain()) as any[];
+  const fileData = span.output.content[0].file.file_data;
+  if (captured)
+    expect(fileData).toMatchObject({
+      reference: { type: "braintrust_attachment", content_type: "video/mp4" },
+    });
+  else expect(fileData).toBe("<omitted>");
 });

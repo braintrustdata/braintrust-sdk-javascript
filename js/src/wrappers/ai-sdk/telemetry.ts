@@ -12,7 +12,13 @@ import {
   isObject,
   isObjectOrArray,
 } from "../../util";
-import { logError, startSpan, withCurrent, type Span } from "../../logger/core";
+import {
+  _internalResumeSpan,
+  logError,
+  startSpan,
+  withCurrent,
+  type Span,
+} from "../../logger/core";
 import {
   INSTRUMENTATION_NAMES,
   withSpanInstrumentationName,
@@ -63,7 +69,12 @@ import {
   BRAINTRUST_AI_SDK_V7_TELEMETRY,
   BRAINTRUST_AI_SDK_V7_OPERATION_KEY as AI_SDK_V7_OPERATION_KEY,
 } from "../../vendor-sdk-types/ai-sdk-v7-telemetry";
-import { currentWorkflowAgentWrapperSpan } from "./workflow-agent-context";
+import { canSignTraceContext } from "./trace-context-signature";
+import {
+  captureWorkflowContext,
+  workflowParentFromContext,
+  currentWorkflowAgentWrapperSpan,
+} from "./workflow-agent-context";
 import {
   currentCloudflareThinkRun,
   type CloudflareThinkRun,
@@ -73,10 +84,18 @@ import {
   startHarnessTurnChildSpan,
 } from "./harness-agent-context";
 
+// Durable workflows replay recorded callbacks together after the run has finished.
+function workflowEventTime(event: unknown): number | undefined {
+  return isObject(event) && typeof event.timestamp === "number"
+    ? event.timestamp / 1000
+    : undefined;
+}
+
 type OperationState = {
   callId: string;
   firstChunkTime?: number;
   hadModelChild: boolean;
+  durableReplay?: boolean;
   harnessTurnParent?: Span | string;
   loggedInput: boolean;
   operationName: string;
@@ -121,7 +140,10 @@ export function braintrustAISDKTelemetry(): any {
   const toolSpans = new Map<string, CallSpanState>();
   let workflowAgentOperationCounter = 0;
 
+  // Calls that a Braintrust wrapper already traces run with auto-instrumentation
+  // suppressed. Their telemetry events would only duplicate the wrapper spans.
   const runSafely = (name: string, callback: () => void) => {
+    if (isAutoInstrumentationSuppressed()) return;
     try {
       callback();
     } catch (error) {
@@ -135,11 +157,13 @@ export function braintrustAISDKTelemetry(): any {
     type: SpanTypeAttribute,
     event?: { input?: unknown; metadata?: Record<string, unknown> },
     parentOverride?: Span | string,
+    startTime?: number,
   ) => {
     const parent = operations.get(operationKey)?.span;
     const spanArgs = withSpanInstrumentationName(
       {
         name,
+        startTime,
         spanAttributes: { type },
         ...(event ? { event } : {}),
       },
@@ -477,7 +501,6 @@ export function braintrustAISDKTelemetry(): any {
   const onEnd = (
     event: Parameters<NonNullable<AISDKV7Telemetry["onEnd"]>>[0],
   ) => {
-    if (isAutoInstrumentationSuppressed()) return;
     runSafely("onEnd", () => {
       const operationKey = operationKeyFromEvent(event, "finish");
       const state = operationKey ? operations.get(operationKey) : undefined;
@@ -563,7 +586,9 @@ export function braintrustAISDKTelemetry(): any {
           : {}),
         metrics,
       });
-      state.span.end();
+      state.span.end({
+        endTime: state.durableReplay ? workflowEventTime(event) : undefined,
+      });
       deleteOperation(state.operationKey);
     });
   };
@@ -573,7 +598,6 @@ export function braintrustAISDKTelemetry(): any {
     operationName: "extract" | "evaluate",
     input: () => unknown,
   ) => {
-    if (isAutoInstrumentationSuppressed()) return;
     runSafely(operationName, () => {
       const operationKey = createOperationKey(event, operationName);
       const span = startSpan(
@@ -623,6 +647,19 @@ export function braintrustAISDKTelemetry(): any {
     onTypedStart(event, "evaluate", () => processAISDKDecisionInput(event));
 
   return {
+    // Without a signing key, stay a non-durable integration. The workflow then
+    // reports the whole run to it, instead of only separate model calls.
+    get experimental_durable() {
+      return canSignTraceContext()
+        ? {
+            captureContext: (event: AISDKV7OperationEvent) =>
+              captureWorkflowContext(
+                event,
+                operationNameFromId(event.operationId),
+              ),
+          }
+        : undefined;
+    },
     experimental_onExtractStart: (event: AISDKV7ExtractionStartEvent) =>
       onTypedStart(event, "extract", () => processAISDKExtractionInput(event)),
     experimental_onExtractEnd: onEnd,
@@ -632,7 +669,6 @@ export function braintrustAISDKTelemetry(): any {
     experimental_onDecideStart: onDecisionStart,
     experimental_onDecideEnd: onEnd,
     onStart(event) {
-      if (isAutoInstrumentationSuppressed()) return;
       runSafely("onStart", () => {
         const operationName = operationNameFromId(event.operationId);
         const workflowAgent = operationName === "WorkflowAgent.stream";
@@ -657,33 +693,40 @@ export function braintrustAISDKTelemetry(): any {
           : thinkRun?.span;
         const ownsSpan = !wrapperSpan;
         const harnessTurnParent = currentHarnessTurnParent();
-        const span = ownsSpan
-          ? harnessTurnParent
-            ? startHarnessTurnChildSpan(
-                harnessTurnParent,
-                withSpanInstrumentationName(
-                  {
-                    name: operationName,
-                    spanAttributes: { type: SpanTypeAttribute.FUNCTION },
-                  },
-                  INSTRUMENTATION_NAMES.AI_SDK,
-                ),
-              )
-            : startSpan(
-                withSpanInstrumentationName(
-                  {
-                    name: operationName,
-                    spanAttributes: { type: SpanTypeAttribute.FUNCTION },
-                  },
-                  INSTRUMENTATION_NAMES.AI_SDK,
-                ),
-              )
-          : wrapperSpan;
+        const durableParent =
+          ownsSpan && event.durableContext?.phase === "replay"
+            ? workflowParentFromContext(event.durableContext.run, event.callId)
+            : undefined;
+        const span = durableParent
+          ? _internalResumeSpan({ exported: durableParent })
+          : ownsSpan
+            ? harnessTurnParent
+              ? startHarnessTurnChildSpan(
+                  harnessTurnParent,
+                  withSpanInstrumentationName(
+                    {
+                      name: operationName,
+                      spanAttributes: { type: SpanTypeAttribute.FUNCTION },
+                    },
+                    INSTRUMENTATION_NAMES.AI_SDK,
+                  ),
+                )
+              : startSpan(
+                  withSpanInstrumentationName(
+                    {
+                      name: operationName,
+                      spanAttributes: { type: SpanTypeAttribute.FUNCTION },
+                    },
+                    INSTRUMENTATION_NAMES.AI_SDK,
+                  ),
+                )
+            : wrapperSpan;
         const operationKey = createOperationKey(event, operationName);
 
         registerOperation({
           callId: event.callId,
-          hadModelChild: false,
+          hadModelChild: !!durableParent,
+          durableReplay: !!durableParent,
           harnessTurnParent,
           loggedInput: false,
           operationName,
@@ -703,6 +746,11 @@ export function braintrustAISDKTelemetry(): any {
           return;
         }
 
+        const replayStart = durableParent
+          ? workflowEventTime(event)
+          : undefined;
+        if (replayStart !== undefined)
+          span.log({ metrics: { start: replayStart } });
         let metadata = metadataFromEvent(event);
         const logPayload: {
           input?: unknown;
@@ -766,6 +814,17 @@ export function braintrustAISDKTelemetry(): any {
       });
     },
 
+    onStepError(event) {
+      runSafely("onStepError", () => {
+        const key = operationKeyFromEvent(event);
+        const span = key ? shiftModelSpan(modelSpans, key) : undefined;
+        if (span) {
+          logError(span, event.error);
+          span.end();
+        }
+      });
+    },
+
     onLanguageModelCallStart(event) {
       runSafely("onLanguageModelCallStart", () => {
         const operationKey = operationKeyFromEvent(event);
@@ -810,6 +869,10 @@ export function braintrustAISDKTelemetry(): any {
           modelSpans.delete(operationKey);
         }
 
+        const durableParent =
+          event.durableContext?.phase === "live"
+            ? workflowParentFromContext(event.durableContext.run, event.callId)
+            : undefined;
         const span = startChildSpan(
           operationKey ?? event.callId,
           operationName === "streamText" ? "doStream" : "doGenerate",
@@ -835,6 +898,7 @@ export function braintrustAISDKTelemetry(): any {
               ),
             },
           },
+          durableParent,
         );
         const spanKey = operationKey ?? event.callId;
         const spans = modelSpans.get(spanKey) ?? [];
@@ -1109,6 +1173,7 @@ export function braintrustAISDKTelemetry(): any {
             },
           },
           state?.harnessTurnParent,
+          state?.durableReplay ? workflowEventTime(event) : undefined,
         );
         (span as AISDKToolSpan)[AI_SDK_TOOL_CALL_ID] = toolCallId;
         (span as AISDKToolSpan)[AI_SDK_TOOL_CAPTURE] = {
@@ -1182,7 +1247,11 @@ export function braintrustAISDKTelemetry(): any {
             metrics,
           });
         }
-        state.span.end();
+        state.span.end({
+          endTime: operation?.durableReplay
+            ? workflowEventTime(event)
+            : undefined,
+        });
         toolSpans.delete(toolCallId);
       });
     },
@@ -1220,6 +1289,7 @@ export function braintrustAISDKTelemetry(): any {
         const state = operationKey ? operations.get(operationKey) : undefined;
         const error = abortReasonFromEvent(event);
         if (!operationKey || !state) {
+          if (operationKey) closeOpenChildSpans(operationKey, error);
           currentCloudflareThinkRun()?.finishTelemetry(undefined, {}, error);
           return;
         }
@@ -1227,7 +1297,9 @@ export function braintrustAISDKTelemetry(): any {
         closeOpenChildSpans(operationKey, error);
         if (state.ownsSpan) {
           logError(state.span, error);
-          state.span.end();
+          state.span.end({
+            endTime: state.durableReplay ? workflowEventTime(event) : undefined,
+          });
         }
         state.thinkRun?.finishTelemetry(undefined, {}, error);
         deleteOperation(operationKey);
@@ -1243,6 +1315,7 @@ export function braintrustAISDKTelemetry(): any {
         const state = operationKey ? operations.get(operationKey) : undefined;
         const error = errorEvent.error ?? event;
         if (!operationKey || !state) {
+          if (operationKey) closeOpenChildSpans(operationKey, error);
           // Prompt validation can fail before streamText emits onStart.
           currentCloudflareThinkRun()?.finishTelemetry(undefined, {}, error);
           return;
@@ -1251,7 +1324,9 @@ export function braintrustAISDKTelemetry(): any {
         closeOpenChildSpans(operationKey, error);
         if (state.ownsSpan) {
           logError(state.span, error);
-          state.span.end();
+          state.span.end({
+            endTime: state.durableReplay ? workflowEventTime(event) : undefined,
+          });
         }
         state.thinkRun?.finishTelemetry(undefined, {}, error);
         deleteOperation(operationKey);

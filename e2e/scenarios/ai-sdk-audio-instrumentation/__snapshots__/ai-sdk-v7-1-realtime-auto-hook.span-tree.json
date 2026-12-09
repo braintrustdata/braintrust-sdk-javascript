@@ -1,0 +1,76 @@
+{
+  "span_tree": [
+    {
+      "name": "session",
+      "type": "task",
+      "children": [
+        {
+          "name": "RealtimeSession",
+          "type": "llm",
+          "children": [],
+          "input": "Reply with one short word.",
+          "output": {
+            "status": "disconnected"
+          },
+          "metadata": {
+            "audio.scope": "session",
+            "braintrust": {
+              "integration_name": "ai-sdk",
+              "sdk_language": "typescript"
+            },
+            "model": "gpt-realtime-mini",
+            "provider": "openai.realtime"
+          },
+          "metrics": {
+            "completion_audio_tokens": 0,
+            "completion_tokens": 4,
+            "prompt_audio_tokens": 0,
+            "prompt_cached_audio_tokens": 0,
+            "prompt_cached_tokens": 0,
+            "prompt_tokens": 13,
+            "tokens": 17
+          },
+          "context": {
+            "caller_filename": "<repo>/e2e/.bt-tmp/scenario-deps/ai-sdk-audio-instrumentation-locked-<hash>/node_modules/.pnpm/ai@7.1.0_zod@3.25.76/node_modules/ai/dist/index.js",
+            "caller_functionname": "RealtimeSession.connect",
+            "caller_lineno": 0
+          }
+        },
+        {
+          "name": "llm_response",
+          "type": "task",
+          "children": [],
+          "input": [
+            {
+              "content": "Say hello.",
+              "role": "user"
+            }
+          ],
+          "output": [
+            {
+              "content": "Hello!",
+              "role": "assistant"
+            }
+          ],
+          "metadata": {
+            "contrib.ai-sdk.response_id": "resp_ErNcwudNQFZBdSwkAtQCC",
+            "contrib.ai-sdk.response_status": "completed"
+          },
+          "context": {
+            "caller_filename": "<repo>/e2e/.bt-tmp/scenario-deps/ai-sdk-audio-instrumentation-locked-<hash>/node_modules/.pnpm/ai@7.1.0_zod@3.25.76/node_modules/ai/dist/index.js",
+            "caller_functionname": "RealtimeSession.notifyEvent",
+            "caller_lineno": 0
+          }
+        }
+      ],
+      "metadata": {
+        "audio.schema.version": "3.2.0"
+      },
+      "context": {
+        "caller_filename": "<repo>/e2e/.bt-tmp/scenario-deps/ai-sdk-audio-instrumentation-locked-<hash>/node_modules/.pnpm/ai@7.1.0_zod@3.25.76/node_modules/ai/dist/index.js",
+        "caller_functionname": "RealtimeSession.connect",
+        "caller_lineno": 0
+      }
+    }
+  ]
+}

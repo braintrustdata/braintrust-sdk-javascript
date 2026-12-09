@@ -4,7 +4,6 @@ import type { IsoAsyncLocalStorage } from "#braintrust-platform";
 import iso from "#braintrust-platform";
 import {
   _internalExportParentSynchronously,
-  _internalGetGlobalState,
   currentSpan,
   updateSpan,
   type Span,
@@ -15,6 +14,10 @@ import {
   withSpanInstrumentationName,
 } from "../../span-origin";
 import { getCurrentUnixTimestamp, isObject } from "../../util";
+import {
+  hasValidTraceContextSignature,
+  signTraceContext,
+} from "./trace-context-signature";
 import type {
   AISDKHarnessAgentCreateSessionParams,
   AISDKHarnessAgentSession,
@@ -59,13 +62,14 @@ function serializedTurnContext(value: unknown): HarnessTurnContext | undefined {
     return undefined;
   }
 
-  const expectedSignature = signTurnContext({
-    parent: context.parent,
-    sessionId: context.sessionId,
-  });
   if (
-    !expectedSignature ||
-    !iso.timingSafeEqual?.(context.signature, expectedSignature)
+    !hasValidTraceContextSignature(
+      [
+        BRAINTRUST_TURN_CONTEXT_KEY,
+        { parent: context.parent, sessionId: context.sessionId },
+      ],
+      context.signature,
+    )
   ) {
     return undefined;
   }
@@ -83,17 +87,6 @@ function serializedTurnContext(value: unknown): HarnessTurnContext | undefined {
     parent: context.parent,
     sessionId: context.sessionId,
   };
-}
-
-function signTurnContext(context: HarnessTurnContext): string | undefined {
-  const secret =
-    _internalGetGlobalState()._internalGetTraceContextSigningSecret();
-  return secret
-    ? iso.hmacSha256?.(
-        secret,
-        JSON.stringify([BRAINTRUST_TURN_CONTEXT_KEY, context]),
-      )
-    : undefined;
 }
 
 function continuationParentFromCreateSessionParams(
@@ -141,7 +134,7 @@ function addSerializedContext(args: {
     parent,
     sessionId: args.sessionId,
   };
-  const signature = signTurnContext(context);
+  const signature = signTraceContext([BRAINTRUST_TURN_CONTEXT_KEY, context]);
   if (!signature) {
     return;
   }

@@ -4,6 +4,7 @@ span_tree:
       "aiSdkVersion": "7.0.103",
       "scenario": "ai-sdk-instrumentation",
       "testRunId": "<run:1>",
+      "workflowV2Version": "2.0.59",
       "workflowVersion": "1.0.8"
     }
     ├── ai-sdk-direct-model-generate-operation
@@ -512,934 +513,6 @@ span_tree:
     │             "output": {
     │               "action": {
     │                 "queries": [
-    │                   "Braintrust official website URL"
-    │                 ],
-    │                 "query": "Braintrust official website URL",
-    │                 "type": "search"
-    │               },
-    │               "sources": [
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://www.braintrust.dev/"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://trust.braintrust.dev/"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://is.linkedin.com/company/braintrust-data"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://gq.linkedin.com/company/braintrust-data"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://aitrainers.jobs/platforms/braintrust/legit"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://wk.linkedin.com/company/braintrust-data"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://hello.doclang.workers.dev/devteam/join-https-www.linkedin.com/company/braintrust-data?trk=organization_guest_main-feed-card-text"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://www.usebraintrust.com/"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://neuron.com/companies/8855961012/braintrust-1884"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://whogetsmydata.com/website/braintrust.dev"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://app.usebraintrust.com/r/isaac1201/"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://digidle.com/tools/braintrust/"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://tea.texas.gov/student-assessment/monitoring-and-interventions/school-improvement/vttc-onepager-braintrust-tutors.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://en.wikipedia.org/wiki/Braintrust"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://wing-assets.com/Wing-ET30-2025_Report.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://www.usebraintrust.com/hubfs/Braintrust_Token_Economics_9_2_21.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://es.wikipedia.org/wiki/Braintrust"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://en.wikipedia.org/wiki/Amy_Buckner_Chowdhry"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://en.wikipedia.org/wiki/Brain_Trust_%28disambiguation%29"
-    │                 }
-    │               ]
-    │             },
-    │             "providerExecuted": true,
-    │             "toolCallId": "<toolCallId:2>",
-    │             "toolName": "web_search",
-    │             "type": "tool-result"
-    │           },
-    │           {
-    │             "providerMetadata": {
-    │               "openai": {
-    │                 "itemId": "<itemId:3>",
-    │                 "phase": "final_answer"
-    │               }
-    │             },
-    │             "text": "https://www.braintrust.dev/",
-    │             "type": "text"
-    │           }
-    │         ],
-    │         "finishReason": "stop",
-    │         "providerMetadata": {
-    │           "openai": {
-    │             "responseId": "<responseId:4>",
-    │             "serviceTier": "default"
-    │           }
-    │         },
-    │         "response": {
-    │           "messages": [
-    │             {
-    │               "content": [
-    │                 {
-    │                   "input": {},
-    │                   "providerExecuted": true,
-    │                   "toolCallId": "<toolCallId:2>",
-    │                   "toolName": "web_search",
-    │                   "type": "tool-call"
-    │                 },
-    │                 {
-    │                   "output": {
-    │                     "type": "json",
-    │                     "value": {
-    │                       "action": {
-    │                         "queries": "[Object]",
-    │                         "query": "Braintrust official website URL",
-    │                         "type": "search"
-    │                       },
-    │                       "sources": [
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]",
-    │                         "[Object]"
-    │                       ]
-    │                     }
-    │                   },
-    │                   "toolCallId": "<toolCallId:2>",
-    │                   "toolName": "web_search",
-    │                   "type": "tool-result"
-    │                 },
-    │                 {
-    │                   "providerOptions": {
-    │                     "openai": {
-    │                       "itemId": "<itemId:3>",
-    │                       "phase": "final_answer"
-    │                     }
-    │                   },
-    │                   "text": "https://www.braintrust.dev/",
-    │                   "type": "text"
-    │                 }
-    │               ],
-    │               "role": "assistant"
-    │             }
-    │           ],
-    │           "modelId": "gpt-5.4-nano-2026-03-17",
-    │           "timestamp": "<timestamp>"
-    │         },
-    │         "responseMessages": "<omitted>",
-    │         "steps": [
-    │           {
-    │             "callId": "<callId:1>",
-    │             "content": [
-    │               {
-    │                 "input": {},
-    │                 "providerExecuted": true,
-    │                 "toolCallId": "<toolCallId:2>",
-    │                 "toolName": "web_search",
-    │                 "type": "tool-call"
-    │               },
-    │               {
-    │                 "input": {},
-    │                 "output": {
-    │                   "action": {
-    │                     "queries": [
-    │                       "Braintrust official website URL"
-    │                     ],
-    │                     "query": "Braintrust official website URL",
-    │                     "type": "search"
-    │                   },
-    │                   "sources": [
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://www.braintrust.dev/"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://trust.braintrust.dev/"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://is.linkedin.com/company/braintrust-data"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://gq.linkedin.com/company/braintrust-data"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://aitrainers.jobs/platforms/braintrust/legit"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://wk.linkedin.com/company/braintrust-data"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://hello.doclang.workers.dev/devteam/join-https-www.linkedin.com/company/braintrust-data?trk=organization_guest_main-feed-card-text"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://www.usebraintrust.com/"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://neuron.com/companies/8855961012/braintrust-1884"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://whogetsmydata.com/website/braintrust.dev"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://app.usebraintrust.com/r/isaac1201/"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://digidle.com/tools/braintrust/"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://tea.texas.gov/student-assessment/monitoring-and-interventions/school-improvement/vttc-onepager-braintrust-tutors.pdf"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://en.wikipedia.org/wiki/Braintrust"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://wing-assets.com/Wing-ET30-2025_Report.pdf"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://www.usebraintrust.com/hubfs/Braintrust_Token_Economics_9_2_21.pdf"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://es.wikipedia.org/wiki/Braintrust"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://en.wikipedia.org/wiki/Amy_Buckner_Chowdhry"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://en.wikipedia.org/wiki/Brain_Trust_%28disambiguation%29"
-    │                     }
-    │                   ]
-    │                 },
-    │                 "providerExecuted": true,
-    │                 "toolCallId": "<toolCallId:2>",
-    │                 "toolName": "web_search",
-    │                 "type": "tool-result"
-    │               },
-    │               {
-    │                 "providerMetadata": {
-    │                   "openai": {
-    │                     "itemId": "<itemId:3>",
-    │                     "phase": "final_answer"
-    │                   }
-    │                 },
-    │                 "text": "https://www.braintrust.dev/",
-    │                 "type": "text"
-    │               }
-    │             ],
-    │             "finishReason": "stop",
-    │             "model": {
-    │               "modelId": "gpt-5.4-nano-2026-03-17",
-    │               "provider": "openai.responses"
-    │             },
-    │             "providerMetadata": {
-    │               "openai": {
-    │                 "responseId": "<responseId:4>",
-    │                 "serviceTier": "default"
-    │               }
-    │             },
-    │             "response": {
-    │               "messages": [
-    │                 {
-    │                   "content": [
-    │                     {
-    │                       "input": {},
-    │                       "providerExecuted": true,
-    │                       "toolCallId": "<toolCallId:2>",
-    │                       "toolName": "web_search",
-    │                       "type": "tool-call"
-    │                     },
-    │                     {
-    │                       "output": {
-    │                         "type": "json",
-    │                         "value": {
-    │                           "action": {
-    │                             "queries": "[Object]",
-    │                             "query": "Braintrust official website URL",
-    │                             "type": "search"
-    │                           },
-    │                           "sources": [
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]",
-    │                             "[Object]"
-    │                           ]
-    │                         }
-    │                       },
-    │                       "toolCallId": "<toolCallId:2>",
-    │                       "toolName": "web_search",
-    │                       "type": "tool-result"
-    │                     },
-    │                     {
-    │                       "providerOptions": {
-    │                         "openai": {
-    │                           "itemId": "<itemId:3>",
-    │                           "phase": "final_answer"
-    │                         }
-    │                       },
-    │                       "text": "https://www.braintrust.dev/",
-    │                       "type": "text"
-    │                     }
-    │                   ],
-    │                   "role": "assistant"
-    │                 }
-    │               ],
-    │               "modelId": "gpt-5.4-nano-2026-03-17",
-    │               "timestamp": "<timestamp>"
-    │             },
-    │             "runtimeContext": {},
-    │             "stepNumber": 0,
-    │             "toolsContext": {},
-    │             "usage": {
-    │               "inputTokenDetails": {
-    │                 "cacheReadTokens": 3584,
-    │                 "noCacheTokens": 4929
-    │               },
-    │               "inputTokens": 8513,
-    │               "outputTokenDetails": {
-    │                 "reasoningTokens": 33,
-    │                 "textTokens": 12
-    │               },
-    │               "outputTokens": 45,
-    │               "raw": {
-    │                 "input_tokens": 8513,
-    │                 "input_tokens_details": {
-    │                   "cached_tokens": 3584
-    │                 },
-    │                 "output_tokens": 45,
-    │                 "output_tokens_details": {
-    │                   "reasoning_tokens": 33
-    │                 }
-    │               },
-    │               "totalTokens": 8558
-    │             },
-    │             "warnings": []
-    │           }
-    │         ],
-    │         "text": "https://www.braintrust.dev/",
-    │         "toolCalls": [
-    │           {
-    │             "input": {},
-    │             "providerExecuted": true,
-    │             "toolCallId": "<toolCallId:2>",
-    │             "toolName": "web_search",
-    │             "type": "tool-call"
-    │           }
-    │         ],
-    │         "toolResults": [
-    │           {
-    │             "input": {},
-    │             "output": {
-    │               "action": {
-    │                 "queries": [
-    │                   "Braintrust official website URL"
-    │                 ],
-    │                 "query": "Braintrust official website URL",
-    │                 "type": "search"
-    │               },
-    │               "sources": [
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://www.braintrust.dev/"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://trust.braintrust.dev/"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://is.linkedin.com/company/braintrust-data"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://gq.linkedin.com/company/braintrust-data"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://aitrainers.jobs/platforms/braintrust/legit"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://wk.linkedin.com/company/braintrust-data"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://hello.doclang.workers.dev/devteam/join-https-www.linkedin.com/company/braintrust-data?trk=organization_guest_main-feed-card-text"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://www.usebraintrust.com/"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://neuron.com/companies/8855961012/braintrust-1884"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://whogetsmydata.com/website/braintrust.dev"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://app.usebraintrust.com/r/isaac1201/"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://digidle.com/tools/braintrust/"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://tea.texas.gov/student-assessment/monitoring-and-interventions/school-improvement/vttc-onepager-braintrust-tutors.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://en.wikipedia.org/wiki/Braintrust"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://wing-assets.com/Wing-ET30-2025_Report.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://www.usebraintrust.com/hubfs/Braintrust_Token_Economics_9_2_21.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://es.wikipedia.org/wiki/Braintrust"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://en.wikipedia.org/wiki/Amy_Buckner_Chowdhry"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://en.wikipedia.org/wiki/Brain_Trust_%28disambiguation%29"
-    │                 }
-    │               ]
-    │             },
-    │             "providerExecuted": true,
-    │             "toolCallId": "<toolCallId:2>",
-    │             "toolName": "web_search",
-    │             "type": "tool-result"
-    │           }
-    │         ],
-    │         "totalUsage": {
-    │           "inputTokenDetails": {
-    │             "cacheReadTokens": 3584,
-    │             "noCacheTokens": 4929
-    │           },
-    │           "inputTokens": 8513,
-    │           "outputTokenDetails": {
-    │             "reasoningTokens": 33,
-    │             "textTokens": 12
-    │           },
-    │           "outputTokens": 45,
-    │           "totalTokens": 8558
-    │         },
-    │         "usage": {
-    │           "inputTokenDetails": {
-    │             "cacheReadTokens": 3584,
-    │             "noCacheTokens": 4929
-    │           },
-    │           "inputTokens": 8513,
-    │           "outputTokenDetails": {
-    │             "reasoningTokens": 33,
-    │             "textTokens": 12
-    │           },
-    │           "outputTokens": 45,
-    │           "totalTokens": 8558
-    │         },
-    │         "warnings": []
-    │       }
-    │       metadata: {
-    │         "braintrust": {
-    │           "integration_name": "ai-sdk",
-    │           "sdk_language": "typescript"
-    │         },
-    │         "model": "gpt-5.4-nano-2026-03-17",
-    │         "provider": "openai.responses"
-    │       }
-    │       ├── doGenerate [llm]
-    │       │   input: {
-    │       │     "maxOutputTokens": 128,
-    │       │     "messages": [
-    │       │       {
-    │       │         "content": "Search the web for the official Braintrust website. Reply with its URL only.",
-    │       │         "role": "user"
-    │       │       }
-    │       │     ],
-    │       │     "model": {
-    │       │       "modelId": "gpt-5.4-nano-2026-03-17",
-    │       │       "provider": "openai.responses"
-    │       │     },
-    │       │     "tools": [
-    │       │       {
-    │       │         "args": {
-    │       │           "searchContextSize": "low"
-    │       │         },
-    │       │         "name": "web_search",
-    │       │         "type": "provider"
-    │       │       }
-    │       │     ]
-    │       │   }
-    │       │   output: {
-    │       │     "content": [
-    │       │       {
-    │       │         "input": {},
-    │       │         "providerExecuted": true,
-    │       │         "toolCallId": "<toolCallId:2>",
-    │       │         "toolName": "web_search",
-    │       │         "type": "tool-call"
-    │       │       },
-    │       │       {
-    │       │         "input": {},
-    │       │         "output": {
-    │       │           "action": {
-    │       │             "queries": [
-    │       │               "Braintrust official website URL"
-    │       │             ],
-    │       │             "query": "Braintrust official website URL",
-    │       │             "type": "search"
-    │       │           },
-    │       │           "sources": [
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://www.braintrust.dev/"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://trust.braintrust.dev/"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://is.linkedin.com/company/braintrust-data"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://gq.linkedin.com/company/braintrust-data"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://aitrainers.jobs/platforms/braintrust/legit"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://wk.linkedin.com/company/braintrust-data"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://hello.doclang.workers.dev/devteam/join-https-www.linkedin.com/company/braintrust-data?trk=organization_guest_main-feed-card-text"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://www.usebraintrust.com/"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://neuron.com/companies/8855961012/braintrust-1884"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://whogetsmydata.com/website/braintrust.dev"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://app.usebraintrust.com/r/isaac1201/"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://digidle.com/tools/braintrust/"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://tea.texas.gov/student-assessment/monitoring-and-interventions/school-improvement/vttc-onepager-braintrust-tutors.pdf"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://en.wikipedia.org/wiki/Braintrust"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://wing-assets.com/Wing-ET30-2025_Report.pdf"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://www.usebraintrust.com/hubfs/Braintrust_Token_Economics_9_2_21.pdf"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://es.wikipedia.org/wiki/Braintrust"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://en.wikipedia.org/wiki/Amy_Buckner_Chowdhry"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://en.wikipedia.org/wiki/Brain_Trust_%28disambiguation%29"
-    │       │             }
-    │       │           ]
-    │       │         },
-    │       │         "providerExecuted": true,
-    │       │         "toolCallId": "<toolCallId:2>",
-    │       │         "toolName": "web_search",
-    │       │         "type": "tool-result"
-    │       │       },
-    │       │       {
-    │       │         "providerMetadata": {
-    │       │           "openai": {
-    │       │             "itemId": "<itemId:3>",
-    │       │             "phase": "final_answer"
-    │       │           }
-    │       │         },
-    │       │         "text": "https://www.braintrust.dev/",
-    │       │         "type": "text"
-    │       │       }
-    │       │     ],
-    │       │     "finishReason": "stop",
-    │       │     "providerMetadata": {
-    │       │       "openai": {
-    │       │         "responseId": "<responseId:1>",
-    │       │         "serviceTier": "default"
-    │       │       }
-    │       │     },
-    │       │     "response": {},
-    │       │     "usage": {
-    │       │       "inputTokenDetails": {
-    │       │         "cacheReadTokens": 3584,
-    │       │         "noCacheTokens": 4929
-    │       │       },
-    │       │       "inputTokens": 8513,
-    │       │       "outputTokenDetails": {
-    │       │         "reasoningTokens": 33,
-    │       │         "textTokens": 12
-    │       │       },
-    │       │       "outputTokens": 45,
-    │       │       "raw": {
-    │       │         "input_tokens": 8513,
-    │       │         "input_tokens_details": {
-    │       │           "cached_tokens": 3584
-    │       │         },
-    │       │         "output_tokens": 45,
-    │       │         "output_tokens_details": {
-    │       │           "reasoning_tokens": 33
-    │       │         }
-    │       │       },
-    │       │       "totalTokens": 8558
-    │       │     }
-    │       │   }
-    │       │   metadata: {
-    │       │     "braintrust": {
-    │       │       "integration_name": "ai-sdk",
-    │       │       "sdk_language": "typescript"
-    │       │     },
-    │       │     "model": "gpt-5.4-nano-2026-03-17",
-    │       │     "provider": "openai.responses",
-    │       │     "served_service_tier": "default"
-    │       │   }
-    │       │   metrics: {
-    │       │     "completion_tokens": 45,
-    │       │     "prompt_cached_tokens": 3584,
-    │       │     "prompt_tokens": 8513,
-    │       │     "tokens": 8558
-    │       │   }
-    │       └── web_search [tool]
-    │           output: {
-    │             "action": {
-    │               "queries": [
-    │                 "Braintrust official website URL"
-    │               ],
-    │               "query": "Braintrust official website URL",
-    │               "type": "search"
-    │             },
-    │             "sources": [
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://www.braintrust.dev/"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://trust.braintrust.dev/"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://is.linkedin.com/company/braintrust-data"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://gq.linkedin.com/company/braintrust-data"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://aitrainers.jobs/platforms/braintrust/legit"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://wk.linkedin.com/company/braintrust-data"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://hello.doclang.workers.dev/devteam/join-https-www.linkedin.com/company/braintrust-data?trk=organization_guest_main-feed-card-text"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://www.usebraintrust.com/"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://neuron.com/companies/8855961012/braintrust-1884"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://whogetsmydata.com/website/braintrust.dev"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://app.usebraintrust.com/r/isaac1201/"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://digidle.com/tools/braintrust/"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://tea.texas.gov/student-assessment/monitoring-and-interventions/school-improvement/vttc-onepager-braintrust-tutors.pdf"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://en.wikipedia.org/wiki/Braintrust"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://wing-assets.com/Wing-ET30-2025_Report.pdf"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://www.usebraintrust.com/hubfs/Braintrust_Token_Economics_9_2_21.pdf"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://es.wikipedia.org/wiki/Braintrust"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://en.wikipedia.org/wiki/Amy_Buckner_Chowdhry"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://en.wikipedia.org/wiki/Brain_Trust_%28disambiguation%29"
-    │               }
-    │             ]
-    │           }
-    │           metadata: {
-    │             "braintrust": {
-    │               "integration_name": "ai-sdk",
-    │               "sdk_language": "typescript"
-    │             },
-    │             "providerExecuted": true,
-    │             "toolCallId": "<toolCallId:1>",
-    │             "toolName": "web_search"
-    │           }
-    ├── ai-sdk-provider-tool-streamText-operation
-    │   metadata: {
-    │     "operation": "provider-tool-streamText",
-    │     "testRunId": "<run:1>"
-    │   }
-    │   └── streamText [function]
-    │       input: {
-    │         "maxOutputTokens": 128,
-    │         "maxRetries": 2,
-    │         "messages": [
-    │           {
-    │             "content": "Search the web for the official Braintrust website. Reply with its URL only.",
-    │             "role": "user"
-    │           }
-    │         ],
-    │         "model": {
-    │           "modelId": "gpt-5.4-nano-2026-03-17",
-    │           "provider": "openai.responses"
-    │         },
-    │         "toolChoice": {
-    │           "toolName": "web_search",
-    │           "type": "tool"
-    │         },
-    │         "tools": {
-    │           "web_search": {
-    │             "args": {
-    │               "searchContextSize": "low"
-    │             },
-    │             "isProviderExecuted": true,
-    │             "type": "provider"
-    │           }
-    │         }
-    │       }
-    │       output: {
-    │         "content": [
-    │           {
-    │             "input": {},
-    │             "providerExecuted": true,
-    │             "toolCallId": "<toolCallId:2>",
-    │             "toolName": "web_search",
-    │             "type": "tool-call"
-    │           },
-    │           {
-    │             "input": {},
-    │             "output": {
-    │               "action": {
-    │                 "queries": [
     │                   "official Braintrust website"
     │                 ],
     │                 "query": "official Braintrust website",
@@ -1452,7 +525,7 @@ span_tree:
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://trust.braintrust.dev/"
+    │                   "url": "https://app.usebraintrust.com/r/everything1/"
     │                 },
     │                 {
     │                   "type": "url",
@@ -1460,43 +533,59 @@ span_tree:
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://is.linkedin.com/company/braintrust-data"
+    │                   "url": "https://app.usebraintrust.com/r/dany2/"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://app.usebraintrust.com/r/one4/"
+    │                   "url": "https://app.usebraintrust.com/r/developerdao/"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://app.usebraintrust.com/r/isaac1201/"
+    │                   "url": "https://app.usebraintrust.com/r/atanas1/"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://gq.linkedin.com/company/braintrust-data"
+    │                   "url": "https://portal.ct.gov/-/media/sde/acceleratect/connecticut-approved-tutoring-organizations-list.pdf?hash=A67922DFC6D2B333740E0FBAF5AE1E8A&rev=d45b64c16b10472893b1b9d590bbd10d#page=5"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://app.usebraintrust.com/r/vamsidhar1/"
+    │                   "url": "https://nc.linkedin.com/company/braintrust-data"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://wk.linkedin.com/company/braintrust-data"
+    │                   "url": "https://pw.linkedin.com/company/braintrust-data"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://hello.doclang.workers.dev/devteam/join-https-www.linkedin.com/company/braintrust-data?trk=organization_guest_main-feed-card-text"
+    │                   "url": "https://app.usebraintrust.com/r/uthman48/"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://ai.engineer/orgs/braintrust"
+    │                   "url": "https://app.usebraintrust.com/auth/sign_up/create_account/?job_type=freelance"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://neuron.com/companies/8855961012/braintrust-1884"
+    │                   "url": "https://gf.linkedin.com/company/braintrust-data"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://tea.texas.gov/student-assessment/monitoring-and-interventions/school-improvement/vttc-onepager-braintrust-tutors.pdf"
+    │                   "url": "https://jobs.fde.sh/company/braintrust-dev/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://avdc.org/wp-content/uploads/event-manager-uploads/event_banner/2026/11/Does-the-Braintrust-Platform-Actually-Work.pdf#page=2"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Terms-of-Use.pdf#page=1"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf#page=1"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/OSSE%20HIT%20Provider%20Showcase%20Grades%206-12.pdf#page=52"
     │                 },
     │                 {
     │                   "type": "url",
@@ -1504,23 +593,7 @@ span_tree:
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://www.usebraintrust.com/hubfs/Braintrust_Token_Economics_9_2_21.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://wing-assets.com/Wing-ET30-2025_Report.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://assets-global.website-files.com/64867c7ddad77b3e2d6f5ffc/65e67922d85913c016e8730d_EMBARGOED%20FOR%20DISTRIBUTION_2024%20BTFS%20Economic%20Advancement%20Report.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://new.telseygroup.com/files/Spring%202018%20Conference%20Book-FINAL.pdf"
+    │                   "url": "https://techframework.com/wp-content/uploads/2023/11/Technical_Framework_Newsletter_May_2023.pdf#page=5"
     │                 },
     │                 {
     │                   "type": "url",
@@ -1528,15 +601,7 @@ span_tree:
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://en.wikipedia.org/wiki/Amy_Buckner_Chowdhry"
-    │                 },
-    │                 {
-    │                   "type": "url",
     │                   "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://en.wikipedia.org/wiki/Brain_Trust_%28disambiguation%29"
     │                 }
     │               ]
     │             },
@@ -1584,8 +649,6 @@ span_tree:
     │                         "type": "search"
     │                       },
     │                       "sources": [
-    │                         "[Object]",
-    │                         "[Object]",
     │                         "[Object]",
     │                         "[Object]",
     │                         "[Object]",
@@ -1660,7 +723,7 @@ span_tree:
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://trust.braintrust.dev/"
+    │                       "url": "https://app.usebraintrust.com/r/everything1/"
     │                     },
     │                     {
     │                       "type": "url",
@@ -1668,43 +731,59 @@ span_tree:
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://is.linkedin.com/company/braintrust-data"
+    │                       "url": "https://app.usebraintrust.com/r/dany2/"
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://app.usebraintrust.com/r/one4/"
+    │                       "url": "https://app.usebraintrust.com/r/developerdao/"
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://app.usebraintrust.com/r/isaac1201/"
+    │                       "url": "https://app.usebraintrust.com/r/atanas1/"
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://gq.linkedin.com/company/braintrust-data"
+    │                       "url": "https://portal.ct.gov/-/media/sde/acceleratect/connecticut-approved-tutoring-organizations-list.pdf?hash=A67922DFC6D2B333740E0FBAF5AE1E8A&rev=d45b64c16b10472893b1b9d590bbd10d#page=5"
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://app.usebraintrust.com/r/vamsidhar1/"
+    │                       "url": "https://nc.linkedin.com/company/braintrust-data"
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://wk.linkedin.com/company/braintrust-data"
+    │                       "url": "https://pw.linkedin.com/company/braintrust-data"
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://hello.doclang.workers.dev/devteam/join-https-www.linkedin.com/company/braintrust-data?trk=organization_guest_main-feed-card-text"
+    │                       "url": "https://app.usebraintrust.com/r/uthman48/"
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://ai.engineer/orgs/braintrust"
+    │                       "url": "https://app.usebraintrust.com/auth/sign_up/create_account/?job_type=freelance"
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://neuron.com/companies/8855961012/braintrust-1884"
+    │                       "url": "https://gf.linkedin.com/company/braintrust-data"
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://tea.texas.gov/student-assessment/monitoring-and-interventions/school-improvement/vttc-onepager-braintrust-tutors.pdf"
+    │                       "url": "https://jobs.fde.sh/company/braintrust-dev/"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://avdc.org/wp-content/uploads/event-manager-uploads/event_banner/2026/11/Does-the-Braintrust-Platform-Actually-Work.pdf#page=2"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Terms-of-Use.pdf#page=1"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf#page=1"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/OSSE%20HIT%20Provider%20Showcase%20Grades%206-12.pdf#page=52"
     │                     },
     │                     {
     │                       "type": "url",
@@ -1712,23 +791,7 @@ span_tree:
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://www.usebraintrust.com/hubfs/Braintrust_Token_Economics_9_2_21.pdf"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://wing-assets.com/Wing-ET30-2025_Report.pdf"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://assets-global.website-files.com/64867c7ddad77b3e2d6f5ffc/65e67922d85913c016e8730d_EMBARGOED%20FOR%20DISTRIBUTION_2024%20BTFS%20Economic%20Advancement%20Report.pdf"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://new.telseygroup.com/files/Spring%202018%20Conference%20Book-FINAL.pdf"
+    │                       "url": "https://techframework.com/wp-content/uploads/2023/11/Technical_Framework_Newsletter_May_2023.pdf#page=5"
     │                     },
     │                     {
     │                       "type": "url",
@@ -1736,15 +799,7 @@ span_tree:
     │                     },
     │                     {
     │                       "type": "url",
-    │                       "url": "https://en.wikipedia.org/wiki/Amy_Buckner_Chowdhry"
-    │                     },
-    │                     {
-    │                       "type": "url",
     │                       "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
-    │                     },
-    │                     {
-    │                       "type": "url",
-    │                       "url": "https://en.wikipedia.org/wiki/Brain_Trust_%28disambiguation%29"
     │                     }
     │                   ]
     │                 },
@@ -1816,6 +871,910 @@ span_tree:
     │                             "[Object]",
     │                             "[Object]",
     │                             "[Object]",
+    │                             "[Object]"
+    │                           ]
+    │                         }
+    │                       },
+    │                       "toolCallId": "<toolCallId:2>",
+    │                       "toolName": "web_search",
+    │                       "type": "tool-result"
+    │                     },
+    │                     {
+    │                       "providerOptions": {
+    │                         "openai": {
+    │                           "itemId": "<itemId:3>",
+    │                           "phase": "final_answer"
+    │                         }
+    │                       },
+    │                       "text": "https://www.braintrust.dev/",
+    │                       "type": "text"
+    │                     }
+    │                   ],
+    │                   "role": "assistant"
+    │                 }
+    │               ],
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "timestamp": "<timestamp>"
+    │             },
+    │             "runtimeContext": {},
+    │             "stepNumber": 0,
+    │             "toolsContext": {},
+    │             "usage": {
+    │               "inputTokenDetails": {
+    │                 "cacheReadTokens": 3584,
+    │                 "noCacheTokens": 4862
+    │               },
+    │               "inputTokens": 8446,
+    │               "outputTokenDetails": {
+    │                 "reasoningTokens": 32,
+    │                 "textTokens": 12
+    │               },
+    │               "outputTokens": 44,
+    │               "raw": {
+    │                 "input_tokens": 8446,
+    │                 "input_tokens_details": {
+    │                   "cached_tokens": 3584
+    │                 },
+    │                 "output_tokens": 44,
+    │                 "output_tokens_details": {
+    │                   "reasoning_tokens": 32
+    │                 }
+    │               },
+    │               "totalTokens": 8490
+    │             },
+    │             "warnings": []
+    │           }
+    │         ],
+    │         "text": "https://www.braintrust.dev/",
+    │         "toolCalls": [
+    │           {
+    │             "input": {},
+    │             "providerExecuted": true,
+    │             "toolCallId": "<toolCallId:2>",
+    │             "toolName": "web_search",
+    │             "type": "tool-call"
+    │           }
+    │         ],
+    │         "toolResults": [
+    │           {
+    │             "input": {},
+    │             "output": {
+    │               "action": {
+    │                 "queries": [
+    │                   "official Braintrust website"
+    │                 ],
+    │                 "query": "official Braintrust website",
+    │                 "type": "search"
+    │               },
+    │               "sources": [
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://www.braintrust.dev/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://app.usebraintrust.com/r/everything1/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://aitrainers.jobs/platforms/braintrust/legit"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://app.usebraintrust.com/r/dany2/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://app.usebraintrust.com/r/developerdao/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://app.usebraintrust.com/r/atanas1/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://portal.ct.gov/-/media/sde/acceleratect/connecticut-approved-tutoring-organizations-list.pdf?hash=A67922DFC6D2B333740E0FBAF5AE1E8A&rev=d45b64c16b10472893b1b9d590bbd10d#page=5"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://nc.linkedin.com/company/braintrust-data"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://pw.linkedin.com/company/braintrust-data"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://app.usebraintrust.com/r/uthman48/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://app.usebraintrust.com/auth/sign_up/create_account/?job_type=freelance"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://gf.linkedin.com/company/braintrust-data"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://jobs.fde.sh/company/braintrust-dev/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://avdc.org/wp-content/uploads/event-manager-uploads/event_banner/2026/11/Does-the-Braintrust-Platform-Actually-Work.pdf#page=2"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Terms-of-Use.pdf#page=1"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf#page=1"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/OSSE%20HIT%20Provider%20Showcase%20Grades%206-12.pdf#page=52"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://en.wikipedia.org/wiki/Braintrust"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://techframework.com/wp-content/uploads/2023/11/Technical_Framework_Newsletter_May_2023.pdf#page=5"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://es.wikipedia.org/wiki/Braintrust"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
+    │                 }
+    │               ]
+    │             },
+    │             "providerExecuted": true,
+    │             "toolCallId": "<toolCallId:2>",
+    │             "toolName": "web_search",
+    │             "type": "tool-result"
+    │           }
+    │         ],
+    │         "totalUsage": {
+    │           "inputTokenDetails": {
+    │             "cacheReadTokens": 3584,
+    │             "noCacheTokens": 4862
+    │           },
+    │           "inputTokens": 8446,
+    │           "outputTokenDetails": {
+    │             "reasoningTokens": 32,
+    │             "textTokens": 12
+    │           },
+    │           "outputTokens": 44,
+    │           "totalTokens": 8490
+    │         },
+    │         "usage": {
+    │           "inputTokenDetails": {
+    │             "cacheReadTokens": 3584,
+    │             "noCacheTokens": 4862
+    │           },
+    │           "inputTokens": 8446,
+    │           "outputTokenDetails": {
+    │             "reasoningTokens": 32,
+    │             "textTokens": 12
+    │           },
+    │           "outputTokens": 44,
+    │           "totalTokens": 8490
+    │         },
+    │         "warnings": []
+    │       }
+    │       metadata: {
+    │         "braintrust": {
+    │           "integration_name": "ai-sdk",
+    │           "sdk_language": "typescript"
+    │         },
+    │         "model": "gpt-5.4-nano-2026-03-17",
+    │         "provider": "openai.responses"
+    │       }
+    │       ├── doGenerate [llm]
+    │       │   input: {
+    │       │     "maxOutputTokens": 128,
+    │       │     "messages": [
+    │       │       {
+    │       │         "content": "Search the web for the official Braintrust website. Reply with its URL only.",
+    │       │         "role": "user"
+    │       │       }
+    │       │     ],
+    │       │     "model": {
+    │       │       "modelId": "gpt-5.4-nano-2026-03-17",
+    │       │       "provider": "openai.responses"
+    │       │     },
+    │       │     "tools": [
+    │       │       {
+    │       │         "args": {
+    │       │           "searchContextSize": "low"
+    │       │         },
+    │       │         "name": "web_search",
+    │       │         "type": "provider"
+    │       │       }
+    │       │     ]
+    │       │   }
+    │       │   output: {
+    │       │     "content": [
+    │       │       {
+    │       │         "input": {},
+    │       │         "providerExecuted": true,
+    │       │         "toolCallId": "<toolCallId:2>",
+    │       │         "toolName": "web_search",
+    │       │         "type": "tool-call"
+    │       │       },
+    │       │       {
+    │       │         "input": {},
+    │       │         "output": {
+    │       │           "action": {
+    │       │             "queries": [
+    │       │               "official Braintrust website"
+    │       │             ],
+    │       │             "query": "official Braintrust website",
+    │       │             "type": "search"
+    │       │           },
+    │       │           "sources": [
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://www.braintrust.dev/"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://app.usebraintrust.com/r/everything1/"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://aitrainers.jobs/platforms/braintrust/legit"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://app.usebraintrust.com/r/dany2/"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://app.usebraintrust.com/r/developerdao/"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://app.usebraintrust.com/r/atanas1/"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://portal.ct.gov/-/media/sde/acceleratect/connecticut-approved-tutoring-organizations-list.pdf?hash=A67922DFC6D2B333740E0FBAF5AE1E8A&rev=d45b64c16b10472893b1b9d590bbd10d#page=5"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://nc.linkedin.com/company/braintrust-data"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://pw.linkedin.com/company/braintrust-data"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://app.usebraintrust.com/r/uthman48/"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://app.usebraintrust.com/auth/sign_up/create_account/?job_type=freelance"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://gf.linkedin.com/company/braintrust-data"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://jobs.fde.sh/company/braintrust-dev/"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://avdc.org/wp-content/uploads/event-manager-uploads/event_banner/2026/11/Does-the-Braintrust-Platform-Actually-Work.pdf#page=2"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Terms-of-Use.pdf#page=1"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf#page=1"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/OSSE%20HIT%20Provider%20Showcase%20Grades%206-12.pdf#page=52"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://en.wikipedia.org/wiki/Braintrust"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://techframework.com/wp-content/uploads/2023/11/Technical_Framework_Newsletter_May_2023.pdf#page=5"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://es.wikipedia.org/wiki/Braintrust"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
+    │       │             }
+    │       │           ]
+    │       │         },
+    │       │         "providerExecuted": true,
+    │       │         "toolCallId": "<toolCallId:2>",
+    │       │         "toolName": "web_search",
+    │       │         "type": "tool-result"
+    │       │       },
+    │       │       {
+    │       │         "providerMetadata": {
+    │       │           "openai": {
+    │       │             "itemId": "<itemId:3>",
+    │       │             "phase": "final_answer"
+    │       │           }
+    │       │         },
+    │       │         "text": "https://www.braintrust.dev/",
+    │       │         "type": "text"
+    │       │       }
+    │       │     ],
+    │       │     "finishReason": "stop",
+    │       │     "providerMetadata": {
+    │       │       "openai": {
+    │       │         "responseId": "<responseId:1>",
+    │       │         "serviceTier": "default"
+    │       │       }
+    │       │     },
+    │       │     "response": {},
+    │       │     "usage": {
+    │       │       "inputTokenDetails": {
+    │       │         "cacheReadTokens": 3584,
+    │       │         "noCacheTokens": 4862
+    │       │       },
+    │       │       "inputTokens": 8446,
+    │       │       "outputTokenDetails": {
+    │       │         "reasoningTokens": 32,
+    │       │         "textTokens": 12
+    │       │       },
+    │       │       "outputTokens": 44,
+    │       │       "raw": {
+    │       │         "input_tokens": 8446,
+    │       │         "input_tokens_details": {
+    │       │           "cached_tokens": 3584
+    │       │         },
+    │       │         "output_tokens": 44,
+    │       │         "output_tokens_details": {
+    │       │           "reasoning_tokens": 32
+    │       │         }
+    │       │       },
+    │       │       "totalTokens": 8490
+    │       │     }
+    │       │   }
+    │       │   metadata: {
+    │       │     "braintrust": {
+    │       │       "integration_name": "ai-sdk",
+    │       │       "sdk_language": "typescript"
+    │       │     },
+    │       │     "model": "gpt-5.4-nano-2026-03-17",
+    │       │     "provider": "openai.responses",
+    │       │     "served_service_tier": "default"
+    │       │   }
+    │       │   metrics: {
+    │       │     "completion_tokens": 44,
+    │       │     "prompt_cached_tokens": 3584,
+    │       │     "prompt_tokens": 8446,
+    │       │     "tokens": 8490
+    │       │   }
+    │       └── web_search [tool]
+    │           output: {
+    │             "action": {
+    │               "queries": [
+    │                 "official Braintrust website"
+    │               ],
+    │               "query": "official Braintrust website",
+    │               "type": "search"
+    │             },
+    │             "sources": [
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://www.braintrust.dev/"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://app.usebraintrust.com/r/everything1/"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://aitrainers.jobs/platforms/braintrust/legit"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://app.usebraintrust.com/r/dany2/"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://app.usebraintrust.com/r/developerdao/"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://app.usebraintrust.com/r/atanas1/"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://portal.ct.gov/-/media/sde/acceleratect/connecticut-approved-tutoring-organizations-list.pdf?hash=A67922DFC6D2B333740E0FBAF5AE1E8A&rev=d45b64c16b10472893b1b9d590bbd10d#page=5"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://nc.linkedin.com/company/braintrust-data"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://pw.linkedin.com/company/braintrust-data"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://app.usebraintrust.com/r/uthman48/"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://app.usebraintrust.com/auth/sign_up/create_account/?job_type=freelance"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://gf.linkedin.com/company/braintrust-data"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://jobs.fde.sh/company/braintrust-dev/"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://avdc.org/wp-content/uploads/event-manager-uploads/event_banner/2026/11/Does-the-Braintrust-Platform-Actually-Work.pdf#page=2"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Terms-of-Use.pdf#page=1"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf#page=1"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/OSSE%20HIT%20Provider%20Showcase%20Grades%206-12.pdf#page=52"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://en.wikipedia.org/wiki/Braintrust"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://techframework.com/wp-content/uploads/2023/11/Technical_Framework_Newsletter_May_2023.pdf#page=5"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://es.wikipedia.org/wiki/Braintrust"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
+    │               }
+    │             ]
+    │           }
+    │           metadata: {
+    │             "braintrust": {
+    │               "integration_name": "ai-sdk",
+    │               "sdk_language": "typescript"
+    │             },
+    │             "providerExecuted": true,
+    │             "toolCallId": "<toolCallId:1>",
+    │             "toolName": "web_search"
+    │           }
+    ├── ai-sdk-provider-tool-streamText-operation
+    │   metadata: {
+    │     "operation": "provider-tool-streamText",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── streamText [function]
+    │       input: {
+    │         "maxOutputTokens": 128,
+    │         "maxRetries": 2,
+    │         "messages": [
+    │           {
+    │             "content": "Search the web for the official Braintrust website. Reply with its URL only.",
+    │             "role": "user"
+    │           }
+    │         ],
+    │         "model": {
+    │           "modelId": "gpt-5.4-nano-2026-03-17",
+    │           "provider": "openai.responses"
+    │         },
+    │         "toolChoice": {
+    │           "toolName": "web_search",
+    │           "type": "tool"
+    │         },
+    │         "tools": {
+    │           "web_search": {
+    │             "args": {
+    │               "searchContextSize": "low"
+    │             },
+    │             "isProviderExecuted": true,
+    │             "type": "provider"
+    │           }
+    │         }
+    │       }
+    │       output: {
+    │         "content": [
+    │           {
+    │             "input": {},
+    │             "providerExecuted": true,
+    │             "toolCallId": "<toolCallId:2>",
+    │             "toolName": "web_search",
+    │             "type": "tool-call"
+    │           },
+    │           {
+    │             "input": {},
+    │             "output": {
+    │               "action": {
+    │                 "queries": [
+    │                   "official Braintrust website URL"
+    │                 ],
+    │                 "query": "official Braintrust website URL",
+    │                 "type": "search"
+    │               },
+    │               "sources": [
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://www.braintrust.dev/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://aitrainers.jobs/platforms/braintrust/legit"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://app.usebraintrust.com/r/everything1/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://pw.linkedin.com/company/braintrust-data"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://portal.ct.gov/-/media/sde/acceleratect/connecticut-approved-tutoring-organizations-list.pdf?hash=A67922DFC6D2B333740E0FBAF5AE1E8A&rev=d45b64c16b10472893b1b9d590bbd10d#page=5"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://bs.linkedin.com/company/braintrust-data"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://gf.linkedin.com/company/braintrust-data"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://app.usebraintrust.com/r/dany2/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://bg.linkedin.com/company/braintrust-data"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://openjob.softprobe.ai/p/companies/b/braintrust/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://app.usebraintrust.com/r/atanas1/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://jobs.fde.sh/company/braintrust-dev/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://aitrainers.jobs/platforms/braintrust"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://avdc.org/wp-content/uploads/event-manager-uploads/event_banner/2026/11/Does-the-Braintrust-Platform-Actually-Work.pdf#page=2"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Terms-of-Use.pdf#page=1"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/OSSE%20HIT%20Provider%20Showcase%20Grades%206-12.pdf#page=52"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf#page=1"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf#page=17"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://en.wikipedia.org/wiki/Braintrust"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://es.wikipedia.org/wiki/Braintrust"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
+    │                 }
+    │               ]
+    │             },
+    │             "providerExecuted": true,
+    │             "toolCallId": "<toolCallId:2>",
+    │             "toolName": "web_search",
+    │             "type": "tool-result"
+    │           },
+    │           {
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "itemId": "<itemId:3>",
+    │                 "phase": "final_answer"
+    │               }
+    │             },
+    │             "text": "https://www.braintrust.dev/",
+    │             "type": "text"
+    │           }
+    │         ],
+    │         "finishReason": "stop",
+    │         "providerMetadata": {
+    │           "openai": {
+    │             "responseId": "<responseId:4>",
+    │             "serviceTier": "default"
+    │           }
+    │         },
+    │         "response": {
+    │           "messages": [
+    │             {
+    │               "content": [
+    │                 {
+    │                   "input": {},
+    │                   "providerExecuted": true,
+    │                   "toolCallId": "<toolCallId:2>",
+    │                   "toolName": "web_search",
+    │                   "type": "tool-call"
+    │                 },
+    │                 {
+    │                   "output": {
+    │                     "type": "json",
+    │                     "value": {
+    │                       "action": {
+    │                         "queries": "[Object]",
+    │                         "query": "official Braintrust website URL",
+    │                         "type": "search"
+    │                       },
+    │                       "sources": [
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]",
+    │                         "[Object]"
+    │                       ]
+    │                     }
+    │                   },
+    │                   "toolCallId": "<toolCallId:2>",
+    │                   "toolName": "web_search",
+    │                   "type": "tool-result"
+    │                 },
+    │                 {
+    │                   "providerOptions": {
+    │                     "openai": {
+    │                       "itemId": "<itemId:3>",
+    │                       "phase": "final_answer"
+    │                     }
+    │                   },
+    │                   "text": "https://www.braintrust.dev/",
+    │                   "type": "text"
+    │                 }
+    │               ],
+    │               "role": "assistant"
+    │             }
+    │           ],
+    │           "modelId": "gpt-5.4-nano-2026-03-17",
+    │           "timestamp": "<timestamp>"
+    │         },
+    │         "responseMessages": "<omitted>",
+    │         "steps": [
+    │           {
+    │             "callId": "<callId:1>",
+    │             "content": [
+    │               {
+    │                 "input": {},
+    │                 "providerExecuted": true,
+    │                 "toolCallId": "<toolCallId:2>",
+    │                 "toolName": "web_search",
+    │                 "type": "tool-call"
+    │               },
+    │               {
+    │                 "input": {},
+    │                 "output": {
+    │                   "action": {
+    │                     "queries": [
+    │                       "official Braintrust website URL"
+    │                     ],
+    │                     "query": "official Braintrust website URL",
+    │                     "type": "search"
+    │                   },
+    │                   "sources": [
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://www.braintrust.dev/"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://aitrainers.jobs/platforms/braintrust/legit"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://app.usebraintrust.com/r/everything1/"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://pw.linkedin.com/company/braintrust-data"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://portal.ct.gov/-/media/sde/acceleratect/connecticut-approved-tutoring-organizations-list.pdf?hash=A67922DFC6D2B333740E0FBAF5AE1E8A&rev=d45b64c16b10472893b1b9d590bbd10d#page=5"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://bs.linkedin.com/company/braintrust-data"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://gf.linkedin.com/company/braintrust-data"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://app.usebraintrust.com/r/dany2/"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://bg.linkedin.com/company/braintrust-data"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://openjob.softprobe.ai/p/companies/b/braintrust/"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://app.usebraintrust.com/r/atanas1/"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://jobs.fde.sh/company/braintrust-dev/"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://aitrainers.jobs/platforms/braintrust"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://avdc.org/wp-content/uploads/event-manager-uploads/event_banner/2026/11/Does-the-Braintrust-Platform-Actually-Work.pdf#page=2"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Terms-of-Use.pdf#page=1"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/OSSE%20HIT%20Provider%20Showcase%20Grades%206-12.pdf#page=52"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf#page=1"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf#page=17"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://en.wikipedia.org/wiki/Braintrust"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://es.wikipedia.org/wiki/Braintrust"
+    │                     },
+    │                     {
+    │                       "type": "url",
+    │                       "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
+    │                     }
+    │                   ]
+    │                 },
+    │                 "providerExecuted": true,
+    │                 "toolCallId": "<toolCallId:2>",
+    │                 "toolName": "web_search",
+    │                 "type": "tool-result"
+    │               },
+    │               {
+    │                 "providerMetadata": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:3>",
+    │                     "phase": "final_answer"
+    │                   }
+    │                 },
+    │                 "text": "https://www.braintrust.dev/",
+    │                 "type": "text"
+    │               }
+    │             ],
+    │             "finishReason": "stop",
+    │             "model": {
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "provider": "openai.responses"
+    │             },
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "responseId": "<responseId:4>",
+    │                 "serviceTier": "default"
+    │               }
+    │             },
+    │             "response": {
+    │               "messages": [
+    │                 {
+    │                   "content": [
+    │                     {
+    │                       "input": {},
+    │                       "providerExecuted": true,
+    │                       "toolCallId": "<toolCallId:2>",
+    │                       "toolName": "web_search",
+    │                       "type": "tool-call"
+    │                     },
+    │                     {
+    │                       "output": {
+    │                         "type": "json",
+    │                         "value": {
+    │                           "action": {
+    │                             "queries": "[Object]",
+    │                             "query": "official Braintrust website URL",
+    │                             "type": "search"
+    │                           },
+    │                           "sources": [
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
+    │                             "[Object]",
     │                             "[Object]",
     │                             "[Object]",
     │                             "[Object]"
@@ -1849,25 +1808,25 @@ span_tree:
     │             "usage": {
     │               "inputTokenDetails": {
     │                 "cacheReadTokens": 3584,
-    │                 "noCacheTokens": 5125
+    │                 "noCacheTokens": 5042
     │               },
-    │               "inputTokens": 8709,
+    │               "inputTokens": 8626,
     │               "outputTokenDetails": {
-    │                 "reasoningTokens": 32,
+    │                 "reasoningTokens": 33,
     │                 "textTokens": 12
     │               },
-    │               "outputTokens": 44,
+    │               "outputTokens": 45,
     │               "raw": {
-    │                 "input_tokens": 8709,
+    │                 "input_tokens": 8626,
     │                 "input_tokens_details": {
     │                   "cached_tokens": 3584
     │                 },
-    │                 "output_tokens": 44,
+    │                 "output_tokens": 45,
     │                 "output_tokens_details": {
-    │                   "reasoning_tokens": 32
+    │                   "reasoning_tokens": 33
     │                 }
     │               },
-    │               "totalTokens": 8753
+    │               "totalTokens": 8671
     │             },
     │             "warnings": []
     │           }
@@ -1888,9 +1847,9 @@ span_tree:
     │             "output": {
     │               "action": {
     │                 "queries": [
-    │                   "official Braintrust website"
+    │                   "official Braintrust website URL"
     │                 ],
-    │                 "query": "official Braintrust website",
+    │                 "query": "official Braintrust website URL",
     │                 "type": "search"
     │               },
     │               "sources": [
@@ -1900,51 +1859,71 @@ span_tree:
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://trust.braintrust.dev/"
-    │                 },
-    │                 {
-    │                   "type": "url",
     │                   "url": "https://aitrainers.jobs/platforms/braintrust/legit"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://is.linkedin.com/company/braintrust-data"
+    │                   "url": "https://app.usebraintrust.com/r/everything1/"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://app.usebraintrust.com/r/one4/"
+    │                   "url": "https://pw.linkedin.com/company/braintrust-data"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://app.usebraintrust.com/r/isaac1201/"
+    │                   "url": "https://portal.ct.gov/-/media/sde/acceleratect/connecticut-approved-tutoring-organizations-list.pdf?hash=A67922DFC6D2B333740E0FBAF5AE1E8A&rev=d45b64c16b10472893b1b9d590bbd10d#page=5"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://gq.linkedin.com/company/braintrust-data"
+    │                   "url": "https://bs.linkedin.com/company/braintrust-data"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://app.usebraintrust.com/r/vamsidhar1/"
+    │                   "url": "https://gf.linkedin.com/company/braintrust-data"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://wk.linkedin.com/company/braintrust-data"
+    │                   "url": "https://app.usebraintrust.com/r/dany2/"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://hello.doclang.workers.dev/devteam/join-https-www.linkedin.com/company/braintrust-data?trk=organization_guest_main-feed-card-text"
+    │                   "url": "https://bg.linkedin.com/company/braintrust-data"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://ai.engineer/orgs/braintrust"
+    │                   "url": "https://openjob.softprobe.ai/p/companies/b/braintrust/"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://neuron.com/companies/8855961012/braintrust-1884"
+    │                   "url": "https://app.usebraintrust.com/r/atanas1/"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://tea.texas.gov/student-assessment/monitoring-and-interventions/school-improvement/vttc-onepager-braintrust-tutors.pdf"
+    │                   "url": "https://jobs.fde.sh/company/braintrust-dev/"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://aitrainers.jobs/platforms/braintrust"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://avdc.org/wp-content/uploads/event-manager-uploads/event_banner/2026/11/Does-the-Braintrust-Platform-Actually-Work.pdf#page=2"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Terms-of-Use.pdf#page=1"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/OSSE%20HIT%20Provider%20Showcase%20Grades%206-12.pdf#page=52"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf#page=1"
+    │                 },
+    │                 {
+    │                   "type": "url",
+    │                   "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf#page=17"
     │                 },
     │                 {
     │                   "type": "url",
@@ -1952,39 +1931,11 @@ span_tree:
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://www.usebraintrust.com/hubfs/Braintrust_Token_Economics_9_2_21.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://wing-assets.com/Wing-ET30-2025_Report.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://assets-global.website-files.com/64867c7ddad77b3e2d6f5ffc/65e67922d85913c016e8730d_EMBARGOED%20FOR%20DISTRIBUTION_2024%20BTFS%20Economic%20Advancement%20Report.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://new.telseygroup.com/files/Spring%202018%20Conference%20Book-FINAL.pdf"
-    │                 },
-    │                 {
-    │                   "type": "url",
     │                   "url": "https://es.wikipedia.org/wiki/Braintrust"
     │                 },
     │                 {
     │                   "type": "url",
-    │                   "url": "https://en.wikipedia.org/wiki/Amy_Buckner_Chowdhry"
-    │                 },
-    │                 {
-    │                   "type": "url",
     │                   "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
-    │                 },
-    │                 {
-    │                   "type": "url",
-    │                   "url": "https://en.wikipedia.org/wiki/Brain_Trust_%28disambiguation%29"
     │                 }
     │               ]
     │             },
@@ -1997,28 +1948,28 @@ span_tree:
     │         "totalUsage": {
     │           "inputTokenDetails": {
     │             "cacheReadTokens": 3584,
-    │             "noCacheTokens": 5125
+    │             "noCacheTokens": 5042
     │           },
-    │           "inputTokens": 8709,
+    │           "inputTokens": 8626,
     │           "outputTokenDetails": {
-    │             "reasoningTokens": 32,
+    │             "reasoningTokens": 33,
     │             "textTokens": 12
     │           },
-    │           "outputTokens": 44,
-    │           "totalTokens": 8753
+    │           "outputTokens": 45,
+    │           "totalTokens": 8671
     │         },
     │         "usage": {
     │           "inputTokenDetails": {
     │             "cacheReadTokens": 3584,
-    │             "noCacheTokens": 5125
+    │             "noCacheTokens": 5042
     │           },
-    │           "inputTokens": 8709,
+    │           "inputTokens": 8626,
     │           "outputTokenDetails": {
-    │             "reasoningTokens": 32,
+    │             "reasoningTokens": 33,
     │             "textTokens": 12
     │           },
-    │           "outputTokens": 44,
-    │           "totalTokens": 8753
+    │           "outputTokens": 45,
+    │           "totalTokens": 8671
     │         },
     │         "warnings": []
     │       }
@@ -2070,9 +2021,9 @@ span_tree:
     │       │         "output": {
     │       │           "action": {
     │       │             "queries": [
-    │       │               "official Braintrust website"
+    │       │               "official Braintrust website URL"
     │       │             ],
-    │       │             "query": "official Braintrust website",
+    │       │             "query": "official Braintrust website URL",
     │       │             "type": "search"
     │       │           },
     │       │           "sources": [
@@ -2082,51 +2033,71 @@ span_tree:
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://trust.braintrust.dev/"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
     │       │               "url": "https://aitrainers.jobs/platforms/braintrust/legit"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://is.linkedin.com/company/braintrust-data"
+    │       │               "url": "https://app.usebraintrust.com/r/everything1/"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://app.usebraintrust.com/r/one4/"
+    │       │               "url": "https://pw.linkedin.com/company/braintrust-data"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://app.usebraintrust.com/r/isaac1201/"
+    │       │               "url": "https://portal.ct.gov/-/media/sde/acceleratect/connecticut-approved-tutoring-organizations-list.pdf?hash=A67922DFC6D2B333740E0FBAF5AE1E8A&rev=d45b64c16b10472893b1b9d590bbd10d#page=5"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://gq.linkedin.com/company/braintrust-data"
+    │       │               "url": "https://bs.linkedin.com/company/braintrust-data"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://app.usebraintrust.com/r/vamsidhar1/"
+    │       │               "url": "https://gf.linkedin.com/company/braintrust-data"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://wk.linkedin.com/company/braintrust-data"
+    │       │               "url": "https://app.usebraintrust.com/r/dany2/"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://hello.doclang.workers.dev/devteam/join-https-www.linkedin.com/company/braintrust-data?trk=organization_guest_main-feed-card-text"
+    │       │               "url": "https://bg.linkedin.com/company/braintrust-data"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://ai.engineer/orgs/braintrust"
+    │       │               "url": "https://openjob.softprobe.ai/p/companies/b/braintrust/"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://neuron.com/companies/8855961012/braintrust-1884"
+    │       │               "url": "https://app.usebraintrust.com/r/atanas1/"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://tea.texas.gov/student-assessment/monitoring-and-interventions/school-improvement/vttc-onepager-braintrust-tutors.pdf"
+    │       │               "url": "https://jobs.fde.sh/company/braintrust-dev/"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://aitrainers.jobs/platforms/braintrust"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://avdc.org/wp-content/uploads/event-manager-uploads/event_banner/2026/11/Does-the-Braintrust-Platform-Actually-Work.pdf#page=2"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Terms-of-Use.pdf#page=1"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/OSSE%20HIT%20Provider%20Showcase%20Grades%206-12.pdf#page=52"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf#page=1"
+    │       │             },
+    │       │             {
+    │       │               "type": "url",
+    │       │               "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf#page=17"
     │       │             },
     │       │             {
     │       │               "type": "url",
@@ -2134,39 +2105,11 @@ span_tree:
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://www.usebraintrust.com/hubfs/Braintrust_Token_Economics_9_2_21.pdf"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://wing-assets.com/Wing-ET30-2025_Report.pdf"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://assets-global.website-files.com/64867c7ddad77b3e2d6f5ffc/65e67922d85913c016e8730d_EMBARGOED%20FOR%20DISTRIBUTION_2024%20BTFS%20Economic%20Advancement%20Report.pdf"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://new.telseygroup.com/files/Spring%202018%20Conference%20Book-FINAL.pdf"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
     │       │               "url": "https://es.wikipedia.org/wiki/Braintrust"
     │       │             },
     │       │             {
     │       │               "type": "url",
-    │       │               "url": "https://en.wikipedia.org/wiki/Amy_Buckner_Chowdhry"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
     │       │               "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
-    │       │             },
-    │       │             {
-    │       │               "type": "url",
-    │       │               "url": "https://en.wikipedia.org/wiki/Brain_Trust_%28disambiguation%29"
     │       │             }
     │       │           ]
     │       │         },
@@ -2197,25 +2140,25 @@ span_tree:
     │       │     "usage": {
     │       │       "inputTokenDetails": {
     │       │         "cacheReadTokens": 3584,
-    │       │         "noCacheTokens": 5125
+    │       │         "noCacheTokens": 5042
     │       │       },
-    │       │       "inputTokens": 8709,
+    │       │       "inputTokens": 8626,
     │       │       "outputTokenDetails": {
-    │       │         "reasoningTokens": 32,
+    │       │         "reasoningTokens": 33,
     │       │         "textTokens": 12
     │       │       },
-    │       │       "outputTokens": 44,
+    │       │       "outputTokens": 45,
     │       │       "raw": {
-    │       │         "input_tokens": 8709,
+    │       │         "input_tokens": 8626,
     │       │         "input_tokens_details": {
     │       │           "cached_tokens": 3584
     │       │         },
-    │       │         "output_tokens": 44,
+    │       │         "output_tokens": 45,
     │       │         "output_tokens_details": {
-    │       │           "reasoning_tokens": 32
+    │       │           "reasoning_tokens": 33
     │       │         }
     │       │       },
-    │       │       "totalTokens": 8753
+    │       │       "totalTokens": 8671
     │       │     }
     │       │   }
     │       │   metadata: {
@@ -2228,18 +2171,18 @@ span_tree:
     │       │     "served_service_tier": "default"
     │       │   }
     │       │   metrics: {
-    │       │     "completion_tokens": 44,
+    │       │     "completion_tokens": 45,
     │       │     "prompt_cached_tokens": 3584,
-    │       │     "prompt_tokens": 8709,
-    │       │     "tokens": 8753
+    │       │     "prompt_tokens": 8626,
+    │       │     "tokens": 8671
     │       │   }
     │       └── web_search [tool]
     │           output: {
     │             "action": {
     │               "queries": [
-    │                 "official Braintrust website"
+    │                 "official Braintrust website URL"
     │               ],
-    │               "query": "official Braintrust website",
+    │               "query": "official Braintrust website URL",
     │               "type": "search"
     │             },
     │             "sources": [
@@ -2249,51 +2192,71 @@ span_tree:
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://trust.braintrust.dev/"
-    │               },
-    │               {
-    │                 "type": "url",
     │                 "url": "https://aitrainers.jobs/platforms/braintrust/legit"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://is.linkedin.com/company/braintrust-data"
+    │                 "url": "https://app.usebraintrust.com/r/everything1/"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://app.usebraintrust.com/r/one4/"
+    │                 "url": "https://pw.linkedin.com/company/braintrust-data"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://app.usebraintrust.com/r/isaac1201/"
+    │                 "url": "https://portal.ct.gov/-/media/sde/acceleratect/connecticut-approved-tutoring-organizations-list.pdf?hash=A67922DFC6D2B333740E0FBAF5AE1E8A&rev=d45b64c16b10472893b1b9d590bbd10d#page=5"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://gq.linkedin.com/company/braintrust-data"
+    │                 "url": "https://bs.linkedin.com/company/braintrust-data"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://app.usebraintrust.com/r/vamsidhar1/"
+    │                 "url": "https://gf.linkedin.com/company/braintrust-data"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://wk.linkedin.com/company/braintrust-data"
+    │                 "url": "https://app.usebraintrust.com/r/dany2/"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://hello.doclang.workers.dev/devteam/join-https-www.linkedin.com/company/braintrust-data?trk=organization_guest_main-feed-card-text"
+    │                 "url": "https://bg.linkedin.com/company/braintrust-data"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://ai.engineer/orgs/braintrust"
+    │                 "url": "https://openjob.softprobe.ai/p/companies/b/braintrust/"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://neuron.com/companies/8855961012/braintrust-1884"
+    │                 "url": "https://app.usebraintrust.com/r/atanas1/"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://tea.texas.gov/student-assessment/monitoring-and-interventions/school-improvement/vttc-onepager-braintrust-tutors.pdf"
+    │                 "url": "https://jobs.fde.sh/company/braintrust-dev/"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://aitrainers.jobs/platforms/braintrust"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://avdc.org/wp-content/uploads/event-manager-uploads/event_banner/2026/11/Does-the-Braintrust-Platform-Actually-Work.pdf#page=2"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Terms-of-Use.pdf#page=1"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://osse.dc.gov/sites/default/files/dc/sites/osse/documents/OSSE%20HIT%20Provider%20Showcase%20Grades%206-12.pdf#page=52"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://braintrusttutors.com/wp-content/uploads/2021/09/Tutor-Payment-Policies.pdf#page=1"
+    │               },
+    │               {
+    │                 "type": "url",
+    │                 "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf#page=17"
     │               },
     │               {
     │                 "type": "url",
@@ -2301,39 +2264,11 @@ span_tree:
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://www.usebraintrust.com/hubfs/Braintrust_Token_Economics_9_2_21.pdf"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://tipsweb-prod.s3.us-east-2.amazonaws.com/assets/Vendorspdf/240804_CONTRACT_Academic_Braintrust.pdf"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://wing-assets.com/Wing-ET30-2025_Report.pdf"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://assets-global.website-files.com/64867c7ddad77b3e2d6f5ffc/65e67922d85913c016e8730d_EMBARGOED%20FOR%20DISTRIBUTION_2024%20BTFS%20Economic%20Advancement%20Report.pdf"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://new.telseygroup.com/files/Spring%202018%20Conference%20Book-FINAL.pdf"
-    │               },
-    │               {
-    │                 "type": "url",
     │                 "url": "https://es.wikipedia.org/wiki/Braintrust"
     │               },
     │               {
     │                 "type": "url",
-    │                 "url": "https://en.wikipedia.org/wiki/Amy_Buckner_Chowdhry"
-    │               },
-    │               {
-    │                 "type": "url",
     │                 "url": "https://es.wikipedia.org/wiki/Goyal_Ankur"
-    │               },
-    │               {
-    │                 "type": "url",
-    │                 "url": "https://en.wikipedia.org/wiki/Brain_Trust_%28disambiguation%29"
     │               }
     │             ]
     │           }
@@ -2390,6 +2325,294 @@ span_tree:
     │         "prompt_tokens": 209,
     │         "tokens": 209
     │       }
+    ├── ai-sdk-wrapped-stream-text-low-memory-operation
+    │   metadata: {
+    │     "operation": "wrapped-stream-text-low-memory",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   ├── Steering.steer [function]
+    │   │   input: {
+    │   │     "prompt": "Reply with the single word blue."
+    │   │   }
+    │   ├── Steering.queue [function]
+    │   │   input: {
+    │   │     "prompt": "Now reply with the single word green."
+    │   │   }
+    │   └── streamText [function]
+    │       input: {
+    │         "maxOutputTokens": 16,
+    │         "maxRetries": 0,
+    │         "model": {
+    │           "config": {
+    │             "baseURL": "<mock-server>/ai-gateway/v4/ai",
+    │             "provider": "gateway"
+    │           },
+    │           "modelId": "openai/gpt-4.1-nano",
+    │           "specificationVersion": "v4",
+    │           "supportedUrls": {
+    │             "*/*": [
+    │               {}
+    │             ]
+    │           }
+    │         },
+    │         "prompt": "Reply with one word.",
+    │         "temperature": 0
+    │       }
+    │       metadata: {
+    │         "braintrust": {
+    │           "integration_name": "ai-sdk",
+    │           "sdk_language": "typescript"
+    │         },
+    │         "finish_reason": "stop",
+    │         "model": "gpt-4.1-nano",
+    │         "provider": "openai"
+    │       }
+    │       ├── doStream [llm]
+    │       │   input: {
+    │       │     "abortSignal": "[AbortSignal]",
+    │       │     "includeRawChunks": false,
+    │       │     "maxOutputTokens": 16,
+    │       │     "prompt": [
+    │       │       {
+    │       │         "content": [
+    │       │           {
+    │       │             "text": "Reply with one word.",
+    │       │             "type": "text"
+    │       │           }
+    │       │         ],
+    │       │         "role": "user"
+    │       │       },
+    │       │       {
+    │       │         "content": [
+    │       │           {
+    │       │             "text": "Reply with the single word blue.",
+    │       │             "type": "text"
+    │       │           }
+    │       │         ],
+    │       │         "role": "user"
+    │       │       }
+    │       │     ],
+    │       │     "temperature": 0,
+    │       │     "toolChoice": {
+    │       │       "type": "auto"
+    │       │     }
+    │       │   }
+    │       │   output: {
+    │       │     "finishReason": {
+    │       │       "unified": "stop"
+    │       │     },
+    │       │     "text": "Blue",
+    │       │     "toolCalls": [],
+    │       │     "usage": {
+    │       │       "inputTokens": {
+    │       │         "cacheRead": 0,
+    │       │         "cacheWrite": 0,
+    │       │         "noCache": 23,
+    │       │         "total": 23
+    │       │       },
+    │       │       "outputTokens": {
+    │       │         "reasoning": 0,
+    │       │         "text": 2,
+    │       │         "total": 2
+    │       │       },
+    │       │       "raw": {
+    │       │         "input_tokens": 23,
+    │       │         "input_tokens_details": {
+    │       │           "cache_write_tokens": 0,
+    │       │           "cached_tokens": 0
+    │       │         },
+    │       │         "output_tokens": 2,
+    │       │         "output_tokens_details": {
+    │       │           "reasoning_tokens": 0
+    │       │         },
+    │       │         "total_tokens": 25
+    │       │       }
+    │       │     }
+    │       │   }
+    │       │   metadata: {
+    │       │     "braintrust": {
+    │       │       "integration_name": "ai-sdk",
+    │       │       "sdk_language": "typescript"
+    │       │     },
+    │       │     "finish_reason": {
+    │       │       "unified": "stop"
+    │       │     },
+    │       │     "model": "gpt-4.1-nano",
+    │       │     "provider": "openai",
+    │       │     "served_service_tier": "default"
+    │       │   }
+    │       │   metrics: {
+    │       │     "completion_reasoning_tokens": 0,
+    │       │     "completion_tokens": 2,
+    │       │     "prompt_cache_creation_tokens": 0,
+    │       │     "prompt_cached_tokens": 0,
+    │       │     "prompt_tokens": 23,
+    │       │     "reasoning_tokens": 0,
+    │       │     "time_to_first_token": 0,
+    │       │     "tokens": 25
+    │       │   }
+    │       └── doStream [llm]
+    │           input: {
+    │             "abortSignal": "[AbortSignal]",
+    │             "includeRawChunks": false,
+    │             "maxOutputTokens": 16,
+    │             "prompt": [
+    │               {
+    │                 "content": [
+    │                   {
+    │                     "text": "Reply with one word.",
+    │                     "type": "text"
+    │                   }
+    │                 ],
+    │                 "role": "user"
+    │               },
+    │               {
+    │                 "content": [
+    │                   {
+    │                     "text": "Reply with the single word blue.",
+    │                     "type": "text"
+    │                   }
+    │                 ],
+    │                 "role": "user"
+    │               },
+    │               {
+    │                 "content": [
+    │                   {
+    │                     "providerOptions": {
+    │                       "azure": {
+    │                         "itemId": "<itemId:1>"
+    │                       }
+    │                     },
+    │                     "text": "Blue",
+    │                     "type": "text"
+    │                   }
+    │                 ],
+    │                 "role": "assistant"
+    │               },
+    │               {
+    │                 "content": [
+    │                   {
+    │                     "text": "Now reply with the single word green.",
+    │                     "type": "text"
+    │                   }
+    │                 ],
+    │                 "role": "user"
+    │               }
+    │             ],
+    │             "temperature": 0,
+    │             "toolChoice": {
+    │               "type": "auto"
+    │             }
+    │           }
+    │           output: {
+    │             "finishReason": {
+    │               "unified": "stop"
+    │             },
+    │             "text": "Green",
+    │             "toolCalls": [],
+    │             "usage": {
+    │               "inputTokens": {
+    │                 "cacheRead": 0,
+    │                 "cacheWrite": 0,
+    │                 "noCache": 40,
+    │                 "total": 40
+    │               },
+    │               "outputTokens": {
+    │                 "reasoning": 0,
+    │                 "text": 2,
+    │                 "total": 2
+    │               },
+    │               "raw": {
+    │                 "input_tokens": 40,
+    │                 "input_tokens_details": {
+    │                   "cache_write_tokens": 0,
+    │                   "cached_tokens": 0
+    │                 },
+    │                 "output_tokens": 2,
+    │                 "output_tokens_details": {
+    │                   "reasoning_tokens": 0
+    │                 },
+    │                 "total_tokens": 42
+    │               }
+    │             }
+    │           }
+    │           metadata: {
+    │             "braintrust": {
+    │               "integration_name": "ai-sdk",
+    │               "sdk_language": "typescript"
+    │             },
+    │             "finish_reason": {
+    │               "unified": "stop"
+    │             },
+    │             "model": "gpt-4.1-nano",
+    │             "provider": "openai",
+    │             "served_service_tier": "default"
+    │           }
+    │           metrics: {
+    │             "completion_reasoning_tokens": 0,
+    │             "completion_tokens": 2,
+    │             "prompt_cache_creation_tokens": 0,
+    │             "prompt_cached_tokens": 0,
+    │             "prompt_tokens": 40,
+    │             "reasoning_tokens": 0,
+    │             "time_to_first_token": 0,
+    │             "tokens": 42
+    │           }
+    ├── ai-sdk-wrapped-generate-video-operation
+    │   metadata: {
+    │     "operation": "wrapped-generate-video",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── generateVideo [llm]
+    │       input: {
+    │         "operation": "generate",
+    │         "parameters": {
+    │           "duration": 0,
+    │           "size": "832x480"
+    │         },
+    │         "prompt": "One blue dot moves to the right."
+    │       }
+    │       output: {
+    │         "content": [
+    │           {
+    │             "file": {
+    │               "file_data": "<omitted>",
+    │               "filename": "file.mp4"
+    │             },
+    │             "type": "file"
+    │           }
+    │         ]
+    │       }
+    │       metadata: {
+    │         "braintrust": {
+    │           "integration_name": "ai-sdk",
+    │           "sdk_language": "typescript"
+    │         },
+    │         "model": "wan-v2.5-t2v-preview",
+    │         "provider": "alibaba"
+    │       }
+    ├── ai-sdk-video-job-operation
+    │   metadata: {
+    │     "operation": "video-job",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── generateVideo [llm]
+    │       input: {
+    │         "operation": "generate",
+    │         "parameters": {
+    │           "duration": 0,
+    │           "size": "832x480"
+    │         },
+    │         "prompt": "One blue dot moves to the right."
+    │       }
+    │       metadata: {
+    │         "braintrust": {
+    │           "integration_name": "ai-sdk",
+    │           "sdk_language": "typescript"
+    │         },
+    │         "model": "wan-v2.5-t2v-preview",
+    │         "provider": "alibaba"
+    │       }
     ├── ai-sdk-evaluate-operation
     │   metadata: {
     │     "operation": "evaluate",
@@ -2440,11 +2663,11 @@ span_tree:
     │             "type": "boolean"
     │           },
     │           {
-    │             "confidence": 0.53,
+    │             "confidence": 0.55,
     │             "probabilities": {
     │               "0": 0.02,
-    │               "1": 0.69,
-    │               "2": 0.29
+    │               "1": 0.7,
+    │               "2": 0.28
     │             },
     │             "score": 1.27,
     │             "type": "score"
@@ -2462,7 +2685,7 @@ span_tree:
     │           "typesafe": {
     │             "confidence": {
     │               "category": 1,
-    │               "urgency": 0.53
+    │               "urgency": 0.55
     │             }
     │           }
     │         }
@@ -3055,7 +3278,7 @@ span_tree:
     │                 "phase": "final_answer"
     │               }
     │             },
-    │             "text": "one (1), two (2), three (3).",
+    │             "text": "one 1, two 2, three 3.",
     │             "type": "text"
     │           }
     │         ],
@@ -3077,7 +3300,7 @@ span_tree:
     │                       "phase": "final_answer"
     │                     }
     │                   },
-    │                   "text": "one (1), two (2), three (3).",
+    │                   "text": "one 1, two 2, three 3.",
     │                   "type": "text"
     │                 }
     │               ],
@@ -3099,7 +3322,7 @@ span_tree:
     │                     "phase": "final_answer"
     │                   }
     │                 },
-    │                 "text": "one (1), two (2), three (3).",
+    │                 "text": "one 1, two 2, three 3.",
     │                 "type": "text"
     │               }
     │             ],
@@ -3125,7 +3348,7 @@ span_tree:
     │                           "phase": "final_answer"
     │                         }
     │                       },
-    │                       "text": "one (1), two (2), three (3).",
+    │                       "text": "one 1, two 2, three 3.",
     │                       "type": "text"
     │                     }
     │                   ],
@@ -3170,7 +3393,7 @@ span_tree:
     │             ]
     │           }
     │         ],
-    │         "text": "one (1), two (2), three (3).",
+    │         "text": "one 1, two 2, three 3.",
     │         "toolCalls": [],
     │         "toolResults": [],
     │         "totalUsage": {
@@ -3242,7 +3465,7 @@ span_tree:
     │                     "phase": "final_answer"
     │                   }
     │                 },
-    │                 "text": "one (1), two (2), three (3).",
+    │                 "text": "one 1, two 2, three 3.",
     │                 "type": "text"
     │               }
     │             ],
@@ -3732,7 +3955,7 @@ span_tree:
     │       output: [
     │         {
     │           "index": 1,
-    │           "relevance_score": 0.06664825
+    │           "relevance_score": 0.06657539
     │         },
     │         {
     │           "index": 0,
@@ -3760,7 +3983,7 @@ span_tree:
     │           output: [
     │             {
     │               "index": 1,
-    │               "relevance_score": 0.06664825
+    │               "relevance_score": 0.06657539
     │             },
     │             {
     │               "index": 0,
@@ -8410,7 +8633,7 @@ span_tree:
     │                 "phase": "final_answer"
     │               }
     │             },
-    │             "text": "- StoreA price: **$999**\n- StoreB price: **$1099**\n- Cheaper price: **$999** (StoreA)\n\nApplied discount code **SAVE20** to $999 → discounted total: **$799.20**",
+    │             "text": "- StoreA laptop price: **$999**\n- StoreB laptop price: **$1099**\n\nCheaper price is **$999** (StoreA).  \nApplying discount code **SAVE20** to **$999** gives a discounted total of **$799.20**.",
     │             "type": "text"
     │           }
     │         ],
@@ -8432,7 +8655,7 @@ span_tree:
     │                       "phase": "final_answer"
     │                     }
     │                   },
-    │                   "text": "- StoreA price: **$999**\n- StoreB price: **$1099**\n- Cheaper price: **$999** (StoreA)\n\nApplied discount code **SAVE20** to $999 → discounted total: **$799.20**",
+    │                   "text": "- StoreA laptop price: **$999**\n- StoreB laptop price: **$1099**\n\nCheaper price is **$999** (StoreA).  \nApplying discount code **SAVE20** to **$999** gives a discounted total of **$799.20**.",
     │                   "type": "text"
     │                 }
     │               ],
@@ -8758,7 +8981,7 @@ span_tree:
     │                     "phase": "final_answer"
     │                   }
     │                 },
-    │                 "text": "- StoreA price: **$999**\n- StoreB price: **$1099**\n- Cheaper price: **$999** (StoreA)\n\nApplied discount code **SAVE20** to $999 → discounted total: **$799.20**",
+    │                 "text": "- StoreA laptop price: **$999**\n- StoreB laptop price: **$1099**\n\nCheaper price is **$999** (StoreA).  \nApplying discount code **SAVE20** to **$999** gives a discounted total of **$799.20**.",
     │                 "type": "text"
     │               }
     │             ],
@@ -8784,7 +9007,7 @@ span_tree:
     │                           "phase": "final_answer"
     │                         }
     │                       },
-    │                       "text": "- StoreA price: **$999**\n- StoreB price: **$1099**\n- Cheaper price: **$999** (StoreA)\n\nApplied discount code **SAVE20** to $999 → discounted total: **$799.20**",
+    │                       "text": "- StoreA laptop price: **$999**\n- StoreB laptop price: **$1099**\n\nCheaper price is **$999** (StoreA).  \nApplying discount code **SAVE20** to **$999** gives a discounted total of **$799.20**.",
     │                       "type": "text"
     │                     }
     │                   ],
@@ -8805,20 +9028,20 @@ span_tree:
     │               "inputTokens": 349,
     │               "outputTokenDetails": {
     │                 "reasoningTokens": 0,
-    │                 "textTokens": 56
+    │                 "textTokens": 62
     │               },
-    │               "outputTokens": 56,
+    │               "outputTokens": 62,
     │               "raw": {
     │                 "input_tokens": 349,
     │                 "input_tokens_details": {
     │                   "cached_tokens": 0
     │                 },
-    │                 "output_tokens": 56,
+    │                 "output_tokens": 62,
     │                 "output_tokens_details": {
     │                   "reasoning_tokens": 0
     │                 }
     │               },
-    │               "totalTokens": 405
+    │               "totalTokens": 411
     │             },
     │             "warnings": [
     │               {
@@ -8829,7 +9052,7 @@ span_tree:
     │             ]
     │           }
     │         ],
-    │         "text": "- StoreA price: **$999**\n- StoreB price: **$1099**\n- Cheaper price: **$999** (StoreA)\n\nApplied discount code **SAVE20** to $999 → discounted total: **$799.20**",
+    │         "text": "- StoreA laptop price: **$999**\n- StoreB laptop price: **$1099**\n\nCheaper price is **$999** (StoreA).  \nApplying discount code **SAVE20** to **$999** gives a discounted total of **$799.20**.",
     │         "toolCalls": [
     │           {
     │             "input": {
@@ -8932,10 +9155,10 @@ span_tree:
     │           "inputTokens": 824,
     │           "outputTokenDetails": {
     │             "reasoningTokens": 0,
-    │             "textTokens": 142
+    │             "textTokens": 148
     │           },
-    │           "outputTokens": 142,
-    │           "totalTokens": 966
+    │           "outputTokens": 148,
+    │           "totalTokens": 972
     │         },
     │         "usage": {
     │           "inputTokenDetails": {
@@ -8945,10 +9168,10 @@ span_tree:
     │           "inputTokens": 824,
     │           "outputTokenDetails": {
     │             "reasoningTokens": 0,
-    │             "textTokens": 142
+    │             "textTokens": 148
     │           },
-    │           "outputTokens": 142,
-    │           "totalTokens": 966
+    │           "outputTokens": 148,
+    │           "totalTokens": 972
     │         },
     │         "warnings": [
     │           {
@@ -9561,7 +9784,7 @@ span_tree:
     │                     "phase": "final_answer"
     │                   }
     │                 },
-    │                 "text": "- StoreA price: **$999**\n- StoreB price: **$1099**\n- Cheaper price: **$999** (StoreA)\n\nApplied discount code **SAVE20** to $999 → discounted total: **$799.20**",
+    │                 "text": "- StoreA laptop price: **$999**\n- StoreB laptop price: **$1099**\n\nCheaper price is **$999** (StoreA).  \nApplying discount code **SAVE20** to **$999** gives a discounted total of **$799.20**.",
     │                 "type": "text"
     │               }
     │             ],
@@ -9581,20 +9804,20 @@ span_tree:
     │               "inputTokens": 349,
     │               "outputTokenDetails": {
     │                 "reasoningTokens": 0,
-    │                 "textTokens": 56
+    │                 "textTokens": 62
     │               },
-    │               "outputTokens": 56,
+    │               "outputTokens": 62,
     │               "raw": {
     │                 "input_tokens": 349,
     │                 "input_tokens_details": {
     │                   "cached_tokens": 0
     │                 },
-    │                 "output_tokens": 56,
+    │                 "output_tokens": 62,
     │                 "output_tokens_details": {
     │                   "reasoning_tokens": 0
     │                 }
     │               },
-    │               "totalTokens": 405
+    │               "totalTokens": 411
     │             }
     │           }
     │           metadata: {
@@ -9607,10 +9830,10 @@ span_tree:
     │             "served_service_tier": "default"
     │           }
     │           metrics: {
-    │             "completion_tokens": 56,
+    │             "completion_tokens": 62,
     │             "prompt_cached_tokens": 0,
     │             "prompt_tokens": 349,
-    │             "tokens": 405
+    │             "tokens": 411
     │           }
     ├── ai-sdk-workflow-agent-stream-operation
     │   metadata: {
@@ -12041,6 +12264,1333 @@ span_tree:
     │           }
     │           metadata: {
     │             "toolCallId": "<toolCallId:1>"
+    │           }
+    ├── ai-sdk-workflow-v2-agent-generate-operation
+    │   metadata: {
+    │     "operation": "workflow-v2-agent-generate",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── WorkflowAgent.generate [function]
+    │       input: {
+    │         "prompt": "Use get_weather for Paris, France, then reply with one sentence."
+    │       }
+    │       output: {
+    │         "content": [
+    │           {
+    │             "input": {
+    │               "location": "Paris, France"
+    │             },
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "itemId": "<itemId:3>"
+    │               }
+    │             },
+    │             "toolCallId": "<toolCallId:2>",
+    │             "toolName": "get_weather",
+    │             "type": "tool-call"
+    │           },
+    │           {
+    │             "dynamic": false,
+    │             "input": {
+    │               "location": "Paris, France"
+    │             },
+    │             "output": {
+    │               "condition": "sunny",
+    │               "location": "Paris, France",
+    │               "temperatureC": 22
+    │             },
+    │             "toolCallId": "<toolCallId:2>",
+    │             "toolName": "get_weather",
+    │             "type": "tool-result"
+    │           },
+    │           {
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "itemId": "<itemId:5>",
+    │                 "phase": "final_answer"
+    │               }
+    │             },
+    │             "text": "In Paris, France it’s sunny and about 22°C.",
+    │             "type": "text"
+    │           }
+    │         ],
+    │         "finishReason": "stop",
+    │         "output": "In Paris, France it’s sunny and about 22°C.",
+    │         "providerMetadata": {
+    │           "openai": {
+    │             "responseId": "<responseId:6>",
+    │             "serviceTier": "default"
+    │           }
+    │         },
+    │         "response": {
+    │           "messages": [
+    │             {
+    │               "content": [
+    │                 {
+    │                   "providerOptions": {
+    │                     "openai": {
+    │                       "itemId": "<itemId:5>",
+    │                       "phase": "final_answer"
+    │                     }
+    │                   },
+    │                   "text": "In Paris, France it’s sunny and about 22°C.",
+    │                   "type": "text"
+    │                 }
+    │               ],
+    │               "role": "assistant"
+    │             }
+    │           ],
+    │           "modelId": "gpt-5.4-nano-2026-03-17",
+    │           "timestamp": "<timestamp>"
+    │         },
+    │         "responseMessages": "<omitted>",
+    │         "steps": [
+    │           {
+    │             "callId": "<callId:1>",
+    │             "content": [
+    │               {
+    │                 "input": {
+    │                   "location": "Paris, France"
+    │                 },
+    │                 "providerMetadata": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:3>"
+    │                   }
+    │                 },
+    │                 "toolCallId": "<toolCallId:2>",
+    │                 "toolName": "get_weather",
+    │                 "type": "tool-call"
+    │               },
+    │               {
+    │                 "dynamic": false,
+    │                 "input": {
+    │                   "location": "Paris, France"
+    │                 },
+    │                 "output": {
+    │                   "condition": "sunny",
+    │                   "location": "Paris, France",
+    │                   "temperatureC": 22
+    │                 },
+    │                 "toolCallId": "<toolCallId:2>",
+    │                 "toolName": "get_weather",
+    │                 "type": "tool-result"
+    │               }
+    │             ],
+    │             "finishReason": "tool-calls",
+    │             "model": {
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "provider": "openai.responses"
+    │             },
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "responseId": "<responseId:4>",
+    │                 "serviceTier": "default"
+    │               }
+    │             },
+    │             "response": {
+    │               "messages": [
+    │                 {
+    │                   "content": [
+    │                     {
+    │                       "input": {
+    │                         "location": "Paris, France"
+    │                       },
+    │                       "providerOptions": {
+    │                         "openai": {
+    │                           "itemId": "<itemId:3>"
+    │                         }
+    │                       },
+    │                       "toolCallId": "<toolCallId:2>",
+    │                       "toolName": "get_weather",
+    │                       "type": "tool-call"
+    │                     }
+    │                   ],
+    │                   "role": "assistant"
+    │                 },
+    │                 {
+    │                   "content": [
+    │                     {
+    │                       "output": {
+    │                         "type": "json",
+    │                         "value": {
+    │                           "condition": "sunny",
+    │                           "location": "Paris, France",
+    │                           "temperatureC": 22
+    │                         }
+    │                       },
+    │                       "toolCallId": "<toolCallId:2>",
+    │                       "toolName": "get_weather",
+    │                       "type": "tool-result"
+    │                     }
+    │                   ],
+    │                   "role": "tool"
+    │                 }
+    │               ],
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "timestamp": "<timestamp>"
+    │             },
+    │             "runtimeContext": {},
+    │             "stepNumber": 0,
+    │             "toolsContext": {},
+    │             "usage": {
+    │               "inputTokenDetails": {
+    │                 "cacheReadTokens": 0,
+    │                 "noCacheTokens": 79
+    │               },
+    │               "inputTokens": 79,
+    │               "outputTokenDetails": {
+    │                 "reasoningTokens": 0,
+    │                 "textTokens": 20
+    │               },
+    │               "outputTokens": 20,
+    │               "raw": {
+    │                 "input_tokens": 79,
+    │                 "input_tokens_details": {
+    │                   "cached_tokens": 0
+    │                 },
+    │                 "output_tokens": 20,
+    │                 "output_tokens_details": {
+    │                   "reasoning_tokens": 0
+    │                 }
+    │               },
+    │               "totalTokens": 99
+    │             },
+    │             "warnings": [
+    │               {
+    │                 "details": "temperature is not supported for reasoning models",
+    │                 "feature": "temperature",
+    │                 "type": "unsupported"
+    │               }
+    │             ]
+    │           },
+    │           {
+    │             "callId": "<callId:1>",
+    │             "content": [
+    │               {
+    │                 "providerMetadata": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:5>",
+    │                     "phase": "final_answer"
+    │                   }
+    │                 },
+    │                 "text": "In Paris, France it’s sunny and about 22°C.",
+    │                 "type": "text"
+    │               }
+    │             ],
+    │             "finishReason": "stop",
+    │             "model": {
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "provider": "openai.responses"
+    │             },
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "responseId": "<responseId:6>",
+    │                 "serviceTier": "default"
+    │               }
+    │             },
+    │             "response": {
+    │               "messages": [
+    │                 {
+    │                   "content": [
+    │                     {
+    │                       "providerOptions": {
+    │                         "openai": {
+    │                           "itemId": "<itemId:5>",
+    │                           "phase": "final_answer"
+    │                         }
+    │                       },
+    │                       "text": "In Paris, France it’s sunny and about 22°C.",
+    │                       "type": "text"
+    │                     }
+    │                   ],
+    │                   "role": "assistant"
+    │                 }
+    │               ],
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "timestamp": "<timestamp>"
+    │             },
+    │             "runtimeContext": {},
+    │             "stepNumber": 1,
+    │             "toolsContext": {},
+    │             "usage": {
+    │               "inputTokenDetails": {
+    │                 "cacheReadTokens": 0,
+    │                 "noCacheTokens": 127
+    │               },
+    │               "inputTokens": 127,
+    │               "outputTokenDetails": {
+    │                 "reasoningTokens": 0,
+    │                 "textTokens": 17
+    │               },
+    │               "outputTokens": 17,
+    │               "raw": {
+    │                 "input_tokens": 127,
+    │                 "input_tokens_details": {
+    │                   "cached_tokens": 0
+    │                 },
+    │                 "output_tokens": 17,
+    │                 "output_tokens_details": {
+    │                   "reasoning_tokens": 0
+    │                 }
+    │               },
+    │               "totalTokens": 144
+    │             },
+    │             "warnings": [
+    │               {
+    │                 "details": "temperature is not supported for reasoning models",
+    │                 "feature": "temperature",
+    │                 "type": "unsupported"
+    │               }
+    │             ]
+    │           }
+    │         ],
+    │         "text": "In Paris, France it’s sunny and about 22°C.",
+    │         "toolCalls": [
+    │           {
+    │             "input": {
+    │               "location": "Paris, France"
+    │             },
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "itemId": "<itemId:3>"
+    │               }
+    │             },
+    │             "toolCallId": "<toolCallId:2>",
+    │             "toolName": "get_weather",
+    │             "type": "tool-call"
+    │           }
+    │         ],
+    │         "toolResults": [
+    │           {
+    │             "dynamic": false,
+    │             "input": {
+    │               "location": "Paris, France"
+    │             },
+    │             "output": {
+    │               "condition": "sunny",
+    │               "location": "Paris, France",
+    │               "temperatureC": 22
+    │             },
+    │             "toolCallId": "<toolCallId:2>",
+    │             "toolName": "get_weather",
+    │             "type": "tool-result"
+    │           }
+    │         ],
+    │         "totalUsage": {
+    │           "inputTokenDetails": {
+    │             "cacheReadTokens": 0,
+    │             "noCacheTokens": 206
+    │           },
+    │           "inputTokens": 206,
+    │           "outputTokenDetails": {
+    │             "reasoningTokens": 0,
+    │             "textTokens": 37
+    │           },
+    │           "outputTokens": 37,
+    │           "totalTokens": 243
+    │         },
+    │         "usage": {
+    │           "inputTokenDetails": {
+    │             "cacheReadTokens": 0,
+    │             "noCacheTokens": 206
+    │           },
+    │           "inputTokens": 206,
+    │           "outputTokenDetails": {
+    │             "reasoningTokens": 0,
+    │             "textTokens": 37
+    │           },
+    │           "outputTokens": 37,
+    │           "totalTokens": 243
+    │         },
+    │         "warnings": [
+    │           {
+    │             "details": "temperature is not supported for reasoning models",
+    │             "feature": "temperature",
+    │             "type": "unsupported"
+    │           },
+    │           {
+    │             "details": "temperature is not supported for reasoning models",
+    │             "feature": "temperature",
+    │             "type": "unsupported"
+    │           }
+    │         ]
+    │       }
+    │       metadata: {
+    │         "braintrust": {
+    │           "integration_name": "ai-sdk",
+    │           "sdk_language": "typescript"
+    │         },
+    │         "model": "gpt-5.4-nano-2026-03-17",
+    │         "options": {
+    │           "maxOutputTokens": 96,
+    │           "stopWhen": "[Function]",
+    │           "temperature": 0
+    │         },
+    │         "provider": "openai.responses",
+    │         "tools": {
+    │           "get_weather": {
+    │             "description": "Get the weather for a location",
+    │             "inputSchema": {
+    │               "$schema": "http://json-schema.org/draft-07/schema#",
+    │               "additionalProperties": false,
+    │               "properties": {
+    │                 "location": {
+    │                   "description": "The city and country",
+    │                   "type": "string"
+    │                 }
+    │               },
+    │               "required": [
+    │                 "location"
+    │               ],
+    │               "type": "object"
+    │             }
+    │           }
+    │         }
+    │       }
+    │       ├── doGenerate [llm]
+    │       │   input: {
+    │       │     "messages": [
+    │       │       {
+    │       │         "content": "You are a terse weather assistant. Use tools before answering.",
+    │       │         "role": "system"
+    │       │       },
+    │       │       {
+    │       │         "content": [
+    │       │           {
+    │       │             "text": "Use get_weather for Paris, France, then reply with one sentence.",
+    │       │             "type": "text"
+    │       │           }
+    │       │         ],
+    │       │         "role": "user"
+    │       │       }
+    │       │     ]
+    │       │   }
+    │       │   output: {
+    │       │     "content": [
+    │       │       {
+    │       │         "input": "{\"location\":\"Paris, France\"}",
+    │       │         "providerMetadata": {
+    │       │           "openai": {
+    │       │             "itemId": "<itemId:3>"
+    │       │           }
+    │       │         },
+    │       │         "toolCallId": "<toolCallId:2>",
+    │       │         "toolName": "get_weather",
+    │       │         "type": "tool-call"
+    │       │       }
+    │       │     ],
+    │       │     "finishReason": {
+    │       │       "unified": "tool-calls"
+    │       │     },
+    │       │     "providerMetadata": {
+    │       │       "openai": {
+    │       │         "responseId": "<responseId:1>",
+    │       │         "serviceTier": "default"
+    │       │       }
+    │       │     },
+    │       │     "response": {
+    │       │       "body": "<omitted>",
+    │       │       "modelId": "gpt-5.4-nano-2026-03-17",
+    │       │       "timestamp": "<timestamp>"
+    │       │     },
+    │       │     "usage": {
+    │       │       "inputTokens": {
+    │       │         "cacheRead": 0,
+    │       │         "noCache": 79,
+    │       │         "total": 79
+    │       │       },
+    │       │       "outputTokens": {
+    │       │         "reasoning": 0,
+    │       │         "text": 20,
+    │       │         "total": 20
+    │       │       },
+    │       │       "raw": {
+    │       │         "input_tokens": 79,
+    │       │         "input_tokens_details": {
+    │       │           "cached_tokens": 0
+    │       │         },
+    │       │         "output_tokens": 20,
+    │       │         "output_tokens_details": {
+    │       │           "reasoning_tokens": 0
+    │       │         }
+    │       │       }
+    │       │     },
+    │       │     "warnings": [
+    │       │       {
+    │       │         "details": "temperature is not supported for reasoning models",
+    │       │         "feature": "temperature",
+    │       │         "type": "unsupported"
+    │       │       }
+    │       │     ]
+    │       │   }
+    │       │   metadata: {
+    │       │     "braintrust": {
+    │       │       "integration_name": "ai-sdk",
+    │       │       "sdk_language": "typescript"
+    │       │     },
+    │       │     "finish_reason": {
+    │       │       "unified": "tool-calls"
+    │       │     },
+    │       │     "model": "gpt-5.4-nano-2026-03-17",
+    │       │     "options": {
+    │       │       "maxOutputTokens": 96,
+    │       │       "temperature": 0,
+    │       │       "toolChoice": {
+    │       │         "type": "auto"
+    │       │       }
+    │       │     },
+    │       │     "provider": "openai.responses",
+    │       │     "served_service_tier": "default",
+    │       │     "tools": [
+    │       │       {
+    │       │         "description": "Get the weather for a location",
+    │       │         "inputSchema": {
+    │       │           "$schema": "http://json-schema.org/draft-07/schema#",
+    │       │           "additionalProperties": false,
+    │       │           "properties": {
+    │       │             "location": {
+    │       │               "description": "The city and country",
+    │       │               "type": "string"
+    │       │             }
+    │       │           },
+    │       │           "required": [
+    │       │             "location"
+    │       │           ],
+    │       │           "type": "object"
+    │       │         },
+    │       │         "name": "get_weather",
+    │       │         "type": "function"
+    │       │       }
+    │       │     ]
+    │       │   }
+    │       │   metrics: {
+    │       │     "completion_reasoning_tokens": 0,
+    │       │     "completion_tokens": 20,
+    │       │     "prompt_cached_tokens": 0,
+    │       │     "prompt_tokens": 79,
+    │       │     "reasoning_tokens": 0,
+    │       │     "tokens": 99
+    │       │   }
+    │       ├── get_weather [tool]
+    │       │   input: {
+    │       │     "location": "Paris, France"
+    │       │   }
+    │       │   output: {
+    │       │     "condition": "sunny",
+    │       │     "location": "Paris, France",
+    │       │     "temperatureC": 22
+    │       │   }
+    │       │   metadata: {
+    │       │     "toolCallId": "<toolCallId:1>"
+    │       │   }
+    │       └── doGenerate [llm]
+    │           input: {
+    │             "messages": [
+    │               {
+    │                 "content": "You are a terse weather assistant. Use tools before answering.",
+    │                 "role": "system"
+    │               },
+    │               {
+    │                 "content": [
+    │                   {
+    │                     "text": "Use get_weather for Paris, France, then reply with one sentence.",
+    │                     "type": "text"
+    │                   }
+    │                 ],
+    │                 "role": "user"
+    │               },
+    │               {
+    │                 "content": [
+    │                   {
+    │                     "input": {
+    │                       "location": "Paris, France"
+    │                     },
+    │                     "providerOptions": {
+    │                       "openai": {
+    │                         "itemId": "<itemId:2>"
+    │                       }
+    │                     },
+    │                     "toolCallId": "<toolCallId:1>",
+    │                     "toolName": "get_weather",
+    │                     "type": "tool-call"
+    │                   }
+    │                 ],
+    │                 "role": "assistant"
+    │               },
+    │               {
+    │                 "content": [
+    │                   {
+    │                     "output": {
+    │                       "type": "json",
+    │                       "value": {
+    │                         "condition": "sunny",
+    │                         "location": "Paris, France",
+    │                         "temperatureC": 22
+    │                       }
+    │                     },
+    │                     "toolCallId": "<toolCallId:1>",
+    │                     "toolName": "get_weather",
+    │                     "type": "tool-result"
+    │                   }
+    │                 ],
+    │                 "role": "tool"
+    │               }
+    │             ]
+    │           }
+    │           output: {
+    │             "content": [
+    │               {
+    │                 "providerMetadata": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:2>",
+    │                     "phase": "final_answer"
+    │                   }
+    │                 },
+    │                 "text": "In Paris, France it’s sunny and about 22°C.",
+    │                 "type": "text"
+    │               }
+    │             ],
+    │             "finishReason": {
+    │               "unified": "stop"
+    │             },
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "responseId": "<responseId:1>",
+    │                 "serviceTier": "default"
+    │               }
+    │             },
+    │             "response": {
+    │               "body": "<omitted>",
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "timestamp": "<timestamp>"
+    │             },
+    │             "usage": {
+    │               "inputTokens": {
+    │                 "cacheRead": 0,
+    │                 "noCache": 127,
+    │                 "total": 127
+    │               },
+    │               "outputTokens": {
+    │                 "reasoning": 0,
+    │                 "text": 17,
+    │                 "total": 17
+    │               },
+    │               "raw": {
+    │                 "input_tokens": 127,
+    │                 "input_tokens_details": {
+    │                   "cached_tokens": 0
+    │                 },
+    │                 "output_tokens": 17,
+    │                 "output_tokens_details": {
+    │                   "reasoning_tokens": 0
+    │                 }
+    │               }
+    │             },
+    │             "warnings": [
+    │               {
+    │                 "details": "temperature is not supported for reasoning models",
+    │                 "feature": "temperature",
+    │                 "type": "unsupported"
+    │               }
+    │             ]
+    │           }
+    │           metadata: {
+    │             "braintrust": {
+    │               "integration_name": "ai-sdk",
+    │               "sdk_language": "typescript"
+    │             },
+    │             "finish_reason": {
+    │               "unified": "stop"
+    │             },
+    │             "model": "gpt-5.4-nano-2026-03-17",
+    │             "options": {
+    │               "maxOutputTokens": 96,
+    │               "temperature": 0,
+    │               "toolChoice": {
+    │                 "type": "auto"
+    │               }
+    │             },
+    │             "provider": "openai.responses",
+    │             "served_service_tier": "default",
+    │             "tools": [
+    │               {
+    │                 "description": "Get the weather for a location",
+    │                 "inputSchema": {
+    │                   "$schema": "http://json-schema.org/draft-07/schema#",
+    │                   "additionalProperties": false,
+    │                   "properties": {
+    │                     "location": {
+    │                       "description": "The city and country",
+    │                       "type": "string"
+    │                     }
+    │                   },
+    │                   "required": [
+    │                     "location"
+    │                   ],
+    │                   "type": "object"
+    │                 },
+    │                 "name": "get_weather",
+    │                 "type": "function"
+    │               }
+    │             ]
+    │           }
+    │           metrics: {
+    │             "completion_reasoning_tokens": 0,
+    │             "completion_tokens": 17,
+    │             "prompt_cached_tokens": 0,
+    │             "prompt_tokens": 127,
+    │             "reasoning_tokens": 0,
+    │             "tokens": 144
+    │           }
+    ├── ai-sdk-workflow-v2-agent-stream-operation
+    │   metadata: {
+    │     "operation": "workflow-v2-agent-stream",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── WorkflowAgent.stream [function]
+    │       input: {
+    │         "prompt": "Use get_weather for Paris, France, then reply with one sentence."
+    │       }
+    │       output: {
+    │         "finishReason": "stop",
+    │         "messages": [
+    │           {
+    │             "content": "You are a terse weather assistant. Use tools before answering.",
+    │             "role": "system"
+    │           },
+    │           {
+    │             "content": [
+    │               {
+    │                 "text": "Use get_weather for Paris, France, then reply with one sentence.",
+    │                 "type": "text"
+    │               }
+    │             ],
+    │             "role": "user"
+    │           },
+    │           {
+    │             "content": [
+    │               {
+    │                 "input": {
+    │                   "location": "Paris, France"
+    │                 },
+    │                 "providerOptions": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:2>"
+    │                   }
+    │                 },
+    │                 "toolCallId": "<toolCallId:1>",
+    │                 "toolName": "get_weather",
+    │                 "type": "tool-call"
+    │               }
+    │             ],
+    │             "role": "assistant"
+    │           },
+    │           {
+    │             "content": [
+    │               {
+    │                 "output": {
+    │                   "type": "json",
+    │                   "value": {
+    │                     "condition": "sunny",
+    │                     "location": "Paris, France",
+    │                     "temperatureC": 22
+    │                   }
+    │                 },
+    │                 "toolCallId": "<toolCallId:1>",
+    │                 "toolName": "get_weather",
+    │                 "type": "tool-result"
+    │               }
+    │             ],
+    │             "role": "tool"
+    │           },
+    │           {
+    │             "content": [
+    │               {
+    │                 "providerOptions": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:3>",
+    │                     "phase": "final_answer"
+    │                   }
+    │                 },
+    │                 "text": "In Paris, France it’s sunny and 22°C.",
+    │                 "type": "text"
+    │               }
+    │             ],
+    │             "role": "assistant"
+    │           }
+    │         ],
+    │         "steps": [
+    │           {
+    │             "callId": "<callId:4>",
+    │             "content": [
+    │               {
+    │                 "input": {
+    │                   "location": "Paris, France"
+    │                 },
+    │                 "providerMetadata": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:2>"
+    │                   }
+    │                 },
+    │                 "toolCallId": "<toolCallId:1>",
+    │                 "toolName": "get_weather",
+    │                 "type": "tool-call"
+    │               },
+    │               {
+    │                 "input": {
+    │                   "location": "Paris, France"
+    │                 },
+    │                 "output": {
+    │                   "condition": "sunny",
+    │                   "location": "Paris, France",
+    │                   "temperatureC": 22
+    │                 },
+    │                 "toolCallId": "<toolCallId:1>",
+    │                 "toolName": "get_weather",
+    │                 "type": "tool-result"
+    │               }
+    │             ],
+    │             "dynamicToolCalls": [],
+    │             "dynamicToolResults": [],
+    │             "files": [],
+    │             "finishReason": "tool-calls",
+    │             "model": {
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "provider": "gpt-5.4-nano-2026-03-17"
+    │             },
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "responseId": "<responseId:5>",
+    │                 "serviceTier": "default"
+    │               }
+    │             },
+    │             "reasoning": [],
+    │             "request": {
+    │               "messages": []
+    │             },
+    │             "response": {
+    │               "messages": [
+    │                 {
+    │                   "content": [
+    │                     {
+    │                       "input": {
+    │                         "location": "Paris, France"
+    │                       },
+    │                       "providerOptions": {
+    │                         "openai": {
+    │                           "itemId": "<itemId:2>"
+    │                         }
+    │                       },
+    │                       "toolCallId": "<toolCallId:1>",
+    │                       "toolName": "get_weather",
+    │                       "type": "tool-call"
+    │                     }
+    │                   ],
+    │                   "role": "assistant"
+    │                 },
+    │                 {
+    │                   "content": [
+    │                     {
+    │                       "output": {
+    │                         "type": "json",
+    │                         "value": {
+    │                           "condition": "sunny",
+    │                           "location": "Paris, France",
+    │                           "temperatureC": 22
+    │                         }
+    │                       },
+    │                       "toolCallId": "<toolCallId:1>",
+    │                       "toolName": "get_weather",
+    │                       "type": "tool-result"
+    │                     }
+    │                   ],
+    │                   "role": "tool"
+    │                 }
+    │               ],
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "timestamp": "<timestamp>"
+    │             },
+    │             "runtimeContext": {},
+    │             "sources": [],
+    │             "staticToolCalls": [
+    │               {
+    │                 "input": {
+    │                   "location": "Paris, France"
+    │                 },
+    │                 "providerMetadata": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:2>"
+    │                   }
+    │                 },
+    │                 "toolCallId": "<toolCallId:1>",
+    │                 "toolName": "get_weather",
+    │                 "type": "tool-call"
+    │               }
+    │             ],
+    │             "staticToolResults": [
+    │               {
+    │                 "input": {
+    │                   "location": "Paris, France"
+    │                 },
+    │                 "output": {
+    │                   "condition": "sunny",
+    │                   "location": "Paris, France",
+    │                   "temperatureC": 22
+    │                 },
+    │                 "toolCallId": "<toolCallId:1>",
+    │                 "toolName": "get_weather",
+    │                 "type": "tool-result"
+    │               }
+    │             ],
+    │             "stepNumber": 0,
+    │             "text": "",
+    │             "toolCalls": [
+    │               {
+    │                 "input": {
+    │                   "location": "Paris, France"
+    │                 },
+    │                 "providerMetadata": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:2>"
+    │                   }
+    │                 },
+    │                 "toolCallId": "<toolCallId:1>",
+    │                 "toolName": "get_weather",
+    │                 "type": "tool-call"
+    │               }
+    │             ],
+    │             "toolResults": [
+    │               {
+    │                 "input": {
+    │                   "location": "Paris, France"
+    │                 },
+    │                 "output": {
+    │                   "condition": "sunny",
+    │                   "location": "Paris, France",
+    │                   "temperatureC": 22
+    │                 },
+    │                 "toolCallId": "<toolCallId:1>",
+    │                 "toolName": "get_weather",
+    │                 "type": "tool-result"
+    │               }
+    │             ],
+    │             "toolsContext": {},
+    │             "usage": {
+    │               "inputTokenDetails": {
+    │                 "cacheReadTokens": 0,
+    │                 "noCacheTokens": 79
+    │               },
+    │               "inputTokens": 79,
+    │               "outputTokenDetails": {
+    │                 "reasoningTokens": 0,
+    │                 "textTokens": 20
+    │               },
+    │               "outputTokens": 20,
+    │               "raw": {
+    │                 "input_tokens": 79,
+    │                 "input_tokens_details": {
+    │                   "cached_tokens": 0
+    │                 },
+    │                 "output_tokens": 20,
+    │                 "output_tokens_details": {
+    │                   "reasoning_tokens": 0
+    │                 }
+    │               },
+    │               "totalTokens": 99
+    │             },
+    │             "warnings": [
+    │               {
+    │                 "details": "temperature is not supported for reasoning models",
+    │                 "feature": "temperature",
+    │                 "type": "unsupported"
+    │               }
+    │             ]
+    │           },
+    │           {
+    │             "callId": "<callId:4>",
+    │             "content": [
+    │               {
+    │                 "providerMetadata": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:3>",
+    │                     "phase": "final_answer"
+    │                   }
+    │                 },
+    │                 "text": "In Paris, France it’s sunny and 22°C.",
+    │                 "type": "text"
+    │               }
+    │             ],
+    │             "dynamicToolCalls": [],
+    │             "dynamicToolResults": [],
+    │             "files": [],
+    │             "finishReason": "stop",
+    │             "model": {
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "provider": "gpt-5.4-nano-2026-03-17"
+    │             },
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "responseId": "<responseId:6>",
+    │                 "serviceTier": "default"
+    │               }
+    │             },
+    │             "reasoning": [],
+    │             "request": {
+    │               "messages": []
+    │             },
+    │             "response": {
+    │               "messages": [
+    │                 {
+    │                   "content": [
+    │                     {
+    │                       "providerOptions": {
+    │                         "openai": {
+    │                           "itemId": "<itemId:3>",
+    │                           "phase": "final_answer"
+    │                         }
+    │                       },
+    │                       "text": "In Paris, France it’s sunny and 22°C.",
+    │                       "type": "text"
+    │                     }
+    │                   ],
+    │                   "role": "assistant"
+    │                 }
+    │               ],
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "timestamp": "<timestamp>"
+    │             },
+    │             "runtimeContext": {},
+    │             "sources": [],
+    │             "staticToolCalls": [],
+    │             "staticToolResults": [],
+    │             "stepNumber": 1,
+    │             "text": "In Paris, France it’s sunny and 22°C.",
+    │             "toolCalls": [],
+    │             "toolResults": [],
+    │             "toolsContext": {},
+    │             "usage": {
+    │               "inputTokenDetails": {
+    │                 "cacheReadTokens": 0,
+    │                 "noCacheTokens": 127
+    │               },
+    │               "inputTokens": 127,
+    │               "outputTokenDetails": {
+    │                 "reasoningTokens": 0,
+    │                 "textTokens": 16
+    │               },
+    │               "outputTokens": 16,
+    │               "raw": {
+    │                 "input_tokens": 127,
+    │                 "input_tokens_details": {
+    │                   "cached_tokens": 0
+    │                 },
+    │                 "output_tokens": 16,
+    │                 "output_tokens_details": {
+    │                   "reasoning_tokens": 0
+    │                 }
+    │               },
+    │               "totalTokens": 143
+    │             },
+    │             "warnings": [
+    │               {
+    │                 "details": "temperature is not supported for reasoning models",
+    │                 "feature": "temperature",
+    │                 "type": "unsupported"
+    │               }
+    │             ]
+    │           }
+    │         ],
+    │         "toolCalls": [],
+    │         "toolResults": [],
+    │         "totalUsage": {
+    │           "inputTokens": 206,
+    │           "outputTokens": 36,
+    │           "totalTokens": 242
+    │         }
+    │       }
+    │       metadata: {
+    │         "braintrust": {
+    │           "integration_name": "ai-sdk",
+    │           "sdk_language": "typescript"
+    │         },
+    │         "model": "gpt-5.4-nano-2026-03-17",
+    │         "options": {
+    │           "maxOutputTokens": 96,
+    │           "stopWhen": "[Function]",
+    │           "temperature": 0
+    │         },
+    │         "provider": "openai.responses",
+    │         "tools": {
+    │           "get_weather": {
+    │             "description": "Get the weather for a location",
+    │             "inputSchema": {
+    │               "$schema": "http://json-schema.org/draft-07/schema#",
+    │               "additionalProperties": false,
+    │               "properties": {
+    │                 "location": {
+    │                   "description": "The city and country",
+    │                   "type": "string"
+    │                 }
+    │               },
+    │               "required": [
+    │                 "location"
+    │               ],
+    │               "type": "object"
+    │             }
+    │           }
+    │         }
+    │       }
+    │       ├── doStream [llm]
+    │       │   input: {
+    │       │     "messages": [
+    │       │       {
+    │       │         "content": "You are a terse weather assistant. Use tools before answering.",
+    │       │         "role": "system"
+    │       │       },
+    │       │       {
+    │       │         "content": [
+    │       │           {
+    │       │             "text": "Use get_weather for Paris, France, then reply with one sentence.",
+    │       │             "type": "text"
+    │       │           }
+    │       │         ],
+    │       │         "role": "user"
+    │       │       }
+    │       │     ]
+    │       │   }
+    │       │   output: {
+    │       │     "finishReason": {
+    │       │       "unified": "tool-calls"
+    │       │     },
+    │       │     "text": "",
+    │       │     "toolCalls": [
+    │       │       {
+    │       │         "input": "{\"location\":\"Paris, France\"}",
+    │       │         "providerMetadata": {
+    │       │           "openai": {
+    │       │             "itemId": "<itemId:2>"
+    │       │           }
+    │       │         },
+    │       │         "toolCallId": "<toolCallId:1>",
+    │       │         "toolName": "get_weather",
+    │       │         "type": "tool-call"
+    │       │       }
+    │       │     ],
+    │       │     "usage": {
+    │       │       "inputTokens": {
+    │       │         "cacheRead": 0,
+    │       │         "noCache": 79,
+    │       │         "total": 79
+    │       │       },
+    │       │       "outputTokens": {
+    │       │         "reasoning": 0,
+    │       │         "text": 20,
+    │       │         "total": 20
+    │       │       },
+    │       │       "raw": {
+    │       │         "input_tokens": 79,
+    │       │         "input_tokens_details": {
+    │       │           "cached_tokens": 0
+    │       │         },
+    │       │         "output_tokens": 20,
+    │       │         "output_tokens_details": {
+    │       │           "reasoning_tokens": 0
+    │       │         }
+    │       │       }
+    │       │     }
+    │       │   }
+    │       │   metadata: {
+    │       │     "braintrust": {
+    │       │       "integration_name": "ai-sdk",
+    │       │       "sdk_language": "typescript"
+    │       │     },
+    │       │     "finish_reason": {
+    │       │       "unified": "tool-calls"
+    │       │     },
+    │       │     "model": "gpt-5.4-nano-2026-03-17",
+    │       │     "options": {
+    │       │       "includeRawChunks": false,
+    │       │       "maxOutputTokens": 96,
+    │       │       "temperature": 0,
+    │       │       "toolChoice": {
+    │       │         "type": "auto"
+    │       │       }
+    │       │     },
+    │       │     "provider": "openai.responses",
+    │       │     "served_service_tier": "default",
+    │       │     "tools": [
+    │       │       {
+    │       │         "description": "Get the weather for a location",
+    │       │         "inputSchema": {
+    │       │           "$schema": "http://json-schema.org/draft-07/schema#",
+    │       │           "additionalProperties": false,
+    │       │           "properties": {
+    │       │             "location": {
+    │       │               "description": "The city and country",
+    │       │               "type": "string"
+    │       │             }
+    │       │           },
+    │       │           "required": [
+    │       │             "location"
+    │       │           ],
+    │       │           "type": "object"
+    │       │         },
+    │       │         "name": "get_weather",
+    │       │         "type": "function"
+    │       │       }
+    │       │     ]
+    │       │   }
+    │       │   metrics: {
+    │       │     "completion_reasoning_tokens": 0,
+    │       │     "completion_tokens": 20,
+    │       │     "prompt_cached_tokens": 0,
+    │       │     "prompt_tokens": 79,
+    │       │     "reasoning_tokens": 0,
+    │       │     "tokens": 99
+    │       │   }
+    │       ├── get_weather [tool]
+    │       │   input: {
+    │       │     "location": "Paris, France"
+    │       │   }
+    │       │   output: {
+    │       │     "condition": "sunny",
+    │       │     "location": "Paris, France",
+    │       │     "temperatureC": 22
+    │       │   }
+    │       │   metadata: {
+    │       │     "toolCallId": "<toolCallId:1>"
+    │       │   }
+    │       └── doStream [llm]
+    │           input: {
+    │             "messages": [
+    │               {
+    │                 "content": "You are a terse weather assistant. Use tools before answering.",
+    │                 "role": "system"
+    │               },
+    │               {
+    │                 "content": [
+    │                   {
+    │                     "text": "Use get_weather for Paris, France, then reply with one sentence.",
+    │                     "type": "text"
+    │                   }
+    │                 ],
+    │                 "role": "user"
+    │               },
+    │               {
+    │                 "content": [
+    │                   {
+    │                     "input": {
+    │                       "location": "Paris, France"
+    │                     },
+    │                     "providerOptions": {
+    │                       "openai": {
+    │                         "itemId": "<itemId:2>"
+    │                       }
+    │                     },
+    │                     "toolCallId": "<toolCallId:1>",
+    │                     "toolName": "get_weather",
+    │                     "type": "tool-call"
+    │                   }
+    │                 ],
+    │                 "role": "assistant"
+    │               },
+    │               {
+    │                 "content": [
+    │                   {
+    │                     "output": {
+    │                       "type": "json",
+    │                       "value": {
+    │                         "condition": "sunny",
+    │                         "location": "Paris, France",
+    │                         "temperatureC": 22
+    │                       }
+    │                     },
+    │                     "toolCallId": "<toolCallId:1>",
+    │                     "toolName": "get_weather",
+    │                     "type": "tool-result"
+    │                   }
+    │                 ],
+    │                 "role": "tool"
+    │               }
+    │             ]
+    │           }
+    │           output: {
+    │             "finishReason": {
+    │               "unified": "stop"
+    │             },
+    │             "text": "In Paris, France it’s sunny and 22°C.",
+    │             "toolCalls": [],
+    │             "usage": {
+    │               "inputTokens": {
+    │                 "cacheRead": 0,
+    │                 "noCache": 127,
+    │                 "total": 127
+    │               },
+    │               "outputTokens": {
+    │                 "reasoning": 0,
+    │                 "text": 16,
+    │                 "total": 16
+    │               },
+    │               "raw": {
+    │                 "input_tokens": 127,
+    │                 "input_tokens_details": {
+    │                   "cached_tokens": 0
+    │                 },
+    │                 "output_tokens": 16,
+    │                 "output_tokens_details": {
+    │                   "reasoning_tokens": 0
+    │                 }
+    │               }
+    │             }
+    │           }
+    │           metadata: {
+    │             "braintrust": {
+    │               "integration_name": "ai-sdk",
+    │               "sdk_language": "typescript"
+    │             },
+    │             "finish_reason": {
+    │               "unified": "stop"
+    │             },
+    │             "model": "gpt-5.4-nano-2026-03-17",
+    │             "options": {
+    │               "includeRawChunks": false,
+    │               "maxOutputTokens": 96,
+    │               "temperature": 0,
+    │               "toolChoice": {
+    │                 "type": "auto"
+    │               }
+    │             },
+    │             "provider": "openai.responses",
+    │             "served_service_tier": "default",
+    │             "tools": [
+    │               {
+    │                 "description": "Get the weather for a location",
+    │                 "inputSchema": {
+    │                   "$schema": "http://json-schema.org/draft-07/schema#",
+    │                   "additionalProperties": false,
+    │                   "properties": {
+    │                     "location": {
+    │                       "description": "The city and country",
+    │                       "type": "string"
+    │                     }
+    │                   },
+    │                   "required": [
+    │                     "location"
+    │                   ],
+    │                   "type": "object"
+    │                 },
+    │                 "name": "get_weather",
+    │                 "type": "function"
+    │               }
+    │             ]
+    │           }
+    │           metrics: {
+    │             "completion_reasoning_tokens": 0,
+    │             "completion_tokens": 16,
+    │             "prompt_cached_tokens": 0,
+    │             "prompt_tokens": 127,
+    │             "reasoning_tokens": 0,
+    │             "tokens": 143
     │           }
     ├── ai-sdk-code-mode-wrapped-sequential-operation
     │   metadata: {

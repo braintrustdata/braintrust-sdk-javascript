@@ -32,7 +32,16 @@ export const BRAINTRUST_AI_SDK_V7_OPERATION_KEY = Symbol.for(
   "braintrust.ai-sdk.v7.telemetry-operation-key",
 );
 
+export interface AISDKDurableContext {
+  traceId: string;
+  rootSpanId: string;
+  traceFlags: number;
+  samplingDecision: 2;
+  rootAttributes: { parent: string; signature: string };
+}
+
 interface AISDKV7ModelInfo {
+  durableContext?: { phase: "live" | "replay"; run: AISDKDurableContext };
   provider?: string;
   modelId?: string;
 }
@@ -198,6 +207,11 @@ export interface AISDKV7ExtractionStartEvent
   extends AISDKV7OperationEvent, AISDKExtractionInput {}
 
 export interface AISDKV7Telemetry {
+  experimental_durable?: {
+    captureContext(
+      event: AISDKV7OperationEvent,
+    ): Promise<AISDKDurableContext | undefined>;
+  };
   experimental_onExtractStart?: (
     event: AISDKV7ExtractionStartEvent,
   ) => void | PromiseLike<void>;
@@ -241,6 +255,9 @@ export interface AISDKV7Telemetry {
     event: AISDKV7ToolExecutionEndEvent,
   ) => void | PromiseLike<void>;
   onChunk?: (event: AISDKV7ChunkEvent) => void | PromiseLike<void>;
+  onStepError?: (
+    event: AISDKV7StepStartEvent & { error: unknown },
+  ) => void | PromiseLike<void>;
   onStepEnd?: (event: unknown) => void | PromiseLike<void>;
   onStepFinish?: (event: unknown) => void | PromiseLike<void>;
   onEnd?: (event: AISDKV7OperationEvent) => void | PromiseLike<void>;

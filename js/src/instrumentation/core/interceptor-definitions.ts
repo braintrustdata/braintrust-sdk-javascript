@@ -1,6 +1,6 @@
 import { newGlobalInvocationHook } from "../../global-instrumentation-hooks";
 
-type ChannelSpec<
+export type ChannelSpec<
   TArgs extends readonly unknown[],
   TResult,
   TExtra extends object,
@@ -30,7 +30,7 @@ type Interceptor<T extends AnySpec> = (
   args: ArgsOf<T>,
   additional: InvocationAdditionalOf<T>,
 ) => ReturnOf<T>;
-type InvocationChannel<T extends AnySpec> = T & {
+export type InvocationChannel<T extends AnySpec> = T & {
   intercept(interceptor: Interceptor<T>): () => void;
   invoke<F extends (this: any, ...args: any[]) => ReturnOf<T>>(
     target: F,

@@ -1,3 +1,4 @@
+import { DEFAULT_STREAMING_ATTACHMENT_BUFFER_BYTES } from "../config";
 import { pickExtractionProperties } from "./extraction-properties";
 import { serviceTierMetadata } from "../core/service-tier";
 import { aiSDKServiceTierMetadata } from "./ai-sdk-service-tier";
@@ -52,6 +53,7 @@ import { serializeAISDKToolsForLogging } from "../../wrappers/ai-sdk/tool-serial
 import { braintrustAISDKTelemetry } from "../../wrappers/ai-sdk/telemetry";
 import {
   runWithHarnessTurnParent,
+  startHarnessTurnChildSpan,
   captureHarnessCreateSessionParent,
   endHarnessTurn,
   harnessContinuationParent,
@@ -61,6 +63,7 @@ import {
   type HarnessTurnParent,
 } from "../../wrappers/ai-sdk/harness-agent-context";
 import {
+  currentWorkflowAgentWrapperSpan,
   registerWorkflowAgentWrapperSpan,
   unregisterWorkflowAgentWrapperSpan,
 } from "../../wrappers/ai-sdk/workflow-agent-context";
@@ -69,7 +72,21 @@ import {
   aiSDKChannels,
   BRAINTRUST_WRAPPED_AI_SDK_MODEL,
   harnessAgentChannels,
+  workflowAgentChannels,
 } from "./ai-sdk-interceptors";
+import type {
+  AISDKSpeechStreamPart,
+  AISDKStreamAudioParams,
+  AISDKStreamAudioResult,
+} from "../../vendor-sdk-types/ai-sdk-common";
+import { interceptAISDKRealtimeSession } from "./ai-sdk-realtime-instrumentation";
+import { aiSDKVideoChannels } from "./ai-sdk-video-interceptors";
+import {
+  captureAISDKVideoCompletion,
+  captureAISDKVideoStart,
+  prepareAISDKVideoInput,
+  videoMediaPart,
+} from "./ai-sdk-video-instrumentation";
 import { extractTokenMetrics } from "./ai-sdk-metrics";
 import {
   isAutoInstrumentationSuppressed,
@@ -120,7 +137,11 @@ import {
   hasAISDKToolModelOutput,
 } from "../../wrappers/ai-sdk/tool-model-output";
 
-import { isAsyncIterable, patchStreamIfNeeded } from "../core/stream-patcher";
+import {
+  isAsyncIterable,
+  observeByteStream,
+  patchStreamIfNeeded,
+} from "../core/stream-patcher";
 import type { ChannelMessage } from "../core/tracing-types";
 import { codeModeChannels } from "./ai-sdk-interceptors";
 
@@ -132,6 +153,7 @@ interface AISDKInstrumentationConfig {
    * Uses dot notation with array wildcards: "steps[].request.body"
    */
   denyOutputPaths?: string[];
+  streamingAttachmentBufferBytes?: number;
 }
 
 /**
@@ -176,6 +198,7 @@ const TRANSPORT_PAYLOAD_ROOT_PATHS = [
 const AI_SDK_V7_TELEMETRY_CALLBACKS = [
   "onStart",
   "onStepStart",
+  "onStepError",
   "onLanguageModelCallStart",
   "onLanguageModelCallEnd",
   "onToolExecutionStart",
@@ -247,6 +270,14 @@ class AISDKInstrumentationConsumer {
       await Reflect.apply(target, receiver, args);
       await captureAISDKBatchCompletion(args[0], denyOutputPaths);
     });
+    aiSDKVideoChannels.start.intercept(async (target, receiver, args) => {
+      await Reflect.apply(target, receiver, args);
+      return captureAISDKVideoStart(args[0]);
+    });
+    aiSDKVideoChannels.complete.intercept(async (target, receiver, args) => {
+      await Reflect.apply(target, receiver, args);
+      captureAISDKVideoCompletion(args[0], denyOutputPaths);
+    });
 
     codeModeChannels.run.intercept((target, receiver, [input]) =>
       traceAISDKCodeMode(
@@ -289,7 +320,10 @@ class AISDKInstrumentationConsumer {
     );
     interceptAISDKModelGenerate(denyOutputPaths);
     interceptAISDKModelStream(denyOutputPaths);
+    interceptAISDKRealtimeSession(denyOutputPaths);
+    interceptAISDKSteering();
     subscribeToHarnessAgentCreateSession();
+    interceptHarnessAgentSteer();
     harnessAgentChannels.continueGenerate.intercept(
       (target, receiver, args, additional) =>
         traceHarnessContinuation(
@@ -307,6 +341,7 @@ class AISDKInstrumentationConsumer {
         ),
     );
 
+    interceptAISDKStreamTextLowMemory(denyOutputPaths);
     // generateText - async function that may return streams
     aiSDKChannels.generateText.intercept((target, receiver, args, additional) =>
       traceStreamingCall<typeof aiSDKChannels.generateText>(
@@ -329,6 +364,18 @@ class AISDKInstrumentationConsumer {
       ),
     );
 
+    interceptAISDKGenerateVideo(denyOutputPaths);
+    interceptAISDKStreamAudio(
+      denyOutputPaths,
+      // Encoded audio cannot be split into valid files, so bound the buffer
+      // like other streaming audio providers do.
+      Math.max(
+        32 * 1024 * 1024,
+        2 *
+          (this.config.streamingAttachmentBufferBytes ??
+            DEFAULT_STREAMING_ATTACHMENT_BUFFER_BYTES),
+      ),
+    );
     aiSDKChannels.generateSpeech.intercept(
       (target, receiver, args, additional) =>
         traceAsyncCall<typeof aiSDKChannels.generateSpeech>(
@@ -888,18 +935,52 @@ class AISDKInstrumentationConsumer {
         ),
     );
 
-    // WorkflowAgent.stream - async method returning stream
-    aiSDKChannels.workflowAgentStream.intercept(
+    workflowAgentChannels.generate.intercept(
       (target, receiver, args, additional) =>
-        traceStreamingCall<typeof aiSDKChannels.workflowAgentStream>(
+        traceStreamingCall<typeof workflowAgentChannels.generate>(
+          () => Reflect.apply(target, receiver, args),
+          { ...additional, arguments: args, self: receiver },
+          {
+            instrumentationName: INSTRUMENTATION_NAMES.AI_SDK,
+            name: "WorkflowAgent.generate",
+            type: SpanTypeAttribute.FUNCTION,
+            shouldTrace: () => !currentWorkflowAgentWrapperSpan(),
+            extractInput: ([params], event, span) =>
+              prepareAISDKWorkflowAgentInput(
+                params,
+                event,
+                span,
+                denyOutputPaths,
+              ),
+            extractOutput: (result, event) =>
+              processAISDKCallOutput(result, event, denyOutputPaths),
+            extractMetrics: (result, _startTime, event) =>
+              extractTopLevelAISDKMetrics(result, event),
+            aggregateChunks: aggregateAISDKChunks,
+            onComplete: ({ endEvent, span }) => {
+              finalizeAISDKChildTracing(endEvent);
+              unregisterWorkflowAgentWrapperSpan(span);
+            },
+            onError: ({ event, span }) => {
+              finalizeAISDKChildTracing(event);
+              unregisterWorkflowAgentWrapperSpan(span);
+            },
+          },
+        ),
+    );
+    // WorkflowAgent.stream - async method returning stream
+    workflowAgentChannels.stream.intercept(
+      (target, receiver, args, additional) =>
+        traceStreamingCall<typeof workflowAgentChannels.stream>(
           () => Reflect.apply(target, receiver, args),
           { ...additional, arguments: args, self: receiver },
           {
             instrumentationName: INSTRUMENTATION_NAMES.AI_SDK,
             name: "WorkflowAgent.stream",
             type: SpanTypeAttribute.FUNCTION,
+            shouldTrace: () => !currentWorkflowAgentWrapperSpan(),
             extractInput: ([params], event, span) =>
-              prepareAISDKWorkflowAgentStreamInput(
+              prepareAISDKWorkflowAgentInput(
                 params,
                 event,
                 span,
@@ -1390,6 +1471,380 @@ function traceHarnessContinuation(
     harnessContinuationParentFromEvent(event),
     invoke,
   );
+}
+
+// steer() and queue() resolve only after delivery or when the run ends, which
+// may never happen. The span records the message when it is accepted.
+function interceptAISDKSteering(): void {
+  for (const method of ["steer", "queue"] as const) {
+    const channel = aiSDKChannels[method];
+    channel.intercept((target, receiver, args, additional) =>
+      traceSyncStreamCall<typeof channel>(
+        () =>
+          runWithAutoInstrumentationSuppressed(() =>
+            Reflect.apply(target, receiver, args),
+          ),
+        { ...additional, arguments: args, self: receiver },
+        {
+          name: channel.channelName,
+          type: SpanTypeAttribute.FUNCTION,
+          instrumentationName: INSTRUMENTATION_NAMES.AI_SDK,
+          extractInput: ([message, options]) => ({
+            input: processAISDKCallInput(
+              typeof message === "string"
+                ? { prompt: message }
+                : { messages: [message] },
+            ).input,
+            metadata: { id: options?.id, interrupt: options?.interrupt },
+          }),
+        },
+      ),
+    );
+  }
+}
+
+function interceptHarnessAgentSteer(): void {
+  harnessAgentChannels.steer.intercept((target, receiver, args, additional) =>
+    traceAsyncCall<typeof harnessAgentChannels.steer>(
+      () =>
+        runWithAutoInstrumentationSuppressed(() =>
+          Reflect.apply(target, receiver, args),
+        ),
+      { ...additional, arguments: args, self: receiver },
+      {
+        instrumentationName: INSTRUMENTATION_NAMES.AI_SDK,
+        name: "HarnessAgent.steer",
+        type: SpanTypeAttribute.FUNCTION,
+        startSpan: (options) => {
+          const parent = harnessContinuationParent(args[0].session);
+          return parent
+            ? startHarnessTurnChildSpan(parent, options)
+            : startSpan(options);
+        },
+        extractInput: ([params]) => ({
+          input: params.text,
+          metadata: { sessionId: params.session.sessionId },
+        }),
+        extractOutput: () => undefined,
+        extractMetrics: () => ({}),
+      },
+    ),
+  );
+}
+
+// Only wrapAISDK uses this channel. In auto mode the patched v7 telemetry
+// dispatcher already traces streamTextLowMemory as a streamText operation.
+function interceptAISDKStreamTextLowMemory(denyOutputPaths: string[]): void {
+  aiSDKChannels.streamTextLowMemory.intercept(
+    (target, receiver, args, additional) =>
+      traceSyncStreamCall<typeof aiSDKChannels.streamTextLowMemory>(
+        () =>
+          runWithAutoInstrumentationSuppressed(() =>
+            Reflect.apply(target, receiver, args),
+          ),
+        { ...additional, arguments: args, self: receiver },
+        {
+          instrumentationName: INSTRUMENTATION_NAMES.AI_SDK,
+          name: "streamText",
+          type: SpanTypeAttribute.FUNCTION,
+          extractInput: ([params], event, span) =>
+            prepareAISDKCallInput(params, event, span, denyOutputPaths),
+          patchResult: ({ endEvent, result, span }) => {
+            // In single-consumer mode these promises do not drain the stream.
+            observeResult(
+              Promise.all([result.totalUsage, result.finishReason]),
+              ([usage, finishReason]) => {
+                finalizeAISDKChildTracing(endEvent);
+                span.log({
+                  metrics: hasModelChildTracing(endEvent)
+                    ? {}
+                    : extractTokenMetrics({ usage }),
+                  metadata: { finish_reason: finishReason },
+                });
+                span.end();
+              },
+              (error) => {
+                finalizeAISDKChildTracing(endEvent);
+                span.log({ error });
+                span.end();
+              },
+            );
+            return true;
+          },
+        },
+      ),
+  );
+}
+
+function interceptAISDKGenerateVideo(denyOutputPaths: string[]): void {
+  aiSDKChannels.generateVideo.intercept((target, receiver, args, additional) =>
+    traceAsyncCall<typeof aiSDKChannels.generateVideo>(
+      () =>
+        runWithAutoInstrumentationSuppressed(() =>
+          Reflect.apply(target, receiver, args),
+        ),
+      { ...additional, arguments: args, self: receiver },
+      {
+        instrumentationName: INSTRUMENTATION_NAMES.AI_SDK,
+        name: "generateVideo",
+        type: SpanTypeAttribute.LLM,
+        extractInput: ([params]) => prepareAISDKVideoInput(params),
+        extractOutput: (result, event) =>
+          omit(
+            {
+              content: result.videos.map((video) =>
+                videoMediaPart(
+                  "AGENT",
+                  video.mediaType,
+                  () => video.uint8Array,
+                ),
+              ),
+            },
+            resolveDenyOutputPaths(event, denyOutputPaths),
+          ),
+        extractMetrics: () => ({}),
+      },
+    ),
+  );
+}
+
+type StreamAudioOperation =
+  | "streamSpeech"
+  | "streamTranscription"
+  | "streamSpeechTranslation";
+
+const audioFilePart = (mediaType: string | undefined, fileData: unknown) => ({
+  type: "file",
+  file: {
+    filename: `audio.${getExtensionFromMediaType(mediaType ?? "")}`,
+    file_data: fileData,
+  },
+});
+
+type CollectedAudio = { mediaType?: string; fileData: unknown };
+
+/**
+ * Collects audio only through the application's read path. Resolves with the
+ * attachment once the stream completes, or with a placeholder when the stream
+ * is cancelled, fails, exceeds `maxBytes`, or its media type is unknown.
+ */
+function collectAudio(
+  stream: unknown,
+  mediaType: string | undefined,
+  { parts, maxBytes }: { parts: boolean; maxBytes: number },
+): Promise<CollectedAudio> {
+  return new Promise((resolve) => {
+    let chunks: Uint8Array[] = [];
+    let bytes = 0;
+    let omitted = false;
+    let resolvedType = mediaType;
+    observeByteStream(stream, {
+      onChunk: (chunk) => {
+        // fullStream parts carry the audio and the format the provider reported.
+        const part: AISDKSpeechStreamPart = parts
+          ? (chunk as unknown as AISDKSpeechStreamPart)
+          : { type: "audio", audio: chunk };
+        if (omitted || part.type !== "audio" || !part.audio) return;
+        resolvedType = part.audioFormat?.type ?? resolvedType;
+        bytes += part.audio.byteLength;
+        if (bytes > maxBytes) {
+          omitted = true;
+          chunks = [];
+          return;
+        }
+        chunks.push(new Uint8Array(part.audio));
+      },
+      onComplete: () =>
+        resolve({
+          mediaType: resolvedType,
+          fileData:
+            resolvedType && !omitted
+              ? new Attachment({
+                  data: new Blob(chunks as BlobPart[], { type: resolvedType }),
+                  contentType: resolvedType,
+                  filename: `audio.${getExtensionFromMediaType(resolvedType)}`,
+                })
+              : "<omitted>",
+        }),
+      onCancel: () =>
+        resolve({ mediaType: resolvedType, fileData: "<omitted>" }),
+      debugLabel: "AI SDK streaming audio",
+    });
+  });
+}
+
+function prepareAISDKStreamAudioInput(
+  operation: StreamAudioOperation,
+  params: AISDKStreamAudioParams,
+  span: Span,
+  maxAudioBytes: number,
+): { input: unknown; metadata: Record<string, unknown> } {
+  const metadata = extractBaseMetadata(params.model);
+  if (operation === "streamSpeech") {
+    return {
+      input: {
+        operation: "speech",
+        prompt: typeof params.text === "string" ? params.text : undefined,
+        parameters: {
+          voice: params.voice,
+          format: params.outputFormat,
+          speed: params.speed,
+          language: params.language,
+        },
+      },
+      metadata,
+    };
+  }
+  const mediaType = params.inputAudioFormat?.type;
+  const input = (fileData: unknown) => ({
+    operation: operation === "streamTranscription" ? "transcribe" : "translate",
+    content: [audioFilePart(mediaType, fileData)],
+    parameters: { language: params.sourceLanguage },
+  });
+  // The provider reads the input audio while the call streams.
+  if (
+    _internalCaptureAttachmentsEnabled(span) &&
+    isEnvFlagEnabled("BRAINTRUST_CAPTURE_USER_AUDIO_ATTACHMENTS")
+  )
+    void collectAudio(params.audio, mediaType, {
+      parts: false,
+      maxBytes: maxAudioBytes,
+    }).then(({ fileData }) => {
+      if (fileData !== "<omitted>") span.log({ input: input(fileData) });
+    });
+  return { input: input("<omitted>"), metadata };
+}
+
+async function logAISDKStreamAudioResult(
+  operation: StreamAudioOperation,
+  params: AISDKStreamAudioParams,
+  result: AISDKStreamAudioResult,
+  span: Span,
+  denyOutputPaths: string[],
+  audio: Promise<CollectedAudio> | undefined,
+) {
+  try {
+    const [usage, text, language, segments, duration, sourceText, output] =
+      await Promise.all([
+        result.usage,
+        result.text ?? result.translationText,
+        result.language,
+        result.segments,
+        result.durationInSeconds,
+        result.sourceText,
+        audio,
+      ]);
+    span.log({
+      metrics: extractTokenMetrics({ usage }),
+      output: omit(
+        operation === "streamSpeech"
+          ? { content: [audioFilePart(output?.mediaType, output?.fileData)] }
+          : {
+              content: [{ type: "text", text }],
+              annotations: {
+                language:
+                  operation === "streamTranscription"
+                    ? language
+                    : params.targetLanguage,
+                duration,
+                segments,
+                source_text: sourceText,
+              },
+            },
+        denyOutputPaths,
+      ),
+    });
+  } catch (error) {
+    span.log({ error });
+  } finally {
+    span.end();
+  }
+}
+
+function interceptAISDKStreamAudio(
+  defaultDenyOutputPaths: string[],
+  maxAudioBytes: number,
+): void {
+  for (const operation of [
+    "streamSpeech",
+    "streamTranscription",
+    "streamSpeechTranslation",
+  ] as const) {
+    const channel = aiSDKChannels[operation];
+    channel.intercept((target, receiver, args, additional) =>
+      traceSyncStreamCall<typeof channel>(
+        () =>
+          runWithAutoInstrumentationSuppressed(() =>
+            Reflect.apply(target, receiver, args),
+          ),
+        { ...additional, arguments: args, self: receiver },
+        {
+          instrumentationName: INSTRUMENTATION_NAMES.AI_SDK,
+          name: operation,
+          type: SpanTypeAttribute.LLM,
+          shouldTrace: () => args[0].telemetry?.isEnabled !== false,
+          extractInput: ([params], _event, span) =>
+            prepareAISDKStreamAudioInput(
+              operation,
+              params,
+              span,
+              maxAudioBytes,
+            ),
+          patchResult: ({ result, endEvent, span }) => {
+            const [params] = args;
+            // Each result getter claims the single-consumer stream. Observe
+            // completion only after the application has chosen its consumer.
+            let observed = false;
+            for (const [key, descriptor] of Object.entries(
+              Object.getOwnPropertyDescriptors(result),
+            )) {
+              const get = descriptor.get;
+              if (!get || !descriptor.configurable) continue;
+              Object.defineProperty(result, key, {
+                ...descriptor,
+                get() {
+                  const value = get.call(this);
+                  if (!observed) {
+                    observed = true;
+                    const mediaType =
+                      typeof params.outputFormat === "object"
+                        ? params.outputFormat.type
+                        : undefined;
+                    const audio =
+                      operation !== "streamSpeech"
+                        ? undefined
+                        : _internalCaptureAttachmentsEnabled(span) &&
+                            isEnvFlagEnabled(
+                              "BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS",
+                            ) &&
+                            (key === "audioStream" || key === "fullStream")
+                          ? collectAudio(value, mediaType, {
+                              parts: key === "fullStream",
+                              maxBytes: maxAudioBytes,
+                            })
+                          : Promise.resolve({
+                              mediaType,
+                              fileData: "<omitted>",
+                            });
+                    void logAISDKStreamAudioResult(
+                      operation,
+                      params,
+                      result,
+                      span,
+                      resolveDenyOutputPaths(endEvent, defaultDenyOutputPaths),
+                      audio,
+                    );
+                  }
+                  return value;
+                },
+              });
+            }
+            return true;
+          },
+        },
+      ),
+    );
+  }
 }
 
 function interceptAISDKV7TelemetryDispatcher(): void {
@@ -1934,6 +2389,8 @@ const processInputAttachmentsSync = (
   const processed: AISDKCallParams = { ...input };
   delete processed.headers;
   delete processed.experimental_output;
+  // Steering spans and model call prompts record the steering messages.
+  delete processed.experimental_steering;
 
   if (input.messages && Array.isArray(input.messages)) {
     processed.messages = input.messages.map(processMessage);
@@ -2181,7 +2638,7 @@ const convertImageToAttachment = (
   return null;
 };
 
-const convertDataToAttachment = (
+export const convertDataToAttachment = (
   data: any,
   mimeType: string,
   filename?: string,
@@ -2404,7 +2861,7 @@ function harnessSessionFromArguments(args: unknown[]): unknown {
   return isObject(params) ? params.session : undefined;
 }
 
-function prepareAISDKWorkflowAgentStreamInput(
+function prepareAISDKWorkflowAgentInput(
   params: AISDKCallParams,
   event: {
     aiSDK?: AISDK;
@@ -2679,7 +3136,7 @@ function resolveToolsFromSelf(self?: unknown): AISDKTools | undefined {
   return selfRecord.tools ?? selfRecord.settings?.tools;
 }
 
-function extractBaseMetadata(
+export function extractBaseMetadata(
   model: AISDKModel | undefined,
   self?: unknown,
 ): Record<string, unknown> {
@@ -4648,6 +5105,7 @@ export function processAISDKOutput(
 export function processAISDKGenerateImageOutput(
   output: AISDKResult,
   denyOutputPaths: string[],
+  captureAttachments = _internalCaptureAttachmentsEnabled(),
 ): Record<string, unknown> | AISDKResult {
   if (!output || typeof output !== "object") {
     return output;
@@ -4681,9 +5139,19 @@ export function processAISDKGenerateImageOutput(
   ) as Record<string, unknown>;
   if (generatedFiles.length > 0) {
     const images = generatedFiles
-      .map((file, index) => convertAISDKGeneratedFileToAttachment(file, index))
+      .map((file, index) =>
+        convertAISDKGeneratedFileToAttachment(file, index, captureAttachments),
+      )
       .filter((image) => image !== undefined);
-    if (images.length) loggedOutput.images = images;
+    if (images.length) {
+      // `omit` deep-copies, so only copy the images when a deny path targets
+      // them. Otherwise unconverted provider files keep their identity.
+      loggedOutput.images = denyOutputPaths.some(
+        (path) => parsePath(path)[0] === "images",
+      )
+        ? omit({ images }, denyOutputPaths).images
+        : images;
+    }
   }
 
   return loggedOutput;
@@ -4692,12 +5160,13 @@ export function processAISDKGenerateImageOutput(
 function convertAISDKGeneratedFileToAttachment(
   file: unknown,
   index: number,
+  captureAttachments: boolean,
 ): unknown {
   if (!file || typeof file !== "object") {
     return file;
   }
 
-  if (!_internalCaptureAttachmentsEnabled()) return undefined;
+  if (!captureAttachments) return undefined;
 
   const generatedFile = file as AISDKGeneratedFile & Record<string, unknown>;
   const generatedMediaType = safeSerializableFieldRead(
@@ -5160,11 +5629,11 @@ function omitAtPath(
 /**
  * Omit specified paths from an object.
  */
-function omit(
-  obj: Record<string, unknown>,
+export function omit<T extends Record<string, unknown> | unknown[]>(
+  obj: T,
   paths: string[],
   deletePaths: string[] = [],
-): Record<string, unknown> {
+): T {
   const result = deepCopyEvent({ output: obj }).output;
   const deletePathSet = new Set(deletePaths);
 

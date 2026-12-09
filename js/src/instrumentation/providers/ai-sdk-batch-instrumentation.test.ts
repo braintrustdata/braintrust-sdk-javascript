@@ -271,6 +271,7 @@ describe("manual AI SDK batch capture", () => {
     expect(JSON.parse(second!).inputDigest).toHaveLength(64);
     expect(Object.keys(JSON.parse(second!)).sort()).toEqual([
       "batch",
+      "captureAttachments",
       "inputDigest",
       "parent",
       "startTime",
@@ -551,17 +552,97 @@ describe("manual AI SDK batch capture", () => {
     expect(JSON.stringify(rows)).not.toContain("aW5saW5lLXNlY3JldA==");
   });
 
+  it("joins image results with the original requests in a mixed batch", async () => {
+    const mixed = [
+      requests[0],
+      {
+        ...requests[1],
+        type: "image" as const,
+        prompt: "Draw a bird",
+        size: "256x256",
+      },
+    ];
+    const context = await startAISDKBatchTrace({ batch, requests: mixed });
+    expect(context).toBeDefined();
+    await completeAISDKBatchTrace({
+      batch,
+      requests: mixed,
+      context,
+      status: { status: "completed" },
+      results: [
+        results[1],
+        {
+          id: "two",
+          type: "image",
+          status: "succeeded",
+          images: [],
+          usage: { totalTokens: 7 },
+          // Google reports an empty model ID for image results.
+          response: { modelId: "" },
+        },
+      ],
+    });
+    const rows = (await background.drain()) as TestRow[];
+    expect(rows).toHaveLength(3);
+    expect(
+      rows.find((row) => row.metadata?.request_id === "two"),
+    ).toMatchObject({
+      input: { prompt: "Draw a bird" },
+      metadata: {
+        status: "succeeded",
+        size: "256x256",
+        model: requests[1].model,
+      },
+      metrics: { tokens: 7, end: expect.any(Number) },
+    });
+  });
+  it("captures result images with the attachment setting of the submitting logger", async () => {
+    vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+    const disabled = initLogger({
+      projectName: "ai-sdk-batch.test",
+      projectId: "test-project-id",
+      setCurrent: false,
+      autoCaptureAttachments: false,
+    });
+    const imageRequests: AISDKBatchRequest[] = [
+      { id: "img", type: "image", model: "openai/test-image", prompt: "A" },
+    ];
+    const capture = async (legacy: boolean) => {
+      const reference = { ...batch, id: `${batch.id}-${legacy}` };
+      const context = await disabled.traced(() =>
+        startAISDKBatchTrace({ batch: reference, requests: imageRequests }),
+      );
+      const { captureAttachments: _, ...withoutSetting } = JSON.parse(context!);
+      // Complete outside the submitting logger's span.
+      await completeAISDKBatchTrace({
+        batch: reference,
+        requests: imageRequests,
+        context: legacy ? JSON.stringify(withoutSetting) : context,
+        status: { status: "completed" },
+        results: [
+          {
+            id: "img",
+            type: "image",
+            status: "succeeded",
+            images: [{ base64: "aGVsbG8=", mediaType: "image/png" }],
+          },
+        ],
+      });
+      const rows = (await background.drain()) as TestRow[];
+      return JSON.stringify(
+        rows.find((row) => row.metadata?.request_id === "img"),
+      );
+    };
+    expect(await capture(false)).not.toContain("braintrust_attachment");
+    // Contexts from SDK versions without the setting use the completing caller's.
+    expect(await capture(true)).toContain("braintrust_attachment");
+  });
+
   it("skips unsupported inputs and disabled capture", async () => {
     expect(
       await startAISDKBatchTrace({
         batch,
         requests: [requests[0], requests[0]],
-      }),
-    ).toBeUndefined();
-    expect(
-      await startAISDKBatchTrace({
-        batch,
-        requests: [{ ...requests[0], type: "image" }],
       }),
     ).toBeUndefined();
     resetInstrumentationForTest();

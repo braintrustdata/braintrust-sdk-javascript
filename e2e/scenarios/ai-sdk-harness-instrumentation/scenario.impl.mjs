@@ -2,6 +2,7 @@ import { initLogger } from "braintrust";
 import { createDockerSandbox } from "./docker-sandbox.mjs";
 
 const SESSION_ID = "shared-harness-session";
+const STEER_SESSION_ID = "steered-harness-session";
 const TURN_SPAN_INFO = {
   metadata: {
     scenario: "ai-sdk-harness-instrumentation",
@@ -22,7 +23,7 @@ async function waitForFile(session, filePath) {
   throw new Error(`Codex did not create ${filePath} in time.`);
 }
 
-export async function runHarnessAgentScenario(HarnessAgent) {
+async function createHarnessAgent(HarnessAgent) {
   const codexPackageName =
     process.env.AI_SDK_HARNESS_CODEX_PACKAGE_NAME ?? "ai-sdk-harness-codex-v1";
   const { createCodex } = await import(codexPackageName);
@@ -51,6 +52,12 @@ export async function runHarnessAgentScenario(HarnessAgent) {
     permissionMode: "allow-all",
     sandbox: dockerSandbox.provider,
   });
+  return { agent, dockerSandbox, logger };
+}
+
+export async function runHarnessAgentScenario(HarnessAgent) {
+  const { agent, dockerSandbox, logger } =
+    await createHarnessAgent(HarnessAgent);
   try {
     const sandboxSession = await dockerSandbox.provider.createSession({
       sessionId: SESSION_ID,
@@ -72,6 +79,7 @@ export async function runHarnessAgentScenario(HarnessAgent) {
     await generated;
 
     session = await agent.createSession({
+      sandboxSession,
       sessionId: SESSION_ID,
       sandboxSession,
       continueFrom: generateContinuationState,
@@ -110,6 +118,7 @@ export async function runHarnessAgentScenario(HarnessAgent) {
     await streamDrain;
 
     session = await agent.createSession({
+      sandboxSession,
       sessionId: SESSION_ID,
       sandboxSession,
       continueFrom: streamContinuationState,
@@ -122,6 +131,36 @@ export async function runHarnessAgentScenario(HarnessAgent) {
     for await (const _part of continuedStream.fullStream) {
       // Drain the real Codex turn so usage and the root span are finalized.
     }
+    await session.destroy();
+    await logger.flush();
+  } finally {
+    await dockerSandbox.destroy();
+  }
+}
+
+export async function runHarnessSteerScenario(HarnessAgent) {
+  const { agent, dockerSandbox, logger } =
+    await createHarnessAgent(HarnessAgent);
+  try {
+    const sandboxSession = await dockerSandbox.provider.createSession({
+      sessionId: STEER_SESSION_ID,
+    });
+    const session = await agent.createSession({
+      sessionId: STEER_SESSION_ID,
+      sandboxSession,
+    });
+    const generated = agent.generate({
+      prompt:
+        'Run the built-in bash command "touch /workspace/steer-started; sleep 5" exactly once. After it finishes, reply with one word.',
+      session,
+      span_info: TURN_SPAN_INFO,
+    });
+    await waitForFile(session, "/workspace/steer-started");
+    await agent.experimental_steer({
+      session,
+      text: "After the command finishes, reply exactly STEERED.",
+    });
+    await generated;
     await session.destroy();
     await logger.flush();
   } finally {

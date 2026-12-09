@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
-import { wrapAISDK } from "braintrust";
+import {
+  completeAISDKVideoTrace,
+  startAISDKVideoTrace,
+  wrapAISDK,
+} from "braintrust";
 import { z } from "zod";
 import {
   runMain,
@@ -158,6 +162,7 @@ export const AI_SDK_SCENARIO_SPECS = [
     toolSchemaKey: "inputSchema",
     workflowAIModuleName: "ai",
     workflowModuleName: "ai-sdk-workflow-v1",
+    workflowV2ModuleName: "ai-sdk-workflow-v2",
     wrapperEntry: "scenario.ai-sdk-v7-explicit.mjs",
     wrapperSnapshotSuffix: "explicit",
     wrapperTestName: "explicit telemetry",
@@ -185,6 +190,7 @@ export const AI_SDK_SCENARIO_SPECS = [
     supportsStreamObject: true,
     supportsToolExecution: true,
     toolSchemaKey: "inputSchema",
+    workflowV2ModuleName: "ai-sdk-workflow-v2-latest",
     wrapperEntry: "scenario.ai-sdk-v7.ts",
     wrapperSnapshotSuffix: "explicit",
     wrapperTestName: "explicit telemetry",
@@ -465,12 +471,8 @@ async function runToolModelOutputOperations({
   );
 }
 
-async function runWorkflowAgentStreamOperation({
-  ai,
-  instrumentedWorkflow,
-  openaiModel,
-}) {
-  const agent = new instrumentedWorkflow.WorkflowAgent({
+function createWorkflowWeatherAgent({ ai, instrumentedWorkflow, openaiModel }) {
+  return new instrumentedWorkflow.WorkflowAgent({
     instructions:
       "You are a terse weather assistant. Use tools before answering.",
     model: openaiModel,
@@ -488,6 +490,11 @@ async function runWorkflowAgentStreamOperation({
       }),
     },
   });
+}
+
+async function runWorkflowAgentStreamOperation(options) {
+  const agent = createWorkflowWeatherAgent(options);
+  const { ai } = options;
 
   await runOperation(
     "ai-sdk-workflow-agent-stream-operation",
@@ -521,6 +528,34 @@ async function runWorkflowAgentStreamOperation({
         toolChoice: "required",
         maxOutputTokens: 96,
       });
+    },
+  );
+}
+
+async function runWorkflowAgentV2Operations(options) {
+  const agent = createWorkflowWeatherAgent(options);
+  const params = {
+    prompt: "Use get_weather for Paris, France, then reply with one sentence.",
+    stopWhen: options.ai.isStepCount(3),
+    temperature: 0,
+    maxOutputTokens: 96,
+  };
+
+  await runOperation(
+    "ai-sdk-workflow-v2-agent-generate-operation",
+    "workflow-v2-agent-generate",
+    async () => {
+      const result = await agent.generate(params);
+      assert.ok(result.text.length > 0);
+    },
+  );
+
+  await runOperation(
+    "ai-sdk-workflow-v2-agent-stream-operation",
+    "workflow-v2-agent-stream",
+    async () => {
+      const result = await agent.stream(params);
+      assert.ok(result.steps.at(-1).text.length > 0);
     },
   );
 }
@@ -691,6 +726,115 @@ async function runAISDKInstrumentationScenario(
             },
           );
         }
+
+        // The general v7 pin predates AI SDK 7.1. Keep its other coverage intact.
+        const ai71 = options.ai.experimental_streamTextLowMemory
+          ? options.ai
+          : await import("ai-sdk-v7-1");
+        const gateway71 = ai71.createGateway({
+          baseURL: process.env.BRAINTRUST_E2E_AI_GATEWAY_BASE_URL,
+          apiKey: process.env.AI_GATEWAY_API_KEY ?? "cassette-placeholder",
+        });
+        const calls71 = [];
+        if (options.explicitTelemetry) {
+          calls71.push(["wrapped-", wrapAISDK(ai71)]);
+        }
+        if (
+          !options.explicitTelemetry ||
+          options.ai.experimental_streamTextLowMemory
+        ) {
+          calls71.push(["", ai71]);
+        }
+        const videoParams = {
+          model: gateway71.video("alibaba/wan-v2.5-t2v-preview"),
+          prompt: "One blue dot moves to the right.",
+          resolution: "832x480",
+          duration: 5,
+          maxRetries: 0,
+        };
+        for (const [prefix, sdk] of calls71) {
+          await runOperation(
+            `ai-sdk-${prefix}stream-text-low-memory-operation`,
+            `${prefix}stream-text-low-memory`,
+            async () => {
+              const steering = sdk.experimental_createSteering();
+              // A message steered before the run starts goes into the first
+              // step. A queued message goes into the second step.
+              const steered = steering.steer(
+                "Reply with the single word blue.",
+                { id: "steer-1" },
+              );
+              const queued = steering.queue(
+                "Now reply with the single word green.",
+                { id: "queue-1" },
+              );
+              const result = sdk.experimental_streamTextLowMemory({
+                model: gateway71("openai/gpt-4.1-nano"),
+                prompt: "Reply with one word.",
+                maxOutputTokens: 16,
+                temperature: 0,
+                maxRetries: 0,
+                stopWhen: sdk.isStepCount(2),
+                experimental_steering: steering,
+              });
+              let text = "";
+              for await (const delta of result.textStream) text += delta;
+              assert.ok(text.length > 0);
+              assert.equal(await result.finishReason, "stop");
+              const outcomes = await Promise.all([steered, queued]);
+              assert.deepEqual(
+                outcomes.map(({ type }) => type),
+                ["delivered", "delivered"],
+              );
+            },
+          );
+          await runOperation(
+            `ai-sdk-${prefix}generate-video-operation`,
+            `${prefix}generate-video`,
+            async () => {
+              const generated = await sdk.experimental_generateVideo({
+                ...videoParams,
+                // Download the generated video through the cassette server.
+                download: async ({ url }) => {
+                  assert.equal(
+                    url.host,
+                    "dashscope-463f.oss-accelerate.aliyuncs.com",
+                  );
+                  const response = await fetch(
+                    `${process.env.BRAINTRUST_E2E_CASSETTE_SERVER_URL}/dashscope-oss${url.pathname}${url.search}`,
+                  );
+                  assert.ok(response.ok);
+                  return {
+                    data: new Uint8Array(await response.arrayBuffer()),
+                    mediaType:
+                      response.headers.get("content-type") ?? undefined,
+                  };
+                },
+              });
+              assert.equal(generated.videos.length, 1);
+            },
+          );
+        }
+        await runOperation(
+          "ai-sdk-video-job-operation",
+          "video-job",
+          async () => {
+            const startTime = Date.now() / 1000;
+            const { operation } =
+              await ai71.experimental_startVideo(videoParams);
+            const context = await startAISDKVideoTrace({
+              params: videoParams,
+              startTime,
+            });
+            assert.ok(context);
+            const result = await ai71.experimental_getVideoStatus(
+              videoParams.model,
+              { operation, maxRetries: 0 },
+            );
+            await completeAISDKVideoTrace({ context, result });
+            assert.equal(result.status, "pending");
+          },
+        );
       }
 
       if (options.supportsEvaluate) {
@@ -1271,6 +1415,13 @@ async function runAISDKInstrumentationScenario(
           openaiModel,
         });
       }
+      if (options.workflowV2) {
+        await runWorkflowAgentV2Operations({
+          ai: options.ai,
+          instrumentedWorkflow: options.workflowV2,
+          openaiModel,
+        });
+      }
       if (process.env.AI_SDK_CODE_MODE_PACKAGE_NAME) {
         const { runAISDKCodeMode } =
           await import("../../helpers/ai-sdk-code-mode.mjs");
@@ -1291,6 +1442,9 @@ async function runAISDKInstrumentationScenario(
       scenario: SCENARIO_NAME,
       ...(options.workflowVersion
         ? { workflowVersion: options.workflowVersion }
+        : {}),
+      ...(options.workflowV2Version
+        ? { workflowV2Version: options.workflowV2Version }
         : {}),
     },
     projectNameBase: "e2e-ai-sdk-instrumentation",

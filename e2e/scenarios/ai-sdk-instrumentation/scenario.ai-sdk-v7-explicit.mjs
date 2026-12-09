@@ -7,6 +7,7 @@ const openaiPackageName =
   process.env.AI_SDK_OPENAI_PACKAGE_NAME ?? "ai-sdk-openai-v7-latest";
 const workflowPackageName = process.env.AI_SDK_WORKFLOW_PACKAGE_NAME;
 const workflowAIPackageName = process.env.AI_SDK_WORKFLOW_AI_PACKAGE_NAME;
+const workflowV2PackageName = process.env.AI_SDK_WORKFLOW_V2_PACKAGE_NAME;
 import * as pinnedWorkflowAI from "ai";
 import * as pinnedWorkflow from "ai-sdk-workflow-v1";
 import { braintrustAISDKTelemetry, wrapAISDK } from "braintrust";
@@ -72,6 +73,15 @@ runMain(async () => {
           workflowVersion: await getInstalledPackageVersion(
             import.meta.url,
             workflowPackageName,
+          ),
+        }
+      : {}),
+    ...(workflowV2PackageName
+      ? {
+          workflowV2: wrapAISDK(await import(workflowV2PackageName)),
+          workflowV2Version: await getInstalledPackageVersion(
+            import.meta.url,
+            workflowV2PackageName,
           ),
         }
       : {}),

@@ -91,37 +91,150 @@ span_tree:
     │     "model": "gpt-4o-mini-tts",
     │     "provider": "openai"
     │   }
-    └── transcribe [llm]
+    ├── transcribe [llm]
+    │   input: {
+    │     "content": [
+    │       {
+    │         "file": {
+    │           "file_data": {
+    │             "content_type": "application/octet-stream",
+    │             "filename": "audio.bin",
+    │             "key": "<uuid:1>",
+    │             "type": "braintrust_attachment"
+    │           },
+    │           "filename": "audio.bin"
+    │         },
+    │         "type": "file"
+    │       }
+    │     ],
+    │     "operation": "transcribe",
+    │     "parameters": {}
+    │   }
+    │   output: {
+    │     "annotations": {
+    │       "segments": []
+    │     },
+    │     "content": [
+    │       {
+    │         "text": "Hello, this is a short audio test.",
+    │         "type": "text"
+    │       }
+    │     ]
+    │   }
+    │   metadata: {
+    │     "model": "gpt-4o-mini-transcribe",
+    │     "provider": "openai"
+    │   }
+    ├── streamSpeech [llm]
+    │   input: {
+    │     "operation": "speech",
+    │     "parameters": {
+    │       "format": {
+    │         "rate": 24000,
+    │         "type": "audio/pcm"
+    │       }
+    │     },
+    │     "prompt": "Hello. This is a short streaming test."
+    │   }
+    │   output: {
+    │     "content": [
+    │       {
+    │         "file": {
+    │           "file_data": {
+    │             "content_type": "audio/pcm",
+    │             "filename": "audio.pcm",
+    │             "key": "<uuid:1>",
+    │             "type": "braintrust_attachment"
+    │           },
+    │           "filename": "audio.pcm"
+    │         },
+    │         "type": "file"
+    │       }
+    │     ]
+    │   }
+    │   metadata: {
+    │     "braintrust": {
+    │       "integration_name": "ai-sdk",
+    │       "sdk_language": "typescript"
+    │     },
+    │     "model": "eleven-flash-v2.5",
+    │     "provider": "elevenlabs"
+    │   }
+    ├── streamTranscription [llm]
+    │   input: {
+    │     "content": [
+    │       {
+    │         "file": {
+    │           "file_data": {
+    │             "content_type": "audio/pcm",
+    │             "filename": "audio.pcm",
+    │             "key": "<uuid:1>",
+    │             "type": "braintrust_attachment"
+    │           },
+    │           "filename": "audio.pcm"
+    │         },
+    │         "type": "file"
+    │       }
+    │     ],
+    │     "operation": "transcribe",
+    │     "parameters": {}
+    │   }
+    │   output: {
+    │     "annotations": {
+    │       "duration": 0,
+    │       "segments": []
+    │     },
+    │     "content": [
+    │       {
+    │         "text": "Hello, this is a short streaming test.",
+    │         "type": "text"
+    │       }
+    │     ]
+    │   }
+    │   metadata: {
+    │     "braintrust": {
+    │       "integration_name": "ai-sdk",
+    │       "sdk_language": "typescript"
+    │     },
+    │     "model": "grok-stt",
+    │     "provider": "spacexai"
+    │   }
+    └── streamSpeechTranslation [llm]
         input: {
           "content": [
             {
               "file": {
                 "file_data": {
-                  "content_type": "application/octet-stream",
-                  "filename": "audio.bin",
+                  "content_type": "audio/pcm",
+                  "filename": "audio.pcm",
                   "key": "<uuid:1>",
                   "type": "braintrust_attachment"
                 },
-                "filename": "audio.bin"
+                "filename": "audio.pcm"
               },
               "type": "file"
             }
           ],
-          "operation": "transcribe",
+          "operation": "translate",
           "parameters": {}
         }
         output: {
           "annotations": {
-            "segments": []
+            "language": "es",
+            "source_text": ""
           },
           "content": [
             {
-              "text": "Hello, this is a short audio test.",
+              "text": "Hola, esto es una prueba corta de streaming.",
               "type": "text"
             }
           ]
         }
         metadata: {
-          "model": "gpt-4o-mini-transcribe",
-          "provider": "openai"
+          "braintrust": {
+            "integration_name": "ai-sdk",
+            "sdk_language": "typescript"
+          },
+          "model": "gpt-realtime-translate",
+          "provider": "openai.speech-translation"
         }

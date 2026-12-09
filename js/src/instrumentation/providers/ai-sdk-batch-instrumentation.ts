@@ -5,6 +5,7 @@ import { debugLogger } from "../../debug-logger";
 import {
   _internalStartSpanWithInitialMerge,
   _internalStartSpanWithInitialMergeAndParentSpanIds,
+  _internalCaptureAttachmentsEnabled,
   getSpanParentObject,
   NOOP_SPAN,
   withCurrent,
@@ -37,8 +38,18 @@ type BatchContext = {
   parent: string;
   startTime: number;
   inputDigest: string;
+  /**
+   * Attachment setting at submission. Contexts from SDK versions before this
+   * field use the setting of the code that completes the batch.
+   */
+  captureAttachments?: boolean;
 };
-type BatchRequestIdentity = { rowId: string; spanId: string; model: string };
+type BatchRequestIdentity = {
+  rowId: string;
+  spanId: string;
+  model: string;
+  type: AISDKBatchRequest["type"];
+};
 type BatchTrace = {
   context: BatchContext;
   status: AISDKBatchStatus["status"];
@@ -128,7 +139,7 @@ async function batchContext(
     requests.length === 0 ||
     requests.some(
       (request) =>
-        request.type !== "text" ||
+        (request.type !== "text" && request.type !== "image") ||
         typeof request.id !== "string" ||
         !request.id ||
         typeof request.model !== "string" ||
@@ -142,7 +153,12 @@ async function batchContext(
   const inputDigest = digestHex(
     await deterministicDigest(
       "ai:batch:inputs",
-      ...requests.map(({ id, model }) => JSON.stringify([id, model])).sort(),
+      // Keep the identity of text requests compatible with existing contexts.
+      ...requests
+        .map(({ id, model, type }) =>
+          JSON.stringify(type === "text" ? [id, model] : [id, model, type]),
+        )
+        .sort(),
     ),
     32,
   );
@@ -160,7 +176,9 @@ async function batchContext(
         typeof value.parent !== "string" ||
         typeof value.startTime !== "number" ||
         !Number.isFinite(value.startTime) ||
-        value.startTime < 0
+        value.startTime < 0 ||
+        (value.captureAttachments !== undefined &&
+          typeof value.captureAttachments !== "boolean")
       ) {
         throw new Error("Invalid batch context");
       }
@@ -174,6 +192,7 @@ async function batchContext(
         }).toStr(),
         startTime: value.startTime,
         inputDigest,
+        captureAttachments: value.captureAttachments,
       };
     } catch {
       // Never include untrusted serialized context in diagnostics.
@@ -202,6 +221,7 @@ async function batchContext(
           ? createdAt
           : getCurrentUnixTimestamp(),
     inputDigest,
+    captureAttachments: _internalCaptureAttachmentsEnabled(parent),
   };
 }
 
@@ -226,12 +246,13 @@ async function createTrace(
     children: new Map(),
   };
   // Keep only identities, with bounded hashing and span construction.
-  for (const { id, model } of requests) {
+  for (const { id, model, type } of requests) {
     const digest = await deterministicDigest("ai:batch:request", key, id);
     trace.children.set(id, {
       rowId: digestUuid(digest),
       spanId: digestHex(digest, 8),
       model,
+      type,
     });
   }
   trace.taskParent = await batchSpan(trace).export();
@@ -318,7 +339,7 @@ export async function captureAISDKBatchCompletion(
       const identity = trace.children.get(item.id);
       if (
         !identity ||
-        item.type !== "text" ||
+        item.type !== identity.type ||
         seen.has(item.id) ||
         !["succeeded", "failed", "cancelled", "expired"].includes(item.status)
       ) {
@@ -335,6 +356,7 @@ export async function captureAISDKBatchCompletion(
           output: aiSDKBatchOutput(
             item,
             args.denyOutputPaths ?? denyOutputPaths,
+            context.captureAttachments,
           ),
           metrics: extractTokenMetrics({
             usage: item.usage,
@@ -343,7 +365,9 @@ export async function captureAISDKBatchCompletion(
           metadata: {
             ...aiSDKServiceTierMetadata(item.providerMetadata, "served"),
             status: item.status,
-            ...(typeof item.response?.modelId === "string"
+            // Google image results report an empty model ID.
+            ...(typeof item.response?.modelId === "string" &&
+            item.response.modelId
               ? { model: item.response.modelId }
               : {}),
           },

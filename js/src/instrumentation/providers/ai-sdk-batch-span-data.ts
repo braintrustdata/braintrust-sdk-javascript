@@ -8,6 +8,8 @@ import type {
 import { serializeAISDKToolsForLogging } from "../../wrappers/ai-sdk/tool-serialization";
 import {
   processAISDKCallInput,
+  processAISDKGenerateImageInput,
+  processAISDKGenerateImageOutput,
   processAISDKOutput,
 } from "./ai-sdk-instrumentation";
 
@@ -86,9 +88,18 @@ export async function aiSDKBatchInput(
   request: AISDKBatchRequest,
   provider: string,
 ): Promise<{
-  input: Record<string, unknown>[];
+  input: unknown;
   metadata: Record<string, unknown>;
 }> {
+  if (request.type === "image") {
+    const { prompt, n, size, aspectRatio, seed } = request;
+    return {
+      input: processAISDKGenerateImageInput({
+        prompt: Array.isArray(prompt) ? undefined : prompt,
+      }).input,
+      metadata: { n, size, aspectRatio, seed },
+    };
+  }
   const processed = processAISDKCallInput({
     model: request.model,
     prompt: request.prompt,
@@ -166,7 +177,15 @@ export async function aiSDKBatchInput(
 export function aiSDKBatchOutput(
   item: AISDKBatchItem,
   denyOutputPaths: string[],
+  captureAttachments?: boolean,
 ): unknown {
+  if (item.type === "image") {
+    return processAISDKGenerateImageOutput(
+      { images: item.images },
+      denyOutputPaths,
+      captureAttachments,
+    );
+  }
   const output = processAISDKOutput(
     {
       text: item.text,
@@ -174,6 +193,7 @@ export function aiSDKBatchOutput(
       finishReason: item.finishReason,
     },
     denyOutputPaths,
+    captureAttachments,
   );
   const message = batchMessages([
     {

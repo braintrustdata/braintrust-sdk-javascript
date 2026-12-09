@@ -476,23 +476,27 @@
                         }
                       ],
                       "input": "Please add 15 and 27 using the calculator tool and report the result.",
-                      "output": {
-                        "output_file": "<tmp>/claude-agent/tasks/<output-file>",
-                        "summary": "15 + 27 = **42**"
-                      },
+                      "output": [
+                        {
+                          "text": "<tools-used-before-summary>mcp__calculator__calculator</tools-used-before-summary>\n",
+                          "type": "text"
+                        },
+                        {
+                          "text": "15 + 27 = **42**",
+                          "type": "text"
+                        }
+                      ],
                       "metadata": {
                         "claude_agent_sdk.agent_type": "math-expert",
                         "claude_agent_sdk.description": "Add 15 and 27 using calculator",
                         "claude_agent_sdk.duration_ms": 0,
                         "claude_agent_sdk.last_tool_name": "mcp__calculator__calculator",
-                        "claude_agent_sdk.output_file": "<tmp>/claude-agent/tasks/<output-file>",
-                        "claude_agent_sdk.summary": "15 + 27 = **42**",
+                        "claude_agent_sdk.status": "completed",
                         "claude_agent_sdk.task_id": "<claude_agent_sdk.task_id:1>",
-                        "claude_agent_sdk.task_status": "completed",
                         "claude_agent_sdk.task_type": "local_agent",
                         "claude_agent_sdk.tool_use_count": 1,
                         "claude_agent_sdk.tool_use_id": "toolu_01M5UQLWvJ6jgo9jvuaWotuW",
-                        "claude_agent_sdk.total_tokens": 19139
+                        "claude_agent_sdk.total_tokens": 19000
                       }
                     }
                   ],
@@ -801,23 +805,27 @@
                         }
                       ],
                       "input": "Run an echo command to display a greeting message.",
-                      "output": {
-                        "output_file": "<tmp>/claude-agent/tasks/<output-file>",
-                        "summary": "done"
-                      },
+                      "output": [
+                        {
+                          "text": "<tools-used-before-summary>Bash</tools-used-before-summary>\n",
+                          "type": "text"
+                        },
+                        {
+                          "text": "done",
+                          "type": "text"
+                        }
+                      ],
                       "metadata": {
                         "claude_agent_sdk.agent_type": "echo",
                         "claude_agent_sdk.description": "Running Display a greeting message",
                         "claude_agent_sdk.duration_ms": 0,
                         "claude_agent_sdk.last_tool_name": "Bash",
-                        "claude_agent_sdk.output_file": "<tmp>/claude-agent/tasks/<output-file>",
-                        "claude_agent_sdk.summary": "done",
+                        "claude_agent_sdk.status": "completed",
                         "claude_agent_sdk.task_id": "<claude_agent_sdk.task_id:1>",
-                        "claude_agent_sdk.task_status": "completed",
                         "claude_agent_sdk.task_type": "local_agent",
                         "claude_agent_sdk.tool_use_count": 1,
                         "claude_agent_sdk.tool_use_id": "toolu_013oq3KBnnaq2iczYAZHs5WV",
-                        "claude_agent_sdk.total_tokens": 6001
+                        "claude_agent_sdk.total_tokens": 5911
                       }
                     }
                   ],

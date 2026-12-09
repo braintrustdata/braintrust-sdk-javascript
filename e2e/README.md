@@ -141,7 +141,7 @@ pnpm run test:e2e:bump # Bump latest-per-major scenario deps, record, then repla
 
 The mock Braintrust server captures **outbound** SDK→Braintrust traffic and snapshots it under `__snapshots__/`. Cassettes capture the opposite direction: provider HTTP responses (OpenAI, Anthropic, ...) so e2e tests don't have to hit real provider APIs in CI.
 
-The cassette layer is backed by the internal `@braintrust/seinfeld` workspace package. For e2e tests, the harness starts a local cassette HTTP server and points provider SDK base URLs at that server.
+The cassette layer is backed by the internal `test-cassettes` workspace package. For e2e tests, the harness starts a local cassette HTTP server and points provider SDK base URLs at that server. WebSocket upgrades on the same routes are recorded with their messages and replayed in the recorded order, so realtime and streaming audio APIs work too.
 
 - **Layer:** `withScenarioHarness(...)` starts a `createCassetteServer()` instance for cassette-enabled scenario runs. Provider base URL env vars (for OpenAI, Anthropic, Anthropic Bedrock, Google, Cohere, Cursor, Groq, HuggingFace, Mistral, OpenRouter, TypeSafe, and the GitHub Copilot SDK's OpenAI provider mode) point at route prefixes on that server, so subprocesses and SDK-launched binaries can be captured too.
 - **Auto-engage:** the harness automatically engages the cassette layer when (a) a scenario run has `runContext.variantKey`, (b) a cassette JSON exists for the scenario+variant on disk, OR (c) `BRAINTRUST_E2E_CASSETTE_MODE` is `record` / `record-missing`. Scenarios just need to thread `runContext: { variantKey, originalScenarioDir }` into their runner calls — no other code change required.
@@ -205,4 +205,4 @@ These scenarios have cassette wiring in place and will use cassettes once they'r
 
 ### Cassette format
 
-Cassettes use the `@braintrust/seinfeld` JSON format. Bodies are stored as `{ kind: 'json', value }`, `{ kind: 'sse', chunks }`, `{ kind: 'text', value }`, or `{ kind: 'binary', path, sha256 }`. Large binary bodies live in `.cassette.blobs/` sidecar directories. Volatile headers (auth, request ids, rate limits, transport encodings) are stripped during recording by the `'paranoid'` redaction preset.
+Cassettes use the `test-cassettes` JSON format. Bodies are stored as `{ kind: 'json', value }`, `{ kind: 'sse', chunks }`, `{ kind: 'text', value }`, or `{ kind: 'binary', path, sha256 }`. Large binary bodies live in `.cassette.blobs/` sidecar directories. Volatile headers (auth, request ids, rate limits, transport encodings) are stripped during recording by the `'paranoid'` redaction preset.

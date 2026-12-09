@@ -188,9 +188,25 @@ export function extractTokenMetrics(
     metrics.reasoning_tokens = reasoningTokens;
   }
 
+  // AI SDK 7.1 speech and realtime usage reports audio token breakdowns.
+  const promptAudioTokens = firstNumber(
+    safeFieldRead(usage, "inputAudioTokens"),
+  );
+  if (promptAudioTokens !== undefined) {
+    metrics.prompt_audio_tokens = promptAudioTokens;
+  }
+
+  const promptCachedAudioTokens = firstNumber(
+    safeFieldRead(usage, "cachedInputAudioTokens"),
+  );
+  if (promptCachedAudioTokens !== undefined) {
+    metrics.prompt_cached_audio_tokens = promptCachedAudioTokens;
+  }
+
   const completionAudioTokens = firstNumber(
     safeFieldRead(usage, "completionAudioTokens"),
     safeFieldRead(usage, "completion_audio_tokens"),
+    safeFieldRead(usage, "outputAudioTokens"),
   );
   if (completionAudioTokens !== undefined) {
     metrics.completion_audio_tokens = completionAudioTokens;

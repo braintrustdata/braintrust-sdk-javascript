@@ -1,5 +1,5 @@
 // @ts-check
-/** @type {import("@braintrust/seinfeld").FilterSpec} */
+/** @type {import("test-cassettes").FilterSpec} */
 export const filter = [
   "default",
   {
@@ -8,8 +8,8 @@ export const filter = [
      * (e.g. "braintrust-e2e-<uuid>"). Normalize it so cassette matching
      * isn't broken by the per-run suffix.
      *
-     * @param {import("@braintrust/seinfeld").RecordedRequest} req
-     * @returns {import("@braintrust/seinfeld").RecordedRequest}
+     * @param {import("test-cassettes").RecordedRequest} req
+     * @returns {import("test-cassettes").RecordedRequest}
      */
     normalizeRequest(req) {
       if (
@@ -37,7 +37,7 @@ export const filter = [
     },
   },
   {
-    /** @param {import("@braintrust/seinfeld").RecordedRequest} request */
+    /** @param {import("test-cassettes").RecordedRequest} request */
     normalizeRequest(request) {
       if (
         request.body.kind !== "base64" ||

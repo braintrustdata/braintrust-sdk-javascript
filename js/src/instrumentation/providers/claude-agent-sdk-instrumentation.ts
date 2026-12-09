@@ -78,6 +78,32 @@ function isSubAgentDelegationToolName(toolName: string): boolean {
   return toolName === "Agent" || toolName === "Task";
 }
 
+type SubAgentToolResponse = Record<string, unknown> | undefined;
+
+function finishSubAgentSpanWithToolResponse(
+  subAgentSpan: Span,
+  details: SubAgentDetails | undefined,
+  response: SubAgentToolResponse,
+): void {
+  try {
+    const metadata: Record<string, unknown> = {
+      ...subAgentDetailsToMetadata(details),
+    };
+    if (response?.status) {
+      metadata["claude_agent_sdk.status"] = response.status;
+    }
+    if (response?.totalDurationMs) {
+      metadata["claude_agent_sdk.duration_ms"] = response.totalDurationMs;
+    }
+    if (response?.totalToolUseCount !== undefined) {
+      metadata["claude_agent_sdk.tool_use_count"] = response.totalToolUseCount;
+    }
+    subAgentSpan.log({ metadata, output: response?.content });
+  } finally {
+    subAgentSpan.end();
+  }
+}
+
 function filterSerializableOptions(
   options: ClaudeAgentSDKQueryOptions,
 ): Record<string, unknown> {
@@ -752,6 +778,7 @@ function createToolTracingHooks(
   subAgentDetailsByToolUseId: Map<string, SubAgentDetails>,
   subAgentSpans: Map<string, Span>,
   endedSubAgentSpans: Set<string>,
+  subAgentToolResponses: Map<string, SubAgentToolResponse>,
 ): {
   postToolUse: ClaudeAgentSDKHookCallback;
   postToolUseFailure: ClaudeAgentSDKHookCallback;
@@ -828,38 +855,24 @@ function createToolTracingHooks(
 
     const subAgentSpan = subAgentSpans.get(toolUseID);
     const toolSpan = activeToolSpans.get(toolUseID);
-    const response = input.tool_response as Record<string, unknown> | undefined;
-    // A background launch completes the tool call. The task finishes later.
+    const response = input.tool_response as SubAgentToolResponse;
+    if (subAgentSpan || isSubAgentDelegationToolName(input.tool_name)) {
+      // The task span may start only once the application reads the stream.
+      subAgentToolResponses.set(toolUseID, response);
+    }
+    // A background launch completes the tool call. Its task_notification
+    // finishes the task later.
     if (
       subAgentSpan &&
       !endedSubAgentSpans.has(toolUseID) &&
       response?.status !== "async_launched"
     ) {
-      try {
-        const metadata: Record<string, unknown> = {
-          ...subAgentDetailsToMetadata(
-            subAgentDetailsByToolUseId.get(toolUseID),
-          ),
-        };
-        if (response?.status) {
-          metadata["claude_agent_sdk.status"] = response.status;
-        }
-        if (response?.totalDurationMs) {
-          metadata["claude_agent_sdk.duration_ms"] = response.totalDurationMs;
-        }
-        if (response?.totalToolUseCount !== undefined) {
-          metadata["claude_agent_sdk.tool_use_count"] =
-            response.totalToolUseCount;
-        }
-
-        subAgentSpan.log({
-          metadata,
-          output: response?.content,
-        });
-      } finally {
-        subAgentSpan.end();
-        endedSubAgentSpans.add(toolUseID);
-      }
+      finishSubAgentSpanWithToolResponse(
+        subAgentSpan,
+        subAgentDetailsByToolUseId.get(toolUseID),
+        response,
+      );
+      endedSubAgentSpans.add(toolUseID);
     }
 
     if (!toolSpan) {
@@ -1043,6 +1056,7 @@ function injectTracingHooks(
   subAgentDetailsByToolUseId: Map<string, SubAgentDetails>,
   subAgentSpans: Map<string, Span>,
   endedSubAgentSpans: Set<string>,
+  subAgentToolResponses: Map<string, SubAgentToolResponse>,
 ): ClaudeAgentSDKQueryOptions {
   const {
     preToolUse,
@@ -1061,6 +1075,7 @@ function injectTracingHooks(
     subAgentDetailsByToolUseId,
     subAgentSpans,
     endedSubAgentSpans,
+    subAgentToolResponses,
   );
 
   const existingHooks = options.hooks ?? {};
@@ -1109,6 +1124,8 @@ type QueryState = {
   currentMessageStartTime: number;
   currentMessages: ClaudeAgentSDKMessage[];
   endedSubAgentSpans: Set<string>;
+  /** PostToolUse responses of Agent tool calls. */
+  subAgentToolResponses: Map<string, SubAgentToolResponse>;
   finalOutputUsageMessageIds: Set<string>;
   finalResults: ClaudeConversationMessage[];
   loggedLlmUsageByModel: Map<string | undefined, ClaudeAgentSDKUsageTotals>;
@@ -1526,6 +1543,18 @@ async function maybeHandleTaskLifecycleMessage(
     return true;
   }
 
+  // The CLI reports a synchronous task through both this notification and the
+  // PostToolUse hook, in either order. The PostToolUse response finishes those
+  // tasks, so the trace does not depend on which one arrives first.
+  const toolResponse = state.subAgentToolResponses.get(toolUseId);
+  if (toolResponse?.status !== "async_launched") {
+    if (state.subAgentToolResponses.has(toolUseId)) {
+      finishSubAgentSpanWithToolResponse(subAgentSpan, details, toolResponse);
+      state.endedSubAgentSpans.add(toolUseId);
+    }
+    return true;
+  }
+
   const status = getStringProperty(message, "status");
   const outputFile = getStringProperty(message, "output_file");
   if (status) {
@@ -1756,7 +1785,15 @@ async function finalizeQuerySpan(state: QueryState): Promise<void> {
     state.activeToolSpans.clear();
 
     for (const [id, subAgentSpan] of state.subAgentSpans) {
-      if (!state.endedSubAgentSpans.has(id)) {
+      if (state.endedSubAgentSpans.has(id)) continue;
+      const response = state.subAgentToolResponses.get(id);
+      if (response && response.status !== "async_launched") {
+        finishSubAgentSpanWithToolResponse(
+          subAgentSpan,
+          state.subAgentDetailsByToolUseId.get(id),
+          response,
+        );
+      } else {
         subAgentSpan.end();
       }
     }
@@ -1839,6 +1876,7 @@ class ClaudeAgentSDKInstrumentationConsumer {
       >();
       const subAgentSpans = new Map<string, Span>();
       const endedSubAgentSpans = new Set<string>();
+      const subAgentToolResponses = new Map<string, SubAgentToolResponse>();
       const toolUseToParent = new Map<string, string | null>();
       const latestLlmParentBySubAgentToolUse = new Map<string, string>();
       const latestRootLlmParentRef = {
@@ -1912,6 +1950,7 @@ class ClaudeAgentSDKInstrumentationConsumer {
         subAgentDetailsByToolUseId,
         subAgentSpans,
         endedSubAgentSpans,
+        subAgentToolResponses,
       );
 
       params.options = optionsWithHooks;
@@ -1926,6 +1965,7 @@ class ClaudeAgentSDKInstrumentationConsumer {
         currentMessageStartTime: startTime,
         currentMessages: [],
         endedSubAgentSpans,
+        subAgentToolResponses,
         finalOutputUsageMessageIds: new Set(),
         finalResults: [],
         loggedLlmUsageByModel: new Map(),

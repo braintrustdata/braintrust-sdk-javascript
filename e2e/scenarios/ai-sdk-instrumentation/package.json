@@ -63,6 +63,10 @@
         "code-mode-v1-latest": {
           "package": "@ai-sdk/code-mode",
           "range": "1"
+        },
+        "ai-sdk-workflow-v2-latest": {
+          "package": "@ai-sdk/workflow",
+          "range": "2"
         }
       }
     }
@@ -92,7 +96,8 @@
     "ai-sdk-cohere-v6-latest": "npm:@ai-sdk/cohere@3.0.51",
     "ai-sdk-v7": "npm:ai@7.0.103",
     "ai-sdk-v7-extraction": "npm:ai@7.0.176",
-    "ai-sdk-v7-latest": "npm:ai@7.0.179",
+    "ai-sdk-v7-1": "npm:ai@7.1.0",
+    "ai-sdk-v7-latest": "npm:ai@7.1.0",
     "ai-sdk-openai-v7": "npm:@ai-sdk/openai@4.0.0",
     "ai-sdk-openai-v7-latest": "npm:@ai-sdk/openai@4.0.93",
     "ai-sdk-anthropic-v7": "npm:@ai-sdk/anthropic@4.0.0",
@@ -100,6 +105,9 @@
     "ai-sdk-cohere-v7": "npm:@ai-sdk/cohere@4.0.0",
     "ai-sdk-cohere-v7-latest": "npm:@ai-sdk/cohere@4.0.25",
     "ai-sdk-workflow-v1": "npm:@ai-sdk/workflow@1.0.8",
+    "ai-sdk-workflow-v2": "npm:@ai-sdk/workflow@2.0.59",
+    "ai-sdk-workflow-v2-latest": "npm:@ai-sdk/workflow@2.0.123",
+    "workflow": "5.9.0",
     "code-mode-v1": "npm:@ai-sdk/code-mode@1.0.100",
     "code-mode-v1-latest": "npm:@ai-sdk/code-mode@1.0.100"
   },
