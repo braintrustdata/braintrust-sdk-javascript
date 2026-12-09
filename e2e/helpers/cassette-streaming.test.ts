@@ -83,6 +83,45 @@ for (const { contentType, firstChunk, lastChunk } of [
   }
 }
 
+test("replays each recorded SSE event in its own read", async () => {
+  const events = ["data: one", "data: two", "data: three"];
+  const upstream = createServer(async (_req, res) => {
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    for (const event of events) {
+      res.write(`${event}\n\n`);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    res.end();
+  });
+  upstream.listen(0, "127.0.0.1");
+  await once(upstream, "listening");
+  const upstreamUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
+  const rootDir = await mkdtemp(join(tmpdir(), "cassette-sse-"));
+  const options = {
+    name: "sse",
+    store: createJsonFileStore({ rootDir }),
+    routes: [{ prefix: "/provider", upstreamOrigin: upstreamUrl }],
+  };
+  const recorder = createCassetteServer({ ...options, mode: "record" });
+  const replay = createCassetteServer({ ...options, mode: "replay" });
+  try {
+    await recorder.start();
+    await (await fetch(`${recorder.url}/provider/stream`)).text();
+    await recorder.stop();
+    await replay.start();
+    const response = await fetch(`${replay.url}/provider/stream`);
+    const decoder = new TextDecoder();
+    const reads: string[] = [];
+    for await (const chunk of response.body!) reads.push(decoder.decode(chunk));
+    expect(reads).toEqual(events.map((event) => `${event}\n\n`));
+  } finally {
+    await recorder.stop();
+    await replay.stop();
+    upstream.close();
+    await rm(rootDir, { recursive: true, force: true });
+  }
+});
+
 test("replays wire chunks at their recorded delays", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout"] });
   try {

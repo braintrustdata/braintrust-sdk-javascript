@@ -11,6 +11,7 @@ import { request as httpsRequest } from "node:https";
 import { connect as http2Connect } from "node:http2";
 import type { Duplex, Readable } from "node:stream";
 import type { AddressInfo } from "node:net";
+import { setImmediate } from "node:timers/promises";
 import type {
   BodyPayload,
   CassetteFile,
@@ -1056,6 +1057,8 @@ async function writeFetchResponse(
           res.on("close", resume);
         });
       }
+      // Node coalesces same-tick writes into one packet; flush each chunk separately.
+      await setImmediate();
     }
   } finally {
     res.end();
