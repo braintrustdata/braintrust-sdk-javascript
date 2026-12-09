@@ -718,9 +718,9 @@
     },
     {
       "callIndex": 8,
-      "id": "d0c2c1ae47f8ba6e",
+      "id": "33f8d56ff386eaa9",
       "matchKey": "POST api.anthropic.com/v1/messages",
-      "recordedAt": "2026-11-05T14:13:42.645Z",
+      "recordedAt": "2026-12-09T16:51:55.668Z",
       "request": {
         "body": {
           "kind": "json",
@@ -732,10 +732,9 @@
                 "role": "user"
               }
             ],
-            "model": "claude-sonnet-4-5-20250929",
-            "tool_choice": {
-              "name": "web_search",
-              "type": "tool"
+            "model": "claude-sonnet-5-5",
+            "thinking": {
+              "type": "between_tools"
             },
             "tools": [
               {
@@ -757,9 +756,16 @@
             "container": null,
             "content": [
               {
-                "id": "srvtoolu_01LogZPBnWfPYU2X1ioxgB3e",
+                "text": "I'll search for a recent AI SDK release.",
+                "type": "text"
+              },
+              {
+                "caller": {
+                  "type": "direct"
+                },
+                "id": "srvtoolu_01To9pFfYFbCsQwC5jUPZjYE",
                 "input": {
-                  "query": "AI SDK release 2026"
+                  "query": "AI SDK release"
                 },
                 "name": "web_search",
                 "type": "server_tool_use"
@@ -770,89 +776,89 @@
                 },
                 "content": [
                   {
-                    "encrypted_content": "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",
-                    "page_age": "122 days ago",
-                    "title": "Azure SDK Release (May 2026) - Azure SDK Blog",
+                    "encrypted_content": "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",
+                    "page_age": "496 days ago",
+                    "title": "AI SDK 5 - Vercel",
                     "type": "web_search_result",
-                    "url": "https://devblogs.microsoft.com/azure-sdk/azure-sdk-release-may-2026/"
+                    "url": "https://vercel.com/blog/ai-sdk-5"
                   },
                   {
-                    "encrypted_content": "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",
+                    "encrypted_content": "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",
+                    "page_age": "78 days ago",
+                    "title": "AI SDK 7 is now available - Vercel",
+                    "type": "web_search_result",
+                    "url": "https://vercel.com/changelog/ai-sdk-7"
+                  },
+                  {
+                    "encrypted_content": "ErQNCioIFhgCIiQyNzc5NjY2OC03MzUxLTQwYWMtYWNjNC0wMjRhZWU4OTk1YTUSDMmveipaFMP1PLUz2BoMTHYxTvMtzCNy1/W6IjBN/5v++rH9s3byE58BMvRzVmpiNL9ob0eXYqXFsI3zpabywOa1NP3znY7uuxk/AXAqtwzI5oaW+Y2urPhZotQV5A1fI3zug4VdGteGraWCM5yahs9NegmZRtQSUQU3rgy8FxmhARO0RNTdQtrq+U3epf5bxWJfp2TdY/1bCmBfXIWDKQDbls//3hYOq5spYk9Ejll1kkXfSXeorp8+ZsiiZldOj66XK5HOe83zl5w57SOUFezQb3oI5RVZfhplJhG1b+HzhBFHJPORsARFCXdyPO49Eb4yZvXRhP2SyfVmZL0PBWItmHMxnUpHgckHK0Gwwt1s+Ek2nc+V7qGPDQ3BhlqzPa0Kwdlc1nJlebR107hHXSIVQphhNoeRItZafH5paa/pwS8Gb45kjwB5tYhN8s4Oepp6m+cqA27gumMNaxKIeBmgi1PK5S8hdds+1wvWFV2n6Ut2WpOTJa3IAb68L1sHmI6E21GL3msgpbk1NIMSfr0E8VdjkEAUigrVzPsOCUuHLjinnExcY4WOPpyBk8qpWEhsoKXNtbYayGB0sGoE2O7JJJkiuqzgNgF39jiHetSbMgwJTBdBRBYBG3u8/KWbUHexbsQZfOwvyH5IrjulGc5rwLOvVahC+/KRBjlTfLl5M8rq6AcwGHSruhmxaL9rwIN3rA08HmNMxc9i/vt4Li1Ss4wLdWq5w04y3D4f41xko/Kj85YOdPK1VsXKz9uKQNNs11dyXtwhEQep3hnHKj4i3Tb6M2NQHQg9ku2a6scVJfqJAvMSftQGmAiWEuOHF8WGmKB8RGbOt7TJdCg+bBHqCD8bBYRnGdawXPSEsqNArQ1ofQ6olTPqe4NHBF7p7KnE8m85EWezdEsd/drQS9JzuXsagFgDQju53JaMOmgwUxehUPzRjgNjJBQp1P+5whHyPP+ydTPld4UwIAs65kVd3SYwmcsHviwdE3Mi3lFsi74j/ImDVASpYA9pBLZ9Kuph7jNCQfTms/tb+sq+vqNygVxUGakXsk9+9jMWpaVfcdAaFXufzu/40Xn75tiofCK+oMuY/wA3/zNXByrx5nmCWBFxknmgKLnRhmUVXv00qR+x6peStomP7S4H0+C9RY+/+dYokqkiheXgGR8X3+6LdI5ZicGmc6IKzgY0JWrzmaaRjaFv5eKPfwe0MPR7p8MfiF9kHbpR2XolFh7WX3U9+n9+HduFWW4YXCRaVMVQIXzg20md/sgcBkiJFHKTtqpZfIYBti2abZosWaQ+VRcqIg3bTdr8Z9/a7Lisv6WYleC0Fzs00QGWjI89sJxj+OsGYqj1uxImrFfC4VrJ55RI56bT5JS7rdO0PInIczk+5kLFg+ZXiQQMw0f4IjK88RBTEXxsyYamRvF/30SxuzWBaqq7yzEWi7igFEaf6oKGng3cfPrCnwSFFdY/epJ8ZJXO62zrx/M2tZZECZ3HNdWdwoZ2rkG7UuBTjy35cbIHeIIAaxZDGOSTulbEIKP62GsxCmhk5h5wpFWfZFDn0Cmtk3XRYfow+5OglU4Bf69KfvoaA64AS9X3gmOe0EfREMtHzl1rTFidYngXyCxJeXLe0gbBowfZygeW14bDjBRzDoE0BiXVoGtnX7kFybITrYPa/5Y11qVJjO3YlzsCX8iJXrY2F3dX9jJbVBrSvUagu4cQzC1tBADKeOeQ38dapu2TB2hYwbJ0acA5i1fA1h/PmiNfkne2lxYeuTaRId+M6nT3krptLJ/dCS3LTxKMuugdb3/8dXmzza7ezB4ORf/cwoz/rZTN1ChCI1745ybMSUvdTzecWsCFYT1eZpPVvNPPyGTQiSEfY9PFx12nk18RhWFzfIe/Zk6RpLh4iFre6YUylYpRJmqhECS5xz1+EImpICpaD0XtUUM/0hosgy507LMGfr6WL4kB2dNPQ1fKHpxPu8lYhQUBddpZhTJREuJH+EWnLlyd3sKssf2bkjSY45G2wv8m4zuGlJwg3N+Uc0EOOUgfC6JyVTY5agYxXMP4QBQ+3AztTzQm7HJfRMeJ6oF/ZY/urUaPQMCldPtzzv0dxK9FWCg347WSyCHMv7T5Nk+IsZBJarXVQu5WXAq0OdxHbGoMWxCMjA/0u/t7gcboaCXHpooqQJP5I3HoPEI2V0rOPHq+pB/xRDPL7gySSigBcMtiY+qyP7qCMDCpGvrW78oaGAM=",
+                    "page_age": "628 days ago",
+                    "title": "AI SDK 4.2 - Vercel",
+                    "type": "web_search_result",
+                    "url": "https://vercel.com/blog/ai-sdk-4-2"
+                  },
+                  {
+                    "encrypted_content": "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",
                     "page_age": null,
-                    "title": "Release Notes",
+                    "title": "Xeokit",
                     "type": "web_search_result",
-                    "url": "https://sap.github.io/ai-sdk/docs/js/release-notes"
+                    "url": "https://en.wikipedia.org/wiki/Xeokit"
                   },
                   {
-                    "encrypted_content": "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",
-                    "page_age": "149 days ago",
-                    "title": "AI Agent Frameworks (2026 Update): 8 SDKs Compared + the Claude Agent SDK Primitive Reference",
+                    "encrypted_content": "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",
+                    "page_age": "5 days ago",
+                    "title": "AI SDK on X: \"AI SDK 7.1 is now available. New: harness adapters, bash and web fetch tools, typed decisions, batch processing, steering, streaming audio, code mode, tool search, async video, and more.\" / X",
                     "type": "web_search_result",
-                    "url": "https://www.morphllm.com/ai-agent-framework"
+                    "url": "https://x.com/aisdk/status/2128583464454942855"
                   },
                   {
-                    "encrypted_content": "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",
-                    "page_age": null,
-                    "title": "Aluminium OS",
-                    "type": "web_search_result",
-                    "url": "https://en.wikipedia.org/wiki/Aluminium_OS"
-                  },
-                  {
-                    "encrypted_content": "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",
-                    "page_age": null,
-                    "title": "Android 17",
-                    "type": "web_search_result",
-                    "url": "https://en.wikipedia.org/wiki/Android_17"
-                  },
-                  {
-                    "encrypted_content": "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",
+                    "encrypted_content": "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",
                     "page_age": "6 days ago",
-                    "title": "Vercel AI SDK Updates by Vercel - October 2026 - Releasebot",
+                    "title": "AI SDK 7.1 · DevFeed",
                     "type": "web_search_result",
-                    "url": "https://releasebot.io/updates/vercel/vercel-ai"
+                    "url": "https://devfeed.tech/articles/ai-sdk-7-1-169899"
                   },
                   {
-                    "encrypted_content": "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",
-                    "page_age": "120 days ago",
-                    "title": "The 9 Best AI Agent Frameworks in 2026 (We Tested Every Single One)",
+                    "encrypted_content": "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",
+                    "page_age": "4 days ago",
+                    "title": "AI SDK Batch Release: Model Auditing and Streaming Fixes Land Together - KongchangAI",
                     "type": "web_search_result",
-                    "url": "https://www.agentmail.to/blog/best-ai-agent-frameworks-2026"
+                    "url": "https://kongchang.com/en/articles/ai-sdk-batch-release-model-auditing-and-streaming-fixes-land-together"
                   },
                   {
-                    "encrypted_content": "EuwHCioIFRgCIiQyNzc5NjY2OC03MzUxLTQwYWMtYWNjNC0wMjRhZWU4OTk1YTUSDIFQZnWbN1ciKS7ZWxoMlbrfJeQe8DBYrD0NIjAt9O9bZdvDy6j3D0If3CROEIReGpV3TPL+Q49zXpyU/4GFMzYljdlxrwrniyqyj7oq7wZxk4D5w5eKLLwbw14PhtaPNmSOytUbh7setd3LxUSsL7oMkf7d2ZY4T/LPhcLAQELJuxsTV6h4CDl7sOFsuYNgO65+02s8uuBr7Fu3mywzKVm+HHEdXly3VZZ3XxlBGN7h5FAkArWLXOwyi1Y60M4BjF0WOEuPEiGjiQSBhre7MCzLX49W6fmQR7nqk6kpkkdMcUZETpAO06kwk2t69ggJQAYDDMlaf4ROZprC//SyT7Uk8gVWD2D4odkJun4iJyEW2eeSxcaNOGdfh2hxY17n2yTz2M/shiK2qYR2hkVscSivlbg4r68+b7leDy97kXTLJCtWR2nCMJoQ4WAhJ5tdVdoIdQBusloqYTfkxp6fwt5PD3zpeg6TQNpe4JMCVbvEOyI8XBiLASVba+nZeDTbpCecomRpN73IKRLt5ZocvMWETMSS/t4FHAINSuZdbIPhoG2cq1pKI7zhyF0LNEdIsnQ/nkmGKugqPgSud0K0A/hyS57QGH/vVtS8QfabcJiFM00DtR9VHrTcX4w/KkaUswkfMUnWjSDgQ3dwJN4+hX1zzaAc4e/oD2VFnw2rgBMx863RWIGS2ZcK96CZ5TTwYU1fKq+Il/9+erZKhXEN0SGmEDi/MapjIL0axfRy6z0z40wLEgIB95UoVx5MFnQkF/0RUn/+TDF/ZyKIpxYe+b+OpZn/Je6hep89MsyD6j56/W4IV0+p+p2dbSBs+poxwK1i/nD31Tq6dcjSAxWZewL0Om1acyToFG3yfaALlnflkK7RImVWcnzRP4gnXXquqRB/rc1V3/aI8V8DFrUfaefDTKnbsQCeoKfCIDou4F/MyOTQr1e2anm570Xbr5yXa40GZ4WFc7RgoAu/l4k9Sd2lh0hmoy+mO0HEje3oIg2KGwYx7MKtO2+SmaiMVGMoJxWmkH7TVBeTQr5vQnc7xO6fZMn/O9oo8hnlHf6jXVITHpfdzXp+CAM8ddxzJh5RT5Aqn7y/uHRVGvssn8ABa7ka3LW6KM+FfTMM+B/nnZaqsX+7ZIYrWXoirRPClBAByhFq3TmId6eb6CYB+F9CWlElF37t2/ru8diOHs4YMJKVFbaSnGC7YfT5R61YkHdbxRm7IV5qIvWGL59zB9asYWBKR0R4ENorQiatse30qWASfKCqrMbi4ioLg4/chRAYAw==",
-                    "page_age": "132 days ago",
-                    "title": "Vercel on X: \"AI SDK 7 is here. This release sets the foundation for agents and AI platforms in production: approvals, durability, telemetry, and more.\" / X",
+                    "encrypted_content": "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",
+                    "page_age": "4 days ago",
+                    "title": "AI SDK Batch Release: Agent Observability and Multimodal Streaming Fixes Take Center Stage - KongchangAI",
                     "type": "web_search_result",
-                    "url": "https://x.com/vercel/status/2070155382488764566"
+                    "url": "https://kongchang.com/en/articles/ai-sdk-batch-release-agent-observability-and-multimodal-streaming-fixes-take-center-stage"
                   },
                   {
-                    "encrypted_content": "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",
-                    "page_age": "7 days ago",
-                    "title": "Vercel Release Notes - October 2026 Latest Updates - Releasebot",
+                    "encrypted_content": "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",
+                    "page_age": "5 days ago",
+                    "title": "AI SDK 7.1 Released: Adding a Critical Control Layer for Long-Running Agents - KongchangAI",
                     "type": "web_search_result",
-                    "url": "https://releasebot.io/updates/vercel"
+                    "url": "https://kongchang.com/en/articles/ai-sdk-7-1-released-adding-a-critical-control-layer-for-long-running-agents"
                   }
                 ],
-                "tool_use_id": "srvtoolu_01LogZPBnWfPYU2X1ioxgB3e",
+                "tool_use_id": "srvtoolu_01To9pFfYFbCsQwC5jUPZjYE",
                 "type": "web_search_tool_result"
               },
               {
                 "citations": [
                   {
-                    "cited_text": "AI SDK 7 is here. This release sets the foundation for agents and AI platforms in production: approvals, durability, telemetry, and more.\n\n",
-                    "encrypted_index": "EpEBCioIFRgCIiQyNzc5NjY2OC03MzUxLTQwYWMtYWNjNC0wMjRhZWU4OTk1YTUSDKFA+kQ/xvvJXpD7BhoMh899/bkB83APhuEYIjBQiWnf4bvGajtBAZ1SL3g+V9UKMpssrhyEHF0frZxs8TzawPn0Yt16pi/hIV0no7oqFWimTiCoiQCk9Gxh80aUd8WJ8AZ4eRgE",
-                    "title": "Vercel on X: \"AI SDK 7 is here. This release sets the foundation for agents and AI platforms in production: approvals, durability, telemetry, and more.\" / X",
+                    "cited_text": "AI SDK 7.1 adds control and durability across 9 categories: Harnesses and tools with five new harness adapters (Cline, Cursor, fx, GitHub Copilot, and...",
+                    "encrypted_index": "Eo8BCioIFhgCIiQyNzc5NjY2OC03MzUxLTQwYWMtYWNjNC0wMjRhZWU4OTk1YTUSDP/CCS0NEc8iRo0lXRoMTb3hI3IoIVm0FvSkIjBsDct2w1LTnG/OZKAigTNIvkBJT7uD3A4L5cXVzyzlckumAXg2HNjh8ikdLQDgVjMqE1DzCqJD5CSmwO8I0gvAYP7WJXwYBA==",
+                    "title": "AI SDK 7.1 · DevFeed",
                     "type": "web_search_result_location",
-                    "url": "https://x.com/vercel/status/2070155382488764566"
+                    "url": "https://devfeed.tech/articles/ai-sdk-7-1-169899"
                   }
                 ],
-                "text": "Vercel released AI SDK 7 in June 2026, bringing production features for agents including approvals, durability, and telemetry.",
+                "text": "AI SDK 7.1 (announced Dec 3, 2026) adds five new harness adapters (Cline, Cursor, fx, GitHub Copilot, and Grok Build), mid-turn steering for Codex, and provider-independent bash and web fetch tools.",
                 "type": "text"
               }
             ],
             "diagnostics": null,
-            "id": "msg_011CgjvHiyjg61Rf5sma6GnU",
-            "model": "claude-sonnet-4-5-20250929",
+            "id": "msg_011ChrVrjB9WKs9fLCnSqAyb",
+            "model": "claude-sonnet-5-5",
             "role": "assistant",
             "stop_details": null,
             "stop_reason": "end_turn",
@@ -865,9 +871,12 @@
               },
               "cache_creation_input_tokens": 0,
               "cache_read_input_tokens": 0,
-              "inference_geo": "not_available",
-              "input_tokens": 11439,
-              "output_tokens": 93,
+              "inference_geo": "global",
+              "input_tokens": 13761,
+              "output_tokens": 178,
+              "output_tokens_details": {
+                "thinking_tokens": 0
+              },
               "server_tool_use": {
                 "web_fetch_requests": 0,
                 "web_search_requests": 1
@@ -878,31 +887,32 @@
           }
         },
         "headers": {
+          "accept-encoding": "gzip, identity",
           "anthropic-organization-id": "27796668-7351-40ac-acc4-024aee8995a5",
           "anthropic-ratelimit-input-tokens-limit": "10000000",
-          "anthropic-ratelimit-input-tokens-remaining": "9991000",
-          "anthropic-ratelimit-input-tokens-reset": "2026-11-05T14:13:41Z",
+          "anthropic-ratelimit-input-tokens-remaining": "9989000",
+          "anthropic-ratelimit-input-tokens-reset": "2026-12-09T16:51:55Z",
           "anthropic-ratelimit-output-tokens-limit": "2000000",
           "anthropic-ratelimit-output-tokens-remaining": "2000000",
-          "anthropic-ratelimit-output-tokens-reset": "2026-11-05T14:13:42Z",
-          "anthropic-ratelimit-requests-limit": "20000",
-          "anthropic-ratelimit-requests-remaining": "19999",
-          "anthropic-ratelimit-requests-reset": "2026-11-05T14:13:38Z",
+          "anthropic-ratelimit-output-tokens-reset": "2026-12-09T16:51:55Z",
+          "anthropic-ratelimit-requests-limit": "45000",
+          "anthropic-ratelimit-requests-remaining": "44999",
+          "anthropic-ratelimit-requests-reset": "2026-12-09T16:51:53Z",
           "anthropic-ratelimit-tokens-limit": "12000000",
-          "anthropic-ratelimit-tokens-remaining": "11991000",
-          "anthropic-ratelimit-tokens-reset": "2026-11-05T14:13:41Z",
+          "anthropic-ratelimit-tokens-remaining": "11989000",
+          "anthropic-ratelimit-tokens-reset": "2026-12-09T16:51:55Z",
           "anthropic-workspace-id": "wrkspc_01J8hau4yJ2SKvtbeP9drm9A",
           "cf-cache-status": "DYNAMIC",
-          "cf-ray": "a55c75d3bc8fd127-CDG",
+          "cf-ray": "a675845fef4e3fda-AMS",
           "content-encoding": "gzip",
           "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
           "content-type": "application/json",
-          "date": "Thu, 05 Nov 2026 14:13:42 GMT",
-          "request-id": "req_011CgjvHicQaWc7PB4BhrtaD",
+          "date": "Wed, 09 Dec 2026 16:51:55 GMT",
+          "request-id": "req_011ChrVrj3D3Tzw3LDVF28s2",
           "server": "cloudflare",
-          "server-timing": "x-originResponse;dur=3868",
+          "server-timing": "x-originResponse;dur=2583",
           "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
-          "traceresponse": "00-566c975e30f31219f1eab3c8ec672c48-74b5951d791a2353-01",
+          "traceresponse": "00-0b089bc88ab7a338d05e45679d13ea11-b4a1fbb7f1d8271a-01",
           "vary": "Accept-Encoding",
           "x-robots-tag": "none"
         },
@@ -911,9 +921,9 @@
     },
     {
       "callIndex": 9,
-      "id": "d1cf2a277f53bccb",
+      "id": "06582aee8a0a8a0b",
       "matchKey": "POST api.anthropic.com/v1/messages",
-      "recordedAt": "2026-11-05T14:13:43.905Z",
+      "recordedAt": "2026-12-09T16:51:58.805Z",
       "request": {
         "body": {
           "kind": "json",
@@ -921,15 +931,15 @@
             "max_tokens": 2048,
             "messages": [
               {
-                "content": "What is 2+2? Reply with the number only.",
+                "content": "What is the remainder when 37^123 is divided by 101? Verify your calculation and reply with the number only.",
                 "role": "user"
               }
             ],
-            "model": "claude-sonnet-4-5-20250929",
+            "model": "claude-sonnet-5-5",
             "stream": true,
             "thinking": {
-              "budget_tokens": 1024,
-              "type": "enabled"
+              "display": "summarized",
+              "type": "adaptive"
             }
           }
         },
@@ -940,56 +950,91 @@
       "response": {
         "body": {
           "chunks": [
-            "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-4-5-20250929\",\"id\":\"msg_011CgjvJ2Vw9Fk1JwGjMA6Ho\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":49,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":5,\"service_tier\":\"standard\",\"inference_geo\":\"not_available\",\"speed\":\"standard\"},\"diagnostics\":null}}",
+            "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-sonnet-5-5\",\"id\":\"msg_011ChrVrvv5yMxAbEF4U1Vyr\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":42,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":4,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}}",
             "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}}",
             "event: ping\ndata: {\"type\":\"ping\"}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"The user is asking for\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" a\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" simple arithmetic\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" problem: 2+2. The\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" answer is 4.\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" They\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" want me to reply with the number only\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\",\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" so I should just say\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" \\\"4\\\".\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"Eq0DCroBCBMYAipA6N3S3G+t6K5X8M5/wt5eL1Vqox4wiFDYVPUIaZlsupeRAfhaoEDKYua+nOi0xc1jEGSs0J74F/pWF+o9pgZCIjIaY2xhdWRlLXNvbm5ldC00LTUtMjAyNTA5Mjk4AEIIdGhpbmtpbmdaJDI3Nzk2NjY4LTczNTEtNDBhYy1hY2M0LTAyNGFlZTg5OTVhNZoBHAoaY2xhdWRlLXNvbm5ldC00LTUtMjAyNTA5MjmoAZeestcGEgzBXuE+2ya4eu3btfEaDAo1ta19rL8/V4KXRSIwMGICDAtvIE1v7AoppfD7UinzrQ+nuXEDeH/VPZtmsTkKQbhHf6Hk94Tcpug7NUZBKp8BdYrc82/JxLMdgfNV0VAckdDkPu7LPX07XK9YrtJf26anr9jGe279EV2oSJJDAUYIy/Y9TuFIZbxs3SD9abyjCNGciRl/Qt7YO87EygtjVneluJeK8RJ8yzy6FXlGn6o4O3TVtNtGiNHXph2D1CKw+M2RKjhE5Nl0JiCvDpVggQSXgmuqmW6GFpTRxtgJfsgfP9ISmehoXft4IDRCImeaGAE=\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"I'm re\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ducing the\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" exponent \"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"123 mod\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ulo the\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" group\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" order to get\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" 23\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\", then working out 37^23\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" mod 101 by rep\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"eated squaring:\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" 37²\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" is 56, 37\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"⁴ is 5, \"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"37⁸ is 25\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\", and 37¹\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"⁶ is 19.\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\\n\\n\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"I'm mult\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"iplying 56 by \"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"37 to contin\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ue the ex\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ponent\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" ch\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ain. Then I'\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"m reducing that product\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" mod 101 step\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" by step, which com\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"es out to 92 \"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"as the final\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" answer.\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" I'm also\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" double\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"-checking the int\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ermediate pow\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ers,\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" conf\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"irming 37\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"⁴ is 5 and\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" that 23 equ\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"als 16 \"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"+ 4 + 2 \"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"+ 1.\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\\n\\n\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"CAQSyAgKEAgUGAI4AUIIdGhpbmtpbmcSDADkZLxaCQdNHmskVRoM4J+Lj6Zr8M+C83W1IjCe0L4TjL/35VlevWfjukWhViNZdVeAeTScK9Ctloh2C9B9gubA8uXVoPlnXDLgieMq5Qd+3rJJp+DIw8xGevIDk5RZUIX//bHFsfze9gBmMXTZ7pkyZoWUa1uCQXs/8sBa568FGqH+InsdeAh9TN/9oEUps3Phw99ZAvD+iI0RYevOUd8/yuwwWirZFlpsBJEwSupF642AC7hkadpqybl8ye1d9AnbTSgfqdyZYUZ5nT2N6MxHFmaDyVJIgXhvj+1B3B5vOCKLZAyvQ44vUCu92daCkrsZurbT2ycJb2cwC1PV/ObKwlL4hpVEprcOkQqsTYHBO6O+HVNf5e3qePWEWV25KRObNidJ2ilUkBA7xgqrJ9OLwurktj0jdwviilBCUdfsNE5CSCV3hfwmkEHdPis6WdH/tZZf/sI5xLTlXIQSVKdAEMTA0H3LAMq2+7Nu0kmnb+ZeXZ6TsZRELMQQLMPfgHDw6QrmXMDz2c7ZBtACffJpIY04cyZWi1nwQcRLn6zf62G7FwF8MJ5s/FpreFnC25NGP7q27Xm1n/6+tMatMQpQg/oaztjj+X9Rv2cl/PstchmfpNAXNQQjUl4iLnxucYT3+pwIxjDPZoYnbYPTz/htCj3ZSu702/pfQLG+p5OwDh9BtLBi5Bq5ANBqVm94qZMufuy75Aqb8W/C01Zo1IKYF2VEnC7wFNMXL3SeNz7knPaL7kE5vlzXaqXIh7z100LmkuvNPsFFiepbmV6KdLQVS5B09f978MeDLNS5AFmlHXk/SOTy5mpBPEWPh8imQFMCLCowL35WbCMdUDBYLJyN8twzDWoW/cDZXcLoqrXEGs1jYUXvIfSnqIKcaceYxaizda6TuUvKJM3cPb07DS0zLCuXBd9W7GAxA0zUSP8hFHcp5qPfb+1a/eEsI0mY49wR62QZOwteBhzhhHcbtYzbksPpS0/2j0SAW7TxUB9+d4NRx0EWynWf+Bkzb358LLxICDzTt/qUgM8ngsmyceTjBKLUTGo6tVqurbOcGGM8HY8l9thVui498mzmTsbRBmC1PxU+9xWhwsSAhAxkV6B6BYIwflUooZiQTBIBJrWFK9/OaVk8BKiLZy3eimtiSAXYlQO/pIBqBTYgMMMwL86x/4e8Rh/7R1/TYktK+uu0CDYd80vggun4MQXdLupf6WqLj2MUDfBFp/gUQ9NIxbTXuagY9SmWP2iELfcg3YR3VU+M0+u5gaTVvvapkj/zx6r+p/p39nk3eESFMoNW6TjevSYmR1JgP4HNoDPycrWdfZerNsJl7WlYQHT+JkP3VgmQuXsyNi3kXPkNxdIzuBMoXe3SVGMc2yp4820bdpLs44q5blPBg7r2aPDhWyUWSMqD1L+MaAOhAgpC1QzVLTgoH49iGAE=\"}}",
             "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}",
             "event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}",
-            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"4\"}}",
+            "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"**92**\"}}",
             "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}",
-            "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":49,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":51,\"output_tokens_details\":{\"thinking_tokens\":45}}}",
+            "event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":42,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":292,\"output_tokens_details\":{\"thinking_tokens\":287}}}",
             "event: message_stop\ndata: {\"type\":\"message_stop\"}"
           ],
           "kind": "sse"
         },
         "headers": {
+          "accept-encoding": "gzip, identity",
           "anthropic-organization-id": "27796668-7351-40ac-acc4-024aee8995a5",
           "anthropic-ratelimit-input-tokens-limit": "10000000",
           "anthropic-ratelimit-input-tokens-remaining": "10000000",
-          "anthropic-ratelimit-input-tokens-reset": "2026-11-05T14:13:42Z",
+          "anthropic-ratelimit-input-tokens-reset": "2026-12-09T16:51:55Z",
           "anthropic-ratelimit-output-tokens-limit": "2000000",
           "anthropic-ratelimit-output-tokens-remaining": "2000000",
-          "anthropic-ratelimit-output-tokens-reset": "2026-11-05T14:13:42Z",
-          "anthropic-ratelimit-requests-limit": "20000",
-          "anthropic-ratelimit-requests-remaining": "19999",
-          "anthropic-ratelimit-requests-reset": "2026-11-05T14:13:42Z",
+          "anthropic-ratelimit-output-tokens-reset": "2026-12-09T16:51:55Z",
+          "anthropic-ratelimit-requests-limit": "45000",
+          "anthropic-ratelimit-requests-remaining": "44999",
+          "anthropic-ratelimit-requests-reset": "2026-12-09T16:51:55Z",
           "anthropic-ratelimit-tokens-limit": "12000000",
           "anthropic-ratelimit-tokens-remaining": "12000000",
-          "anthropic-ratelimit-tokens-reset": "2026-11-05T14:13:42Z",
+          "anthropic-ratelimit-tokens-reset": "2026-12-09T16:51:55Z",
           "anthropic-workspace-id": "wrkspc_01J8hau4yJ2SKvtbeP9drm9A",
           "cache-control": "no-cache",
           "cf-cache-status": "DYNAMIC",
-          "cf-ray": "a55c75ed7ae8d127-CDG",
+          "cf-ray": "a6758470fce33fda-AMS",
           "content-encoding": "gzip",
           "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
           "content-type": "text/event-stream; charset=utf-8",
-          "date": "Thu, 05 Nov 2026 14:13:43 GMT",
-          "request-id": "req_011CgjvJ2B6g1hcpV6PLCayQ",
+          "date": "Wed, 09 Dec 2026 16:51:56 GMT",
+          "request-id": "req_011ChrVrvkAa9xWQNsJtMXSW",
           "server": "cloudflare",
-          "server-timing": "x-originResponse;dur=131",
+          "server-timing": "x-originResponse;dur=95",
           "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
-          "traceresponse": "00-9477b2b4bcd87ebae35177491ec39364-e3d57b3a36776664-01",
+          "traceresponse": "00-bd9852f9f1cbd2f9318852ef42a964f6-67c5670e8bddb456-01",
           "vary": "Accept-Encoding",
           "x-robots-tag": "none"
         },

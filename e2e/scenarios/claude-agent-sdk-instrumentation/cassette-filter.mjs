@@ -14,7 +14,12 @@ export const filter = [
       // bodies contain volatile Claude system data, so match them by order.
       const body = req.body?.kind === "json" ? req.body.value : undefined;
       let requestClass =
-        body && typeof body === "object" && "output_config" in body
+        body &&
+        typeof body === "object" &&
+        "output_config" in body &&
+        body.output_config &&
+        typeof body.output_config === "object" &&
+        "format" in body.output_config
           ? "title"
           : "model";
       // The background echo subagent can call the model while its parent is

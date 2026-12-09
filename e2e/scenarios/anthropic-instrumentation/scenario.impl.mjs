@@ -219,11 +219,10 @@ async function runAnthropicInstrumentationScenario(
           "server-tool-use",
           async () => {
             await client.messages.create({
-              model: "claude-sonnet-4-5-20250929",
+              model: "claude-sonnet-5-5",
               max_tokens: 256,
-              ...samplingParams,
+              thinking: { type: "between_tools" },
               tools: [WEB_SEARCH_SERVER_TOOL],
-              tool_choice: { type: "tool", name: WEB_SEARCH_SERVER_TOOL.name },
               messages: [
                 {
                   role: "user",
@@ -242,18 +241,15 @@ async function runAnthropicInstrumentationScenario(
           "stream-thinking",
           async () => {
             const stream = await client.messages.create({
-              model: "claude-sonnet-4-5-20250929",
+              model: "claude-sonnet-5-5",
               max_tokens: 2048,
-              ...(supportsTemperature ? { temperature: 1 } : {}),
-              thinking: {
-                type: "enabled",
-                budget_tokens: 1024,
-              },
+              thinking: { type: "adaptive", display: "summarized" },
               stream: true,
               messages: [
                 {
                   role: "user",
-                  content: "What is 2+2? Reply with the number only.",
+                  content:
+                    "What is the remainder when 37^123 is divided by 101? Verify your calculation and reply with the number only.",
                 },
               ],
             });

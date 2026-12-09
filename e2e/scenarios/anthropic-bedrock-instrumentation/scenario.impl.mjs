@@ -9,7 +9,7 @@ export const ROOT_NAME = "anthropic-bedrock-instrumentation-root";
 export const SCENARIO_NAME = "anthropic-bedrock-instrumentation";
 export const ANTHROPIC_BEDROCK_SCENARIO_TIMEOUT_MS = 180_000;
 
-const DEFAULT_MODEL = "us.anthropic.claude-sonnet-4-5-20250929-v1:0";
+const DEFAULT_MODEL = "us.anthropic.claude-sonnet-5-5";
 const DEFAULT_REGION = "us-east-1";
 
 function getAwsRegion() {
@@ -53,7 +53,6 @@ async function runAnthropicBedrockInstrumentationScenario(options) {
             max_tokens: 24,
             messages: [{ role: "user", content: "Reply with exactly OK." }],
             model,
-            temperature: 0,
           });
         },
       );
@@ -73,7 +72,6 @@ async function runAnthropicBedrockInstrumentationScenario(options) {
             ],
             model,
             stream: true,
-            temperature: 0,
           });
           await collectAsync(stream);
         },
