@@ -1,11 +1,5 @@
 # @braintrust/temporal
 
-## 3.0.0
-
-### Patch Changes
-
-- Updated dependencies: braintrust@4.1.0
-
 ## 2.0.0
 
 See the [v4 migration guide](https://github.com/braintrustdata/braintrust-sdk-javascript/blob/main/docs/migration-v3-to-v4.md) for upgrade instructions.

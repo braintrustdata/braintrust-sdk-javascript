@@ -1,6 +1,6 @@
 {
   "name": "@braintrust/temporal",
-  "version": "3.0.0",
+  "version": "2.0.0",
   "description": "SDK for integrating Braintrust with Temporal",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -44,7 +44,7 @@
     "@temporalio/common": ">=1.11.0",
     "@temporalio/worker": ">=1.11.0",
     "@temporalio/workflow": ">=1.11.0",
-    "braintrust": "workspace:^"
+    "braintrust": "workspace:^4.0.0"
   },
   "peerDependenciesMeta": {
     "braintrust": {
