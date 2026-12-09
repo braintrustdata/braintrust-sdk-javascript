@@ -46,6 +46,18 @@ type EvalTaskMeta = {
 type HarnessRun = {
   output?: unknown;
   session?: {
+    events?: Array<
+      | { type: "message"; role: string; content?: unknown }
+      | ({ type: "tool_call"; id: string } & ToolCallRecord)
+      | {
+          type: "tool_result";
+          toolCallId: string;
+          content?: unknown;
+          error?: unknown;
+          finishedAt?: string;
+          durationMs?: number;
+        }
+    >;
     messages?: Array<{
       role?: string;
       content?: unknown;
@@ -574,12 +586,31 @@ function isDefined<T>(value: T | undefined): value is T {
 }
 
 function firstUserMessageContent(run: HarnessRun | undefined): unknown {
+  for (const event of run?.session?.events ?? []) {
+    if (event.type === "message" && event.role === "user") return event.content;
+  }
   return run?.session?.messages?.find((message) => message.role === "user")
     ?.content;
 }
 
 function toolCallsFromRun(run: HarnessRun | undefined): ToolCallRecord[] {
   const calls: ToolCallRecord[] = [];
+  const callsById = new Map<string, ToolCallRecord>();
+  for (const event of run?.session?.events ?? []) {
+    if (event.type === "tool_call") {
+      const call: ToolCallRecord = { ...event };
+      calls.push(call);
+      callsById.set(event.id, call);
+    } else if (event.type === "tool_result") {
+      const call = callsById.get(event.toolCallId);
+      if (call) {
+        call.result = event.content;
+        call.error = event.error;
+        call.finishedAt = event.finishedAt ?? call.finishedAt;
+        call.durationMs = event.durationMs ?? call.durationMs;
+      }
+    }
+  }
   for (const message of run?.session?.messages ?? []) {
     if (Array.isArray(message.toolCalls)) {
       calls.push(...message.toolCalls);

@@ -385,6 +385,30 @@ describe("Braintrust vitest-evals reporter", () => {
         }),
         fakeTest({
           meta: {
+            harness: {
+              run: {
+                session: {
+                  events: [
+                    {
+                      type: "tool_call",
+                      id: "lookup",
+                      name: "lookupInvoice",
+                      arguments: { id: 42 },
+                    },
+                    {
+                      type: "tool_result",
+                      toolCallId: "lookup",
+                      content: { refundable: true },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+          name: "transcript tool fallback",
+        }),
+        fakeTest({
+          meta: {
             eval: {
               avgScore: 1,
               toolCalls: [
@@ -430,6 +454,13 @@ describe("Braintrust vitest-evals reporter", () => {
       Date.parse("2026-01-01T00:00:00.200Z") / 1000 + 0.012,
       6,
     );
+    expect(
+      rows.find((row) => row.span_attributes?.tool_call_id === "lookup"),
+    ).toMatchObject({
+      input: { id: 42 },
+      output: { refundable: true },
+      span_attributes: { name: "lookupInvoice", type: "tool" },
+    });
     expect(evalToolSpan).toMatchObject({
       input: { id: "legacy" },
       output: { ok: true },
