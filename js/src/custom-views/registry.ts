@@ -46,6 +46,11 @@ type CustomViewUpdateResult = {
   transactionId: string | null;
 };
 
+type CustomViewViewer = {
+  id: string;
+  name: string | null;
+};
+
 type CustomViewSpanUpdate<
   TMetadata extends Record<string, unknown> = Record<string, unknown>,
 > = {
@@ -84,6 +89,12 @@ type TraceViewProps<
 > = {
   trace: TraceViewTrace<TInput, TOutput, TExpected, TMetadata>;
   span: TraceViewSpan<TInput, TOutput, TExpected, TMetadata>;
+  viewer?: CustomViewViewer | null;
+  review?: (review: {
+    target?: CustomViewUpdateTarget;
+    metadata?: Partial<TMetadata> & Record<string, unknown>;
+    scores?: Record<string, number | null>;
+  }) => Promise<CustomViewUpdateResult>;
   selectSpan?: (spanId: string) => void;
   update?: (field: string, value: unknown) => void;
 };
@@ -103,6 +114,11 @@ type DatasetViewProps<
     expected?: TExpected;
     metadata?: Partial<TMetadata> & Record<string, unknown>;
     tags?: string[] | null;
+  }) => Promise<CustomViewUpdateResult>;
+  viewer?: CustomViewViewer | null;
+  review?: (review: {
+    metadata?: Partial<TMetadata> & Record<string, unknown>;
+    expected?: TExpected;
   }) => Promise<CustomViewUpdateResult>;
 };
 
