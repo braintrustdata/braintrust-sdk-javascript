@@ -88,7 +88,9 @@ interface CassetteContext {
   // Per-run mutable state (reset on each start)
   candidates: MatchCandidate[];
   callCounts: Map<string, number>;
-  newEntries: CassetteEntryDraft[];
+  // A slot stays undefined while its WebSocket session is open, and when the
+  // session fails before it has a response.
+  newEntries: Array<CassetteEntryDraft | undefined>;
   misses: CassetteMissError[];
 }
 
@@ -310,7 +312,7 @@ function pushStreamingEntry(
       : { kind: "empty" },
   };
 
-  pushRecordEntry(ctx, recorded, captured);
+  reserveRecordEntry(ctx, recorded)(captured);
   return captured;
 }
 
@@ -407,38 +409,44 @@ async function handleRecord(
     ctx.threshold,
   );
 
-  pushRecordEntry(ctx, recorded, captured);
+  reserveRecordEntry(ctx, recorded)(captured);
   return buildResponse(captured, {
     store: ctx.store,
     name: ctx.name,
   });
 }
 
-function pushRecordEntry(
+/**
+ * Reserve the next cassette entry for `recorded` and return a function that
+ * fills it with the response. WebSocket sessions reserve their entry at the
+ * upgrade, so overlapping sessions keep the order in which they opened, which
+ * is the order that replay matches them in.
+ */
+function reserveRecordEntry(
   ctx: CassetteContext,
   recorded: RecordedRequestOrDraft,
-  captured: RecordedResponseOrDraft,
-): RecordedResponseOrDraft {
+): (captured: RecordedResponseOrDraft) => void {
   const filtered = asNormalized(applyFilters(recorded, ctx.filters));
   const matchKey = filtered.matchKey;
   const callIndex = bumpCallCount(ctx, matchKey);
+  const id = makeEntryId(matchKey, callIndex, filtered.body);
+  const recordedAt = new Date().toISOString();
+  const request = applyRequestRedaction(recorded, ctx.redact);
+  const slot = ctx.newEntries.push(undefined) - 1;
 
-  const redactedRequest = applyRequestRedaction(recorded, ctx.redact);
-  const redactedResponse = applyResponseRedaction(
-    captured,
-    ctx.redact,
-  ) as RecordedResponseOrDraft;
-
-  ctx.newEntries.push({
-    id: makeEntryId(filtered.matchKey, callIndex, filtered.body),
-    matchKey,
-    callIndex,
-    recordedAt: new Date().toISOString(),
-    request: redactedRequest,
-    response: redactedResponse,
-  });
-
-  return redactedResponse;
+  return (captured) => {
+    ctx.newEntries[slot] = {
+      id,
+      matchKey,
+      callIndex,
+      recordedAt,
+      request,
+      response: applyResponseRedaction(
+        captured,
+        ctx.redact,
+      ) as RecordedResponseOrDraft,
+    };
+  };
 }
 
 // ---- Per-run state helpers -----------------------------------------------
@@ -465,7 +473,9 @@ async function loadCandidates(ctx: CassetteContext): Promise<void> {
 async function persistIfRecord(ctx: CassetteContext): Promise<void> {
   if (ctx.mode !== "record") return;
   const flushedEntries = await Promise.all(
-    ctx.newEntries.map((e) => flushEntry(e, ctx.store, ctx.name)),
+    ctx.newEntries
+      .filter((e) => e !== undefined)
+      .map((e) => flushEntry(e, ctx.store, ctx.name)),
   );
   // Preserve the original createdAt when re-recording an existing cassette.
   let createdAt = new Date().toISOString();
@@ -760,6 +770,8 @@ export function createCassetteServer(
       return;
     }
 
+    const record =
+      ctx.mode === "record" ? reserveRecordEntry(ctx, recorded) : undefined;
     const response = await proxyWebSocket(
       req,
       socket,
@@ -767,7 +779,7 @@ export function createCassetteServer(
       recorded.url,
       sockets,
     );
-    if (ctx.mode === "record") pushRecordEntry(ctx, recorded, response);
+    record?.(response);
   }
 
   function track(work: Promise<void>): void {

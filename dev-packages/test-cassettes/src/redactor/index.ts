@@ -192,6 +192,10 @@ function applyResponseRedactionConfig(
             ? { from: message.from, text: redactText(message.text, config) }
             : message,
         ),
+        close: {
+          ...result.websocket.close,
+          reason: redactText(result.websocket.close.reason, config),
+        },
       },
     };
   }

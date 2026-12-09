@@ -107,7 +107,8 @@ function interactiveUpstream(wss: WebSocketServer) {
     socket.on("message", (data, isBinary) => {
       const text = data.toString();
       if (isBinary) socket.send(Buffer.from([4, 5, 6]), { binary: true });
-      else if (text === "bye") socket.close(4000, "done");
+      else if (text === "bye")
+        socket.close(4000, "done Bearer upstream-secret");
       else socket.send(`echo ${text} Bearer upstream-secret`);
     });
   });
@@ -131,7 +132,7 @@ test("records an interactive WebSocket session and replays it in order", async (
       Buffer.from([4, 5, 6]),
     ],
     code: 4000,
-    reason: "done",
+    reason: "done Bearer upstream-secret",
   });
 
   const saved = await readFile(
@@ -161,7 +162,7 @@ test("records an interactive WebSocket session and replays it in order", async (
               { from: "server", base64: "BAUG" },
               { from: "client", text: "bye" },
             ],
-            close: { from: "server", code: 4000, reason: "done" },
+            close: { from: "server", code: 4000, reason: "done [REDACTED]" },
           },
         },
       },
@@ -182,6 +183,7 @@ test("records an interactive WebSocket session and replays it in order", async (
       "echo first [REDACTED]",
       Buffer.from([4, 5, 6]),
     ],
+    reason: "done [REDACTED]",
   });
 });
 
@@ -311,4 +313,32 @@ test("reports client messages that differ from the recording after redaction", a
   ).rejects.toThrow(
     "received client message 2 that differs from the recording",
   );
+  await expect(session("replay", ["Bearer replay-secret"])).rejects.toThrow(
+    "closed after 1 of 2 recorded client messages",
+  );
+});
+
+test("replays overlapping WebSocket sessions in the order they opened", async () => {
+  const upstreamOrigin = await startUpstream((wss) => {
+    let connections = 0;
+    wss.on("connection", (socket) => {
+      connections += 1;
+      socket.send(`session ${connections}`);
+    });
+  });
+  const options = await cassetteOptions(upstreamOrigin);
+  for (const mode of ["record", "replay"] as const) {
+    const cassette = createCassetteServer({ ...options, mode });
+    await cassette.start();
+    const first = await connect(`${cassette.url}/provider/session`);
+    expect(await nextMessage(first)).toBe("session 1");
+    const second = await connect(`${cassette.url}/provider/session`);
+    expect(await nextMessage(second)).toBe("session 2");
+    // The second session closes first.
+    second.close();
+    await closeEvent(second);
+    first.close();
+    await closeEvent(first);
+    await cassette.stop();
+  }
 });

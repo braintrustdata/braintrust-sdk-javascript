@@ -152,7 +152,8 @@ export function proxyWebSocket(
  * before it during recording, so interactive protocols keep their order.
  * Client messages are compared with the recording after `normalize`.
  * `onMiss` fires once, for the first client message that differs from the
- * recording or that the recording does not have.
+ * recording or that the recording does not have, or for a client that closes
+ * before it sent every recorded client message.
  */
 export function replayWebSocket(
   req: IncomingMessage,
@@ -204,6 +205,12 @@ export function replayWebSocket(
       });
       client.on("error", () => {});
       client.once("close", () => {
+        if (!missed && received < expected.length) {
+          missed = true;
+          onMiss(
+            `closed after ${received} of ${expected.length} recorded client messages`,
+          );
+        }
         clientClosed = true;
         sessions.delete(client);
         wake();
