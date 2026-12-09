@@ -5,7 +5,7 @@
 // id / 8-byte span id) which can be propagated via W3C Trace Context. Setting
 // BRAINTRUST_LEGACY_IDS opts back into the legacy UUID-based IDs.
 
-import { v4 as uuidv4, v7 as uuidv7 } from "uuid";
+import { v4 as uuidv4 } from "uuid";
 import { debugLogger } from "./debug-logger";
 import iso from "#braintrust-platform";
 
@@ -59,10 +59,28 @@ function generateHexId(bytes: number): string {
 }
 
 /**
+ * Generate a 32-hex-char trace id that sorts by creation time and matches the
+ * other Braintrust SDKs. The high 64 bits are a 48-bit Unix millisecond
+ * timestamp, the version nibble 7, the marker bits `10` and 10 random bits, so
+ * the id matches `^[0-9a-f]{12}7[89ab]`. The low 64 bits are fully random and
+ * omit the UUID variant bits, because OpenTelemetry ratio samplers read them as
+ * uniformly random.
+ */
+function generateTimeOrderedTraceId(): string {
+  const markerAndRandomA = 0x800 | Math.floor(Math.random() * 0x400);
+  return (
+    Date.now().toString(16).padStart(12, "0") +
+    "7" +
+    markerAndRandomA.toString(16) +
+    generateHexId(8)
+  );
+}
+
+/**
  * ID generator that produces OpenTelemetry-compatible hex IDs.
  *
- * Span IDs are 8 random bytes (16 hex chars) and trace IDs are UUIDv7 bytes
- * (32 hex chars, no dashes), matching the W3C Trace Context / OpenTelemetry
+ * Span IDs are 8 random bytes (16 hex chars) and trace IDs are time-ordered
+ * 16-byte ids (32 hex chars), matching the W3C Trace Context / OpenTelemetry
  * shape while sorting by creation time. Trace ids are distinct from span ids
  * (root_span_id is a separate trace id, not the root span's id), so
  * `shareRootSpanId()` returns false.
@@ -74,7 +92,7 @@ export class OTELIDGenerator extends IDGenerator {
   }
 
   getTraceId(): string {
-    return uuidv7().replace(/-/g, "");
+    return generateTimeOrderedTraceId();
   }
 
   shareRootSpanId(): boolean {
