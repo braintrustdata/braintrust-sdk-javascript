@@ -59,12 +59,31 @@ function generateHexId(bytes: number): string {
 }
 
 /**
+ * Generate a 32-hex-char trace id that sorts by creation time and matches the
+ * other Braintrust SDKs. The high 64 bits are a 48-bit Unix millisecond
+ * timestamp, the version nibble 7, the marker bits `10` and 10 random bits, so
+ * the id matches `^[0-9a-f]{12}7[89ab]`. The low 64 bits are fully random and
+ * omit the UUID variant bits, because OpenTelemetry ratio samplers read them as
+ * uniformly random.
+ */
+function generateTimeOrderedTraceId(): string {
+  const markerAndRandomA = 0x800 | Math.floor(Math.random() * 0x400);
+  return (
+    Date.now().toString(16).padStart(12, "0") +
+    "7" +
+    markerAndRandomA.toString(16) +
+    generateHexId(8)
+  );
+}
+
+/**
  * ID generator that produces OpenTelemetry-compatible hex IDs.
  *
- * Span IDs are 8 random bytes (16 hex chars) and trace IDs are 16 random bytes
- * (32 hex chars), matching the W3C Trace Context / OpenTelemetry shape. Trace
- * ids are distinct from span ids (root_span_id is a separate trace id, not the
- * root span's id), so `shareRootSpanId()` returns false.
+ * Span IDs are 8 random bytes (16 hex chars) and trace IDs are time-ordered
+ * 16-byte ids (32 hex chars), matching the W3C Trace Context / OpenTelemetry
+ * shape while sorting by creation time. Trace ids are distinct from span ids
+ * (root_span_id is a separate trace id, not the root span's id), so
+ * `shareRootSpanId()` returns false.
  */
 export class OTELIDGenerator extends IDGenerator {
   getSpanId(): string {
@@ -73,8 +92,7 @@ export class OTELIDGenerator extends IDGenerator {
   }
 
   getTraceId(): string {
-    // Generate 16 random bytes and convert to hex (32 characters)
-    return generateHexId(16);
+    return generateTimeOrderedTraceId();
   }
 
   shareRootSpanId(): boolean {
