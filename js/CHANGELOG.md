@@ -1,5 +1,32 @@
 # braintrust
 
+## 4.1.0
+
+### Minor Changes
+
+- feat(ai-sdk): Trace extraction calls (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2883)
+- feat(audio): align audio integrations with audio trace schema 3.2.0 (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2877)
+- feat: Bump support for ai sdk code mode (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2900)
+- feat: Bump support for ai sdk harness (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2906)
+- feat: Bump support for claude agent sdk (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2891)
+- feat: Bump support for cloudflare agents (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2904)
+- feat: Bump support for cloudflare ai chat (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2905)
+- feat: Bump support for livekit (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2874)
+- feat: Bump support for mistral (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2901)
+- feat(livekit): identify provider clients through adapter constructors Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2810)
+- fix(livekit): align cascade traces and audio capture with the audio schema Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2811)
+- feat(ai-sdk): Trace AI SDK 7.1 operations (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2902)
+
+### Patch Changes
+
+- fix(sdk): Correct trace metrics and release stream locks on read errors (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2903)
+- fix(sdk): Honor `onFlushError` during initialization (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2889)
+- fix(instrumentation): respect voice capture and redaction across provider calls Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2808)
+- refactor(livekit): share public event and invocation hooks Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2809)
+- fix(mcp): emit rpc.status_code instead of rpc.response.status_code Thanks @devin-ai-integration! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2892)
+- feat: Bump support for mistral (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2890)
+- fix(logger): Omit API keys from login mismatch errors Thanks @devin-ai-integration! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2907)
+
 ## 4.0.0
 
 See the [v4 migration guide](https://github.com/braintrustdata/braintrust-sdk-javascript/blob/main/docs/migration-v3-to-v4.md) for upgrade instructions.

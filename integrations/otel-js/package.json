@@ -39,7 +39,7 @@
   },
   "peerDependencies": {
     "@opentelemetry/api": "^1.9.0",
-    "braintrust": "workspace:^"
+    "braintrust": "workspace:^4.0.0"
   },
   "repository": {
     "type": "git",
