@@ -5,7 +5,7 @@
 ### Minor Changes
 
 - feat(ai-sdk): Trace extraction calls (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2883)
-- feat(audio): align audio integrations with audio trace schema 3.2.0 - LiveKit sessions report `audio.schema.version` `3.2.0`. - LiveKit realtime responses are `llm_response` task wrappers with a `livekit.llm_response` llm child that owns usage, model identity, and native usage. Their speech and tool calls link to the response, and request failures appear on both spans. - LiveKit realtime cache and reasoning usage use the canonical `prompt_cached_tokens`, `prompt_cache_creation_tokens`, and `completion_reasoning_tokens` metrics. - Deepgram transcription, ElevenLabs speech-to-text, and duration-billed OpenAI transcription record provider-reported metered duration in `metrics.usage_seconds`. (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2877)
+- feat(audio): align audio integrations with audio trace schema 3.2.0 (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2877)
 - feat: Bump support for ai sdk code mode (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2900)
 - feat: Bump support for ai sdk harness (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2906)
 - feat: Bump support for claude agent sdk (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2891)
@@ -13,18 +13,18 @@
 - feat: Bump support for cloudflare ai chat (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2905)
 - feat: Bump support for livekit (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2874)
 - feat: Bump support for mistral (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2901)
-- feat(livekit): identify provider clients through adapter constructors Observe adapter construction in automatic instrumentation and wrapLiveKit so model spans follow the client that executes each operation. Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2810)
-- fix(livekit): align cascade traces and audio capture with the audio schema Separate framework tasks from model requests, preserve per-attempt usage, scope continuous recognition to its session, and configure LiveKit and OpenAI audio capture independently with Ogg/Opus defaults. Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2811)
+- feat(livekit): identify provider clients through adapter constructors Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2810)
+- fix(livekit): align cascade traces and audio capture with the audio schema Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2811)
 - feat(ai-sdk): Trace AI SDK 7.1 operations (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2902)
 
 ### Patch Changes
 
 - fix(sdk): Correct trace metrics and release stream locks on read errors (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2903)
 - fix(sdk): Honor `onFlushError` during initialization (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2889)
-- fix(instrumentation): respect voice capture and redaction across provider calls Carry LiveKit capture and redaction settings into provider calls while preserving independent user and agent audio consent. Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2808)
-- refactor(livekit): share public event and invocation hooks Use public conversation events and shared service hooks consistently across automatic and manual LiveKit instrumentation. Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2809)
+- fix(instrumentation): respect voice capture and redaction across provider calls Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2808)
+- refactor(livekit): share public event and invocation hooks Thanks @delner! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2809)
 - fix(mcp): emit rpc.status_code instead of rpc.response.status_code Thanks @devin-ai-integration! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2892)
-- feat: Bump support for mistral Record audio and cached prompt token counts on Mistral v4 transcription spans. (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2890)
+- feat: Bump support for mistral (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2890)
 - fix(logger): Omit API keys from login mismatch errors Thanks @devin-ai-integration! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2907)
 
 ## 4.0.0
