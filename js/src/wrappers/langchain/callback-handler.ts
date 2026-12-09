@@ -660,7 +660,9 @@ function getMetricsFromResponse(
     const inputTokenDetails = isRecord(usageMetadata.input_token_details)
       ? usageMetadata.input_token_details
       : {};
-    const outputTokenDetails = usageMetadata.output_token_details;
+    const outputTokenDetails = isRecord(usageMetadata.output_token_details)
+      ? usageMetadata.output_token_details
+      : {};
     return normalizeTokenMetrics({
       total_tokens: usageMetadata.total_tokens,
       prompt_tokens: usageMetadata.input_tokens,
@@ -676,9 +678,9 @@ function getMetricsFromResponse(
       prompt_cache_creation_1h_tokens:
         inputTokenDetails.ephemeral_1h_input_tokens,
       prompt_cached_tokens: inputTokenDetails.cache_read,
-      completion_reasoning_tokens: isRecord(outputTokenDetails)
-        ? outputTokenDetails.reasoning
-        : undefined,
+      prompt_audio_tokens: inputTokenDetails.audio,
+      completion_audio_tokens: outputTokenDetails.audio,
+      completion_reasoning_tokens: outputTokenDetails.reasoning,
     });
   }
 

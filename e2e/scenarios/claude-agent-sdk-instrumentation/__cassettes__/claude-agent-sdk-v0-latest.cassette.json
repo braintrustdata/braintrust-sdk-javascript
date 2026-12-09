@@ -2,16 +2,16 @@
   "entries": [
     {
       "callIndex": 0,
-      "id": "bd2845fbebead67b",
-      "matchKey": "HEAD api.anthropic.com/",
-      "recordedAt": "2026-07-07T11:42:32.968Z",
+      "id": "7795acdb40a2aa58",
+      "matchKey": "HEAD api.anthropic.com/api/hello",
+      "recordedAt": "2026-12-04T03:08:58.736Z",
       "request": {
         "body": {
           "kind": "empty"
         },
         "headers": {},
         "method": "HEAD",
-        "url": "https://api.anthropic.com/"
+        "url": "https://api.anthropic.com/api/hello"
       },
       "response": {
         "body": {
@@ -19,16 +19,18 @@
         },
         "headers": {
           "cf-cache-status": "DYNAMIC",
-          "cf-ray": "a176961f8a4723b5-VIE",
+          "cf-ray": "a6479c127910014f-CDG",
           "connection": "close",
+          "content-length": "20",
           "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
-          "date": "Tue, 07 Jul 2026 11:42:33 GMT",
+          "content-type": "application/json",
+          "date": "Fri, 04 Dec 2026 03:08:58 GMT",
           "server": "cloudflare",
-          "vary": "Accept-Encoding",
+          "server-timing": "x-originResponse;dur=",
           "x-robots-tag": "none"
         },
-        "status": 404,
-        "statusText": "Not Found"
+        "status": 200,
+        "statusText": "OK"
       }
     },
     {
@@ -290,16 +292,16 @@
     },
     {
       "callIndex": 1,
-      "id": "7419981e8603c035",
-      "matchKey": "HEAD api.anthropic.com/",
-      "recordedAt": "2026-07-07T11:42:37.953Z",
+      "id": "a7d0025628b55df6",
+      "matchKey": "HEAD api.anthropic.com/api/hello",
+      "recordedAt": "2026-12-04T03:08:58.857Z",
       "request": {
         "body": {
           "kind": "empty"
         },
         "headers": {},
         "method": "HEAD",
-        "url": "https://api.anthropic.com/"
+        "url": "https://api.anthropic.com/api/hello"
       },
       "response": {
         "body": {
@@ -307,16 +309,18 @@
         },
         "headers": {
           "cf-cache-status": "DYNAMIC",
-          "cf-ray": "a176963eccc551d5-VIE",
+          "cf-ray": "a6479c133c837240-CDG",
           "connection": "close",
+          "content-length": "20",
           "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
-          "date": "Tue, 07 Jul 2026 11:42:37 GMT",
+          "content-type": "application/json",
+          "date": "Fri, 04 Dec 2026 03:08:58 GMT",
           "server": "cloudflare",
-          "vary": "Accept-Encoding",
+          "server-timing": "x-originResponse;dur=",
           "x-robots-tag": "none"
         },
-        "status": 404,
-        "statusText": "Not Found"
+        "status": 200,
+        "statusText": "OK"
       }
     },
     {
@@ -481,16 +485,16 @@
     },
     {
       "callIndex": 2,
-      "id": "63ac77f935bbe474",
-      "matchKey": "HEAD api.anthropic.com/",
-      "recordedAt": "2026-07-07T11:42:46.329Z",
+      "id": "aa1131dc95c87c89",
+      "matchKey": "HEAD api.anthropic.com/api/hello",
+      "recordedAt": "2026-12-04T03:08:58.977Z",
       "request": {
         "body": {
           "kind": "empty"
         },
         "headers": {},
         "method": "HEAD",
-        "url": "https://api.anthropic.com/"
+        "url": "https://api.anthropic.com/api/hello"
       },
       "response": {
         "body": {
@@ -498,16 +502,18 @@
         },
         "headers": {
           "cf-cache-status": "DYNAMIC",
-          "cf-ray": "a1769672fb325b0d-VIE",
+          "cf-ray": "a6479c13fdc8d12b-CDG",
           "connection": "close",
+          "content-length": "20",
           "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
-          "date": "Tue, 07 Jul 2026 11:42:46 GMT",
+          "content-type": "application/json",
+          "date": "Fri, 04 Dec 2026 03:08:58 GMT",
           "server": "cloudflare",
-          "vary": "Accept-Encoding",
+          "server-timing": "x-originResponse;dur=",
           "x-robots-tag": "none"
         },
-        "status": 404,
-        "statusText": "Not Found"
+        "status": 200,
+        "statusText": "OK"
       }
     },
     {
@@ -921,16 +927,16 @@
     },
     {
       "callIndex": 3,
-      "id": "63e054d7808bf4c7",
-      "matchKey": "HEAD api.anthropic.com/",
-      "recordedAt": "2026-07-07T11:42:53.693Z",
+      "id": "b1c528306dc4cbdf",
+      "matchKey": "HEAD api.anthropic.com/api/hello",
+      "recordedAt": "2026-12-04T03:08:59.122Z",
       "request": {
         "body": {
           "kind": "empty"
         },
         "headers": {},
         "method": "HEAD",
-        "url": "https://api.anthropic.com/"
+        "url": "https://api.anthropic.com/api/hello"
       },
       "response": {
         "body": {
@@ -938,16 +944,18 @@
         },
         "headers": {
           "cf-cache-status": "DYNAMIC",
-          "cf-ray": "a17696a10a285d3b-VIE",
+          "cf-ray": "a6479c14beaf6f0e-CDG",
           "connection": "close",
+          "content-length": "20",
           "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
-          "date": "Tue, 07 Jul 2026 11:42:53 GMT",
+          "content-type": "application/json",
+          "date": "Fri, 04 Dec 2026 03:08:59 GMT",
           "server": "cloudflare",
-          "vary": "Accept-Encoding",
+          "server-timing": "x-originResponse;dur=",
           "x-robots-tag": "none"
         },
-        "status": 404,
-        "statusText": "Not Found"
+        "status": 200,
+        "statusText": "OK"
       }
     },
     {
@@ -1544,16 +1552,16 @@
     },
     {
       "callIndex": 4,
-      "id": "712e0aad93d9decf",
-      "matchKey": "HEAD api.anthropic.com/",
-      "recordedAt": "2026-07-07T11:43:08.286Z",
+      "id": "dc573e872dafc16d",
+      "matchKey": "HEAD api.anthropic.com/api/hello",
+      "recordedAt": "2026-12-04T03:08:59.242Z",
       "request": {
         "body": {
           "kind": "empty"
         },
         "headers": {},
         "method": "HEAD",
-        "url": "https://api.anthropic.com/"
+        "url": "https://api.anthropic.com/api/hello"
       },
       "response": {
         "body": {
@@ -1561,16 +1569,18 @@
         },
         "headers": {
           "cf-cache-status": "DYNAMIC",
-          "cf-ray": "a17696fc5cc234c2-VIE",
+          "cf-ray": "a6479c15a912d0ac-CDG",
           "connection": "close",
+          "content-length": "20",
           "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
-          "date": "Tue, 07 Jul 2026 11:43:08 GMT",
+          "content-type": "application/json",
+          "date": "Fri, 04 Dec 2026 03:08:59 GMT",
           "server": "cloudflare",
-          "vary": "Accept-Encoding",
+          "server-timing": "x-originResponse;dur=",
           "x-robots-tag": "none"
         },
-        "status": 404,
-        "statusText": "Not Found"
+        "status": 200,
+        "statusText": "OK"
       }
     },
     {

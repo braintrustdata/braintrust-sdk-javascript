@@ -81,6 +81,7 @@ export async function runHarnessAgentScenario(HarnessAgent) {
     session = await agent.createSession({
       sandboxSession,
       sessionId: SESSION_ID,
+      sandboxSession,
       continueFrom: generateContinuationState,
     });
     await agent.continueGenerate({
@@ -119,6 +120,7 @@ export async function runHarnessAgentScenario(HarnessAgent) {
     session = await agent.createSession({
       sandboxSession,
       sessionId: SESSION_ID,
+      sandboxSession,
       continueFrom: streamContinuationState,
     });
     const continuedStream = await agent.continueStream({

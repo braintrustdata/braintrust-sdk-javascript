@@ -4666,10 +4666,14 @@ export async function login(
       varname: string,
       arg: string | undefined,
       orig: string | null,
+      { secret = false }: { secret?: boolean } = {},
     ) {
       if (!isEmpty(arg) && !isEmpty(orig) && arg !== orig) {
+        const mismatch = secret
+          ? `${varname} than original`
+          : `${varname} (${arg}) than original (${orig})`;
         throw new Error(
-          `Re-logging in with different ${varname} (${arg}) than original (${orig}). To force re-login, pass \`forceLogin: true\``,
+          `Re-logging in with different ${mismatch}. To force re-login, pass \`forceLogin: true\``,
         );
       }
     }
@@ -4680,6 +4684,7 @@ export async function login(
         ? HTTPConnection.sanitize_token(options.apiKey)
         : undefined,
       state.loginToken,
+      { secret: true },
     );
     checkUpdatedParam("orgName", options.orgName, state.orgName);
     configureFlushErrorHandler(state, options.onFlushError);

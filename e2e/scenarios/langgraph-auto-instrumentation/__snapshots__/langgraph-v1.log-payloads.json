@@ -250,9 +250,11 @@
       "tags": []
     },
     "metrics": {
+      "completion_audio_tokens": "<number>",
       "completion_reasoning_tokens": "<number>",
       "completion_tokens": "<number>",
       "end": 0,
+      "prompt_audio_tokens": "<number>",
       "prompt_cached_tokens": "<number>",
       "prompt_tokens": "<number>",
       "start": 0,

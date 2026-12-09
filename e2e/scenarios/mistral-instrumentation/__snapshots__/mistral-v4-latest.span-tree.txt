@@ -121,6 +121,8 @@ span_tree:
     │       }
     │       metrics: {
     │         "completion_tokens": 8,
+    │         "prompt_audio_tokens": 375,
+    │         "prompt_cached_tokens": 1,
     │         "prompt_tokens": 380,
     │         "tokens": 388
     │       }
@@ -175,6 +177,8 @@ span_tree:
     │       }
     │       metrics: {
     │         "completion_tokens": 8,
+    │         "prompt_audio_tokens": 375,
+    │         "prompt_cached_tokens": 1,
     │         "prompt_tokens": 380,
     │         "time_to_first_token": 0,
     │         "tokens": 388

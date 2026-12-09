@@ -468,6 +468,12 @@ function extractMetrics(
   ]);
   assignFirstMetric(metrics, "tokens", usage, ["total_tokens", "tokens"]);
 
+  assignFirstMetric(
+    metrics,
+    "completion_reasoning_tokens",
+    ownValue(usage, "output_token_details"),
+    ["reasoning"],
+  );
   const inputTokenDetails = ownValue(usage, "input_token_details");
   assignFirstMetric(metrics, "prompt_cached_tokens", inputTokenDetails, [
     "cache_read",

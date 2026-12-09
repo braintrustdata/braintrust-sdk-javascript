@@ -828,15 +828,14 @@ function createToolTracingHooks(
 
     const subAgentSpan = subAgentSpans.get(toolUseID);
     const toolSpan = activeToolSpans.get(toolUseID);
-    if (subAgentSpan) {
-      if (endedSubAgentSpans.has(toolUseID)) {
-        return {};
-      }
-
+    const response = input.tool_response as Record<string, unknown> | undefined;
+    // A background launch completes the tool call. The task finishes later.
+    if (
+      subAgentSpan &&
+      !endedSubAgentSpans.has(toolUseID) &&
+      response?.status !== "async_launched"
+    ) {
       try {
-        const response = input.tool_response as
-          | Record<string, unknown>
-          | undefined;
         const metadata: Record<string, unknown> = {
           ...subAgentDetailsToMetadata(
             subAgentDetailsByToolUseId.get(toolUseID),
@@ -861,17 +860,6 @@ function createToolTracingHooks(
         subAgentSpan.end();
         endedSubAgentSpans.add(toolUseID);
       }
-
-      if (toolSpan) {
-        try {
-          toolSpan.log({ output: input.tool_response });
-        } finally {
-          toolSpan.end();
-          activeToolSpans.delete(toolUseID);
-        }
-      }
-
-      return {};
     }
 
     if (!toolSpan) {

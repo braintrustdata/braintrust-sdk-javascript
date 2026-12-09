@@ -18,8 +18,8 @@ importers:
         specifier: npm:@ai-sdk/harness@1.0.0
         version: '@ai-sdk/harness@1.0.0(ws@8.21.1)(zod@4.4.3)'
       ai-sdk-harness-v1-latest:
-        specifier: npm:@ai-sdk/harness@1.0.202
-        version: '@ai-sdk/harness@1.0.202(ws@8.21.1)(zod@4.4.3)'
+        specifier: npm:@ai-sdk/harness@1.0.203
+        version: '@ai-sdk/harness@1.0.203(ws@8.21.1)(zod@4.4.3)'
       ai-sdk-harness-v1-steer:
         specifier: npm:@ai-sdk/harness@1.0.78
         version: '@ai-sdk/harness@1.0.78(ws@8.21.1)(zod@4.4.3)'
@@ -32,8 +32,8 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/gateway@4.0.162':
-    resolution: {integrity: sha512-sc3uGTL44wH06gV2MmfyAS0C6XCx1zQVSNsRXNkkbkztGf5exIdazxhAW0qmZLgEoDz0KP+n3PM+1O1jCCCCdA==}
+  '@ai-sdk/gateway@4.0.163':
+    resolution: {integrity: sha512-ueAF0MX1UqYHilDIXWjnNkwJBrMu8xHU7rCFGgm7zt1r1soxYETQ8HQybl+9oVQSXNSvWKZ3RgHKJFeLOPE6Qg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -57,8 +57,8 @@ packages:
       ws:
         optional: true
 
-  '@ai-sdk/harness@1.0.202':
-    resolution: {integrity: sha512-hfzlnW5JfRVpxOQ/x4XPC7d2E8hfdxbfpZ97UKbWCF6k+0BQJqpaD+nRB1qtgkumS7di63OF+RMCLHj8fROaqA==}
+  '@ai-sdk/harness@1.0.203':
+    resolution: {integrity: sha512-VFY9ehR0T3S6hfkxNROdoHt05NWb1wJAVEu7niA7F/hwS96qgV+8nlJCLTTENd1koTG8gzM2+hG85WaqnnDvAg==}
     engines: {node: '>=22'}
     peerDependencies:
       ws: ^8.21.0
@@ -129,15 +129,11 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  ai@7.1.0:
-    resolution: {integrity: sha512-eOTxGkv0zsvqbuBLIcK7kLSuVGo/adt2mLvI+H/TJD6kp0yGpKEeoK3X+Nx5CJZ149VXJ9eUO8kxgbOQsJrhGQ==}
+  ai@7.1.1:
+    resolution: {integrity: sha512-P9LEBIcPs7X8ZQLoEP2wVdOP+l3tjEVn89B91W2R3XSdSpKOXhT/+Ofe+mDOIcA/D4m8aABbmDuIOqiBtBepOA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
-
-  eventsource-parser@3.1.0:
-    resolution: {integrity: sha512-kJezFj9YFAMLeORyi7aCLxLbD5/qWMQnoMVlVPyHIll7lgRJCc3JVln9Vgl9nwQi0YkMnhdGTMNn7CkRRAptMg==}
-    engines: {node: '>=18.0.0'}
 
   eventsource-parser@3.1.1:
     resolution: {integrity: sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ==}
@@ -184,7 +180,7 @@ snapshots:
       '@vercel/oidc': 3.2.0
       zod: 4.4.3
 
-  '@ai-sdk/gateway@4.0.162(zod@4.4.3)':
+  '@ai-sdk/gateway@4.0.163(zod@4.4.3)':
     dependencies:
       '@ai-sdk/provider': 4.0.40
       '@ai-sdk/provider-utils': 5.0.88(zod@4.4.3)
@@ -228,11 +224,11 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@ai-sdk/harness@1.0.202(ws@8.21.1)(zod@4.4.3)':
+  '@ai-sdk/harness@1.0.203(ws@8.21.1)(zod@4.4.3)':
     dependencies:
       '@ai-sdk/provider': 4.0.40
       '@ai-sdk/provider-utils': 5.0.88(zod@4.4.3)
-      ai: 7.1.0(zod@4.4.3)
+      ai: 7.1.1(zod@4.4.3)
       zod: 4.4.3
     optionalDependencies:
       ws: 8.21.1
@@ -251,7 +247,7 @@ snapshots:
       '@ai-sdk/provider': 4.0.0
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
-      eventsource-parser: 3.1.0
+      eventsource-parser: 3.1.1
       zod: 3.25.76
 
   '@ai-sdk/provider-utils@5.0.0(zod@4.4.3)':
@@ -259,7 +255,7 @@ snapshots:
       '@ai-sdk/provider': 4.0.0
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
-      eventsource-parser: 3.1.0
+      eventsource-parser: 3.1.1
       zod: 4.4.3
 
   '@ai-sdk/provider-utils@5.0.28(zod@4.4.3)':
@@ -318,14 +314,12 @@ snapshots:
       '@ai-sdk/provider-utils': 5.0.28(zod@4.4.3)
       zod: 4.4.3
 
-  ai@7.1.0(zod@4.4.3):
+  ai@7.1.1(zod@4.4.3):
     dependencies:
-      '@ai-sdk/gateway': 4.0.162(zod@4.4.3)
+      '@ai-sdk/gateway': 4.0.163(zod@4.4.3)
       '@ai-sdk/provider': 4.0.40
       '@ai-sdk/provider-utils': 5.0.88(zod@4.4.3)
       zod: 4.4.3
-
-  eventsource-parser@3.1.0: {}
 
   eventsource-parser@3.1.1: {}
 

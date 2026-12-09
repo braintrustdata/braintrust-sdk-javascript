@@ -97,8 +97,10 @@ span_tree:
         │         "model": "gpt-5-nano-2025-08-07"
         │       }
         │       metrics: {
+        │         "completion_audio_tokens": 0,
         │         "completion_reasoning_tokens": 128,
         │         "completion_tokens": 141,
+        │         "prompt_audio_tokens": 0,
         │         "prompt_cached_tokens": 0,
         │         "prompt_tokens": 14,
         │         "tokens": 155

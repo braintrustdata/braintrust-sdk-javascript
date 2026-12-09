@@ -87,6 +87,22 @@ test("preserves multi-byte UTF-8 characters split across chunk boundaries", asyn
   expect(out).not.toContain("\uFFFD");
 });
 
+test("async iteration releases the reader when a read fails", async () => {
+  const error = new Error("stream read failed");
+  const stream = new BraintrustStream(
+    new ReadableStream<BraintrustStreamChunk>({
+      pull(controller) {
+        controller.error(error);
+      },
+    }),
+  );
+
+  const iterator = stream[Symbol.asyncIterator]();
+  expect(stream.toReadableStream().locked).toBe(true);
+  await expect(iterator.next()).rejects.toBe(error);
+  expect(stream.toReadableStream().locked).toBe(false);
+});
+
 test("final value passthrough with abort", async () => {
   const inputStream = new ReadableStream({
     start(controller) {},

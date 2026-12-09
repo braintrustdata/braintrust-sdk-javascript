@@ -25,6 +25,19 @@ describe("parseMetricsFromUsage", () => {
     });
   });
 
+  it.each(["input_tokens_details", "prompt_tokens_details"])(
+    "normalizes cache writes in %s and preserves an explicit creation count",
+    (key) => {
+      const usage = { [key]: { cache_write_tokens: 4 } };
+      expect(parseMetricsFromUsage(usage)).toEqual({
+        prompt_cache_creation_tokens: 4,
+      });
+      expect(
+        parseMetricsFromUsage({ prompt_cache_creation_tokens: 0, ...usage }),
+      ).toEqual({ prompt_cache_creation_tokens: 0 });
+    },
+  );
+
   describe("legacy token names", () => {
     it("should parse legacy token names (prompt_tokens, completion_tokens, total_tokens)", () => {
       const usage = {

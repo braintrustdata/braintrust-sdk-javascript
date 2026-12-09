@@ -12,7 +12,10 @@ const { invoke } = vi.hoisted(() => ({
 }));
 vi.mock("../global-instrumentation-hooks", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../global-instrumentation-hooks")>()),
-  newGlobalInvocationHook: vi.fn(() => ({ invoke })),
+  newGlobalInvocationHook: vi.fn(() => ({
+    invoke,
+    intercept: vi.fn(() => vi.fn()),
+  })),
 }));
 
 import { wrapCloudflareAIChat } from "./cloudflare-ai-chat";
@@ -72,6 +75,41 @@ describe("wrapCloudflareAIChat", () => {
       arguments: ["request-1", expect.any(Function)],
       self: agent,
     });
+  });
+
+  it("wraps queued host turns, including onChatMessage class fields", async () => {
+    const response = new Response("reply");
+    // Mirrors 0.12.4: the base constructor hands the turn host a facade that
+    // looks up onChatMessage on every call.
+    class AIChatAgent {
+      _turns: { agent: Record<string, any> };
+      constructor() {
+        this._turns = {
+          agent: {
+            self: this,
+            onChatMessage: (onFinish: unknown, options: unknown) =>
+              this.onChatMessage(onFinish, options),
+          },
+        };
+      }
+      onChatMessage(_onFinish: unknown, _options: unknown): Promise<unknown> {
+        throw new Error("override onChatMessage");
+      }
+      onChatResponse() {}
+    }
+    const wrapped = wrapCloudflareAIChat({ AIChatAgent });
+    class ChatAgent extends wrapped.AIChatAgent {
+      onChatMessage = async () => response;
+    }
+    const agent = new ChatAgent();
+    const onFinish = async () => {};
+    const options = { requestId: "queued-1" };
+    await expect(
+      agent._turns.agent.onChatMessage(onFinish, options),
+    ).resolves.toBe(response);
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke.mock.calls[0]?.[1]).toBe(agent);
+    expect(invoke.mock.calls[0]?.[2]).toEqual([onFinish, options]);
   });
 
   it("preserves errors and does not double-wrap the class", async () => {

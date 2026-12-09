@@ -2,6 +2,7 @@ import { debugLogger } from "../../debug-logger";
 import type {
   CloudflareAIChatAgent,
   CloudflareAIChatResponseResult,
+  CloudflareAIChatTurnHost,
 } from "../../vendor-sdk-types/cloudflare-ai-chat";
 import { cloudflareAIChatChannels } from "./cloudflare-ai-chat-interceptors";
 
@@ -13,7 +14,16 @@ export function instrumentCloudflareAIChatAgent(
 ): CloudflareAIChatAgent {
   try {
     const original = Reflect.get(agent, "_runExclusiveChatTurn");
-    if (typeof original !== "function" || wrappedTurnRunners.has(original)) {
+    if (typeof original !== "function") {
+      // 0.12.4+ replaced the turn runner with a queued turn host. The base
+      // constructor already handed it the `_forTurns` facade.
+      const host = agent._turns?.agent;
+      if (host) {
+        instrumentCloudflareAIChatTurnHost(host);
+      }
+      return agent;
+    }
+    if (wrappedTurnRunners.has(original)) {
       return agent;
     }
 
@@ -35,6 +45,38 @@ export function instrumentCloudflareAIChatAgent(
     debugLogger.debug("Failed to wrap @cloudflare/ai-chat turn runner:", error);
   }
   return agent;
+}
+
+/**
+ * Wraps the facade's onChatMessage instead of the agent's. The facade looks up
+ * `agent.onChatMessage` on every call, so this also covers subclasses that
+ * define it as a class field, which only exists after the base constructor.
+ */
+export function instrumentCloudflareAIChatTurnHost(
+  host: CloudflareAIChatTurnHost,
+): void {
+  try {
+    const original = host.onChatMessage;
+    if (typeof original !== "function" || wrappedTurnRunners.has(original)) {
+      return;
+    }
+
+    const wrapped = function (
+      ...args: Parameters<CloudflareAIChatTurnHost["onChatMessage"]>
+    ): Promise<unknown> {
+      return cloudflareAIChatChannels.onChatMessage.invoke(
+        original,
+        host.self,
+        args,
+        {},
+      );
+    };
+    wrappedTurnRunners.add(wrapped);
+
+    defineWrappedMethod(host, "onChatMessage", original, wrapped);
+  } catch (error) {
+    debugLogger.debug("Failed to wrap @cloudflare/ai-chat turn host:", error);
+  }
 }
 
 export function instrumentCloudflareAIChatResponseHook(

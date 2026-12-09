@@ -381,13 +381,22 @@ span_tree:
     │       │   output: {
     │       │     "agentId": "<agentId:1>",
     │       │     "agentType": "math-expert",
+    │       │     "canContinueAgent": true,
     │       │     "content": [
+    │       │       {
+    │       │         "text": "<tools-used-before-summary>mcp__calculator__calculator</tools-used-before-summary>\n",
+    │       │         "type": "text"
+    │       │       },
     │       │       {
     │       │         "text": "15 + 27 = **42**",
     │       │         "type": "text"
     │       │       }
     │       │     ],
+    │       │     "harnessNoteCount": 1,
+    │       │     "harnessSectionHash": "<span:2>",
+    │       │     "harnessTailCount": 0,
     │       │     "prompt": "Please add 15 and 27 using the calculator tool and report the result.",
+    │       │     "resolvedModel": "claude-haiku-4-5",
     │       │     "status": "completed",
     │       │     "toolStats": {
     │       │       "bashCount": 0,
@@ -398,6 +407,9 @@ span_tree:
     │       │       "readCount": 0,
     │       │       "searchCount": 0
     │       │     },
+    │       │     "toolsUsed": [
+    │       │       "mcp__calculator__calculator"
+    │       │     ],
     │       │     "totalDurationMs": 0,
     │       │     "totalTokens": 19139,
     │       │     "totalToolUseCount": 1,
@@ -408,7 +420,8 @@ span_tree:
     │       │       },
     │       │       "cache_creation_input_tokens": 125,
     │       │       "cache_read_input_tokens": 18995,
-    │       │       "inference_geo": "",
+    │       │       "fallback_credit": null,
+    │       │       "inference_geo": "not_available",
     │       │       "input_tokens": 6,
     │       │       "iterations": [
     │       │         {
@@ -424,6 +437,9 @@ span_tree:
     │       │         }
     │       │       ],
     │       │       "output_tokens": 13,
+    │       │       "output_tokens_details": {
+    │       │         "thinking_tokens": 0
+    │       │       },
     │       │       "server_tool_use": {
     │       │         "web_fetch_requests": 0,
     │       │         "web_search_requests": 0
@@ -441,23 +457,23 @@ span_tree:
     │       │   }
     │       │   └── Agent: Add 15 and 27 using calculator [task]
     │       │       input: "Please add 15 and 27 using the calculator tool and report the result."
-    │       │       output: [
-    │       │         {
-    │       │           "text": "15 + 27 = **42**",
-    │       │           "type": "text"
-    │       │         }
-    │       │       ]
+    │       │       output: {
+    │       │         "output_file": "<tmp>/claude-agent/tasks/<output-file>",
+    │       │         "summary": "15 + 27 = **42**"
+    │       │       }
     │       │       metadata: {
     │       │         "claude_agent_sdk.agent_type": "math-expert",
     │       │         "claude_agent_sdk.description": "Add 15 and 27 using calculator",
     │       │         "claude_agent_sdk.duration_ms": 0,
     │       │         "claude_agent_sdk.last_tool_name": "mcp__calculator__calculator",
-    │       │         "claude_agent_sdk.status": "completed",
+    │       │         "claude_agent_sdk.output_file": "<tmp>/claude-agent/tasks/<output-file>",
+    │       │         "claude_agent_sdk.summary": "15 + 27 = **42**",
     │       │         "claude_agent_sdk.task_id": "<claude_agent_sdk.task_id:1>",
+    │       │         "claude_agent_sdk.task_status": "completed",
     │       │         "claude_agent_sdk.task_type": "local_agent",
     │       │         "claude_agent_sdk.tool_use_count": 1,
     │       │         "claude_agent_sdk.tool_use_id": "toolu_01M5UQLWvJ6jgo9jvuaWotuW",
-    │       │         "claude_agent_sdk.total_tokens": 19004
+    │       │         "claude_agent_sdk.total_tokens": 19139
     │       │       }
     │       │       ├── anthropic.messages.create [llm]
     │       │       │   input: [
@@ -665,13 +681,22 @@ span_tree:
     │       │   output: {
     │       │     "agentId": "<agentId:1>",
     │       │     "agentType": "echo",
+    │       │     "canContinueAgent": true,
     │       │     "content": [
+    │       │       {
+    │       │         "text": "<tools-used-before-summary>Bash</tools-used-before-summary>\n",
+    │       │         "type": "text"
+    │       │       },
     │       │       {
     │       │         "text": "done",
     │       │         "type": "text"
     │       │       }
     │       │     ],
+    │       │     "harnessNoteCount": 1,
+    │       │     "harnessSectionHash": "<span:2>",
+    │       │     "harnessTailCount": 0,
     │       │     "prompt": "Run an echo command to display a greeting message.",
+    │       │     "resolvedModel": "claude-haiku-4-5",
     │       │     "status": "completed",
     │       │     "toolStats": {
     │       │       "bashCount": 1,
@@ -682,6 +707,9 @@ span_tree:
     │       │       "readCount": 0,
     │       │       "searchCount": 0
     │       │     },
+    │       │     "toolsUsed": [
+    │       │       "Bash"
+    │       │     ],
     │       │     "totalDurationMs": 0,
     │       │     "totalTokens": 6001,
     │       │     "totalToolUseCount": 1,
@@ -692,7 +720,8 @@ span_tree:
     │       │       },
     │       │       "cache_creation_input_tokens": 84,
     │       │       "cache_read_input_tokens": 5907,
-    │       │       "inference_geo": "",
+    │       │       "fallback_credit": null,
+    │       │       "inference_geo": "not_available",
     │       │       "input_tokens": 6,
     │       │       "iterations": [
     │       │         {
@@ -708,6 +737,9 @@ span_tree:
     │       │         }
     │       │       ],
     │       │       "output_tokens": 4,
+    │       │       "output_tokens_details": {
+    │       │         "thinking_tokens": 0
+    │       │       },
     │       │       "server_tool_use": {
     │       │         "web_fetch_requests": 0,
     │       │         "web_search_requests": 0
@@ -725,23 +757,23 @@ span_tree:
     │       │   }
     │       │   └── Agent: echo greeting [task]
     │       │       input: "Run an echo command to display a greeting message."
-    │       │       output: [
-    │       │         {
-    │       │           "text": "done",
-    │       │           "type": "text"
-    │       │         }
-    │       │       ]
+    │       │       output: {
+    │       │         "output_file": "<tmp>/claude-agent/tasks/<output-file>",
+    │       │         "summary": "done"
+    │       │       }
     │       │       metadata: {
     │       │         "claude_agent_sdk.agent_type": "echo",
     │       │         "claude_agent_sdk.description": "Running Display a greeting message",
     │       │         "claude_agent_sdk.duration_ms": 0,
     │       │         "claude_agent_sdk.last_tool_name": "Bash",
-    │       │         "claude_agent_sdk.status": "completed",
+    │       │         "claude_agent_sdk.output_file": "<tmp>/claude-agent/tasks/<output-file>",
+    │       │         "claude_agent_sdk.summary": "done",
     │       │         "claude_agent_sdk.task_id": "<claude_agent_sdk.task_id:1>",
+    │       │         "claude_agent_sdk.task_status": "completed",
     │       │         "claude_agent_sdk.task_type": "local_agent",
     │       │         "claude_agent_sdk.tool_use_count": 1,
     │       │         "claude_agent_sdk.tool_use_id": "toolu_013oq3KBnnaq2iczYAZHs5WV",
-    │       │         "claude_agent_sdk.total_tokens": 5967
+    │       │         "claude_agent_sdk.total_tokens": 6001
     │       │       }
     │       │       ├── anthropic.messages.create [llm]
     │       │       │   input: [
