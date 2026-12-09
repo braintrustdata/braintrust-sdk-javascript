@@ -32,6 +32,7 @@ type ControlledStream<T> = {
 type CapturedSpanEvent = BackgroundLogEvent & {
   metrics?: Record<string, number>;
   metadata?: Record<string, unknown>;
+  output?: unknown;
   span_attributes?: Record<string, unknown>;
   span_id?: string;
   span_parents?: string[];
@@ -624,4 +625,123 @@ describe("Claude Agent SDK streaming instrumentation", () => {
     expect(toolSpan).toBeDefined();
     expect(toolSpan?.span_parents).toEqual([subagentSpan?.span_id]);
   });
+
+  it.each([
+    ["notification first", ["started", "notification", "post"]],
+    ["PostToolUse first", ["started", "post", "notification"]],
+    ["PostToolUse only", ["started", "post"]],
+    ["PostToolUse before the stream", ["post", "started", "notification"]],
+    ["PostToolUse only, before the stream", ["post", "started"]],
+    ["background task", ["started", "background", "notification"]],
+  ] as const)(
+    "finishes the task span deterministically (%s)",
+    async (_name, steps) => {
+      const controlled = makeControlledStream<ClaudeAgentSDKMessage>();
+      let injectedOptions: ClaudeAgentSDKQueryOptions | undefined;
+      const sdk = wrapClaudeAgentSDK({
+        query: (params: ClaudeAgentSDKQueryParams) => {
+          injectedOptions = params.options;
+          return controlled.stream;
+        },
+      });
+      const iterator = sdk
+        .query({ prompt: "Delegate.", options: {} })
+        [Symbol.asyncIterator]();
+      const toolUseId = "toolu_task_order";
+      const push = async (message: ClaudeAgentSDKMessage) => {
+        controlled.push(message);
+        await iterator.next();
+        // Let the instrumentation finish processing the message.
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      };
+      const postToolUse = async (response: Record<string, unknown>) => {
+        for (const matcher of injectedOptions?.hooks?.PostToolUse ?? [])
+          for (const hook of matcher.hooks)
+            await hook(
+              {
+                hook_event_name: "PostToolUse",
+                cwd: "/test",
+                session_id: "scripted-session",
+                tool_input: {},
+                tool_name: "Task",
+                tool_response: response,
+                transcript_path: "/test/transcript.jsonl",
+              },
+              toolUseId,
+              { signal: new AbortController().signal },
+            );
+      };
+      const step = {
+        started: () =>
+          push({
+            type: "system",
+            subtype: "task_started",
+            task_id: "task-order",
+            tool_use_id: toolUseId,
+            description: "Metadata check",
+            task_type: "local_agent",
+          }),
+        post: () =>
+          postToolUse({
+            status: "completed",
+            content: [{ type: "text", text: "Tool result" }],
+            totalToolUseCount: 2,
+          }),
+        background: () => postToolUse({ status: "async_launched" }),
+        notification: () =>
+          push({
+            type: "system",
+            subtype: "task_notification",
+            task_id: "task-order",
+            tool_use_id: toolUseId,
+            status: "completed",
+            summary: "Notification summary",
+            usage: { total_tokens: 30, tool_uses: 3 },
+          }),
+      };
+
+      await push(
+        assistantToolUseMessage({
+          messageId: "msg_orchestrator",
+          parentToolUseId: null,
+          toolName: "Task",
+          toolUseId,
+        }),
+      );
+      for (const name of steps) await step[name]();
+      controlled.push({ type: "result", session_id: "scripted-session" });
+      await iterator.next();
+      controlled.finish();
+      await expect(iterator.next()).resolves.toMatchObject({ done: true });
+
+      const task = (await backgroundLogger.drain())
+        .filter(isCapturedSpanEvent)
+        .find((event) =>
+          String(event.span_attributes?.name).startsWith("Agent: "),
+        );
+      const background = steps.includes("background" as never);
+      expect(task?.output).toEqual(
+        background
+          ? { summary: "Notification summary" }
+          : [{ type: "text", text: "Tool result" }],
+      );
+      expect(task?.metadata).toMatchObject(
+        background
+          ? {
+              "claude_agent_sdk.task_status": "completed",
+              "claude_agent_sdk.total_tokens": 30,
+              "claude_agent_sdk.tool_use_count": 3,
+            }
+          : {
+              "claude_agent_sdk.status": "completed",
+              "claude_agent_sdk.tool_use_count": 2,
+            },
+      );
+      if (!background)
+        expect(task?.metadata).not.toHaveProperty(
+          "claude_agent_sdk.task_status",
+        );
+      expect(task?.metrics?.end).toEqual(expect.any(Number));
+    },
+  );
 });
