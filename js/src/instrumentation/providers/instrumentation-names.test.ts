@@ -39,6 +39,7 @@ import { openRouterAgentChannels } from "./openrouter-agent-interceptors";
 import { openRouterChannels } from "./openrouter-interceptors";
 import { piCodingAgentChannels } from "./pi-coding-agent-interceptors";
 import { strandsAgentSDKChannels } from "./strands-agent-sdk-interceptors";
+import { tanStackAIChannels } from "./tanstack-ai-interceptors";
 
 describe("wrapping definitions are independent of span provenance", () => {
   it.each([
@@ -96,6 +97,7 @@ describe("wrapping definitions are independent of span provenance", () => {
       strandsAgentSDKChannels.agentStream,
       INSTRUMENTATION_NAMES.STRANDS_AGENT_SDK,
     ],
+    [tanStackAIChannels.chat, INSTRUMENTATION_NAMES.TANSTACK_AI],
   ])("keeps span configuration out of %s", (channel, _instrumentationName) => {
     expect(channel).not.toHaveProperty("instrumentationName");
     expect(channel).not.toHaveProperty("tracingChannel");

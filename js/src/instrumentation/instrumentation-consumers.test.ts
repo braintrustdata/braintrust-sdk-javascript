@@ -32,6 +32,7 @@ const registrations = vi.hoisted(() => ({
   openRouterAgent: vi.fn(),
   piCodingAgent: vi.fn(),
   strandsAgentSDK: vi.fn(),
+  tanstackAI: vi.fn(),
   voyageAI: vi.fn(),
 }));
 
@@ -120,6 +121,9 @@ vi.mock("./providers/pi-coding-agent-instrumentation", () => ({
 vi.mock("./providers/strands-agent-sdk-instrumentation", () => ({
   registerStrandsAgentSDKInstrumentation: registrations.strandsAgentSDK,
 }));
+vi.mock("./providers/tanstack-ai-instrumentation", () => ({
+  registerTanStackAIInstrumentation: registrations.tanstackAI,
+}));
 vi.mock("./providers/voyageai-instrumentation", () => ({
   registerVoyageAIInstrumentation: registrations.voyageAI,
 }));
@@ -162,6 +166,7 @@ const integrationCases: Array<
   ["openrouterAgent", [registrations.openRouterAgent]],
   ["piCodingAgent", [registrations.piCodingAgent]],
   ["strandsAgentSDK", [registrations.strandsAgentSDK]],
+  ["tanstackAI", [registrations.tanstackAI]],
   ["voyageai", [registrations.voyageAI]],
 ];
 

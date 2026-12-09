@@ -50,6 +50,7 @@ export interface InstrumentationIntegrationsConfig {
   openaiCodexSDK?: boolean;
   piCodingAgent?: boolean;
   strandsAgentSDK?: boolean;
+  tanstackAI?: boolean;
   cloudflareAgents?: boolean;
   langchain?: boolean;
   langgraph?: boolean;
@@ -270,6 +271,10 @@ const envIntegrationAliases: Record<
   typesafe: "typesafe",
   "typesafe-ai": "typesafe",
   "@typesafe-ai/sdk": "typesafe",
+  tanstack: "tanstackAI",
+  tanstackai: "tanstackAI",
+  "tanstack-ai": "tanstackAI",
+  "@tanstack/ai": "tanstackAI",
   deepgram: "deepgram",
   "@deepgram/sdk": "deepgram",
   fal: "fal",

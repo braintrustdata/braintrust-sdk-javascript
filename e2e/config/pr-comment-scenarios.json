@@ -754,6 +754,29 @@
     ]
   },
   {
+    "scenarioDirName": "tanstack-ai-instrumentation",
+    "label": "TanStack AI Instrumentation",
+    "metadataScenario": "tanstack-ai-instrumentation",
+    "variants": [
+      {
+        "variantKey": "tanstack-ai-v0",
+        "label": "v0 pinned"
+      },
+      {
+        "variantKey": "tanstack-ai-v0-latest",
+        "label": "v0 latest"
+      },
+      {
+        "variantKey": "tanstack-ai-v1",
+        "label": "v1 pinned"
+      },
+      {
+        "variantKey": "tanstack-ai-v1-latest",
+        "label": "v1 latest"
+      }
+    ]
+  },
+  {
     "scenarioDirName": "typesafe-instrumentation",
     "label": "TypeSafe Instrumentation",
     "metadataScenario": "typesafe-instrumentation",
