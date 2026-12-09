@@ -72,7 +72,7 @@
     }
   },
   "dependencies": {
-    "zod": "3.25.76",
+    "zod": "4.6.6",
     "ai": "7.0.143",
     "ai-sdk-v4": "npm:ai@4.3.19",
     "ai-sdk-v4-latest": "npm:ai@4.3.19",

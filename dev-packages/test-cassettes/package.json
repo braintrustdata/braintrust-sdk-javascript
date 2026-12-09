@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "ws": "^8.21.3",
-    "zod": "^3.23.8"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
