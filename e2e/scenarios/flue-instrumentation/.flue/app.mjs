@@ -33,6 +33,10 @@ if (anthropicBaseUrl) {
   registerProvider("anthropic", {
     apiKey: process.env.ANTHROPIC_API_KEY ?? "test-key",
     baseUrl: anthropicBaseUrl,
+    // The pinned Flue catalog predates Sonnet 5.5.
+    models: {
+      "claude-sonnet-5-5": { contextWindow: 1_000_000, maxTokens: 128_000 },
+    },
   });
 }
 

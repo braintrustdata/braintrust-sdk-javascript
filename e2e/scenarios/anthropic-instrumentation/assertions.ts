@@ -189,7 +189,7 @@ function summarizeAnthropicPayload(event: CapturedLogEvent): Json {
       }
     }
     summary.output = output as Json;
-    // Thinking token counts vary per run (temperature=1, variable thinking depth).
+    // Thinking token counts vary with thinking depth.
     // Zero them out so the payload snapshot is stable.
     if (summary.metrics && typeof summary.metrics === "object") {
       normalizeMetricValues(
