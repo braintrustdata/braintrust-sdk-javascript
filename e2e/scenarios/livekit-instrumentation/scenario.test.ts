@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { expect, test } from "vite-plus/test";
+import { expect, test as baseTest, type ExpectStatic } from "vite-plus/test";
 import { assertAudioTrace, audioSession, selectionsOf } from "./assertions";
 import {
   prepareScenarioDir,
@@ -47,6 +47,12 @@ function normalizer() {
 }
 
 const originalScenarioDir = resolveScenarioDir(import.meta.url);
+// Several cases share cassette and snapshot files. Only run them together during read-only replay.
+const test =
+  process.env.BRAINTRUST_E2E_CASSETTE_MODE === "replay" &&
+  process.env.BRAINTRUST_E2E_PARALLEL_REPLAY === "1"
+    ? baseTest.concurrent
+    : baseTest;
 const variants = ["livekit-v1", "livekit-v1-latest"];
 // Plugins pin an exact @livekit/agents peer, so aliases in one install root would
 // share a single peer copy. Generate one install root per version instead.
@@ -152,7 +158,11 @@ function scenarioOptions(
   };
 }
 
-async function snapshotTrace(events: CapturedLogEvent[], name: string) {
+async function snapshotTrace(
+  snapshotExpect: ExpectStatic,
+  events: CapturedLogEvent[],
+  name: string,
+) {
   const stable = normalizer();
   await matchSpanTreeSnapshot(
     events.map((event) => ({
@@ -163,6 +173,7 @@ async function snapshotTrace(events: CapturedLogEvent[], name: string) {
       }) as Record<string, unknown>,
     })),
     resolveFileSnapshotPath(import.meta.url, `${name}.span-tree.json`),
+    { snapshotExpect },
   );
 }
 
@@ -370,7 +381,7 @@ for (const variant of variants) {
 
   // Fixture playback through each setup path, including idempotent double wrapping.
   for (const mode of ["auto", "wrapped", "wrapped-auto"] as const)
-    test(`${variant} ${mode} fixture recording`, async () => {
+    test(`${variant} ${mode} fixture recording`, async ({ expect }) => {
       await withScenarioHarness(async (harness) => {
         await harness.runNodeScenarioDir(scenarioOptions(variant, { mode }));
         const events = assertAudioTrace(harness.events());
@@ -408,7 +419,7 @@ for (const variant of variants) {
         );
         expect(uploaded).toBeGreaterThanOrEqual(0);
         expect(ready).toBeGreaterThan(uploaded);
-        await snapshotTrace(events, `${variant}-audio`);
+        await snapshotTrace(expect, events, `${variant}-audio`);
       });
     }, 120000);
 
@@ -499,7 +510,9 @@ for (const variant of variants) {
     });
   }, 120000);
 
-  test(`${variant} recording requires attachment capture`, async () => {
+  test(`${variant} recording requires attachment capture`, async ({
+    expect,
+  }) => {
     await withScenarioHarness(async (harness) => {
       // The shared attachment flag alone never records calls.
       await harness.runNodeScenarioDir(
@@ -518,12 +531,12 @@ for (const variant of variants) {
       expect(selectionsOf(findLatestSpan(events, "agent_speech"))).not.toEqual(
         [],
       );
-      await snapshotTrace(events, `${variant}-disabled`);
+      await snapshotTrace(expect, events, `${variant}-disabled`);
     });
   }, 120000);
 
   for (const mode of ["auto", "wrapped"] as const)
-    test(`${variant} ${mode} order conversation`, async () => {
+    test(`${variant} ${mode} order conversation`, async ({ expect }) => {
       await withScenarioHarness(async (harness) => {
         await harness.runNodeScenarioDir(
           scenarioOptions(variant, { mode, cassette: "order" }),
@@ -553,7 +566,7 @@ for (const variant of variants) {
         expect(linkTargets(tts, "generated_by")).toEqual([
           findAllSpans(events, "llm_response")[1].span.id,
         ]);
-        await snapshotTrace(events, `${variant}-order`);
+        await snapshotTrace(expect, events, `${variant}-order`);
       });
     }, 120000);
 
@@ -746,7 +759,9 @@ for (const variant of variants) {
   for (const providerDisabled of [false, true])
     for (const direct of [false, true])
       for (const mode of ["auto", "wrapped"] as const)
-        test(`${variant} ${mode} ${direct ? "direct client" : "SDK client"} discrete recognition${providerDisabled ? " provider disabled" : ""}`, async () => {
+        test(`${variant} ${mode} ${direct ? "direct client" : "SDK client"} discrete recognition${providerDisabled ? " provider disabled" : ""}`, async ({
+          expect,
+        }) => {
           await withScenarioHarness(async (harness) => {
             await harness.runNodeScenarioDir(
               scenarioOptions(variant, {
@@ -824,6 +839,7 @@ for (const variant of variants) {
               );
             if (!providerDisabled)
               await snapshotTrace(
+                expect,
                 events,
                 `${variant}-${direct ? "direct" : "discrete"}`,
               );
@@ -832,7 +848,9 @@ for (const variant of variants) {
 
   for (const providerDisabled of [false, true])
     for (const mode of ["auto", "wrapped", "wrapped-auto"] as const)
-      test(`${variant} ${mode} streaming-cascade order conversation${providerDisabled ? " provider disabled" : ""}`, async () => {
+      test(`${variant} ${mode} streaming-cascade order conversation${providerDisabled ? " provider disabled" : ""}`, async ({
+        expect,
+      }) => {
         await withScenarioHarness(async (harness) => {
           await harness.runNodeScenarioDir(
             scenarioOptions(variant, {
@@ -908,12 +926,12 @@ for (const variant of variants) {
             );
           }
           if (!providerDisabled)
-            await snapshotTrace(events, `${variant}-streaming-cascade`);
+            await snapshotTrace(expect, events, `${variant}-streaming-cascade`);
         });
       }, 120000);
 
   // Two callers share one microphone; diarized STT tells their voices apart.
-  test(`${variant} diarized two-caller conversation`, async () => {
+  test(`${variant} diarized two-caller conversation`, async ({ expect }) => {
     await withScenarioHarness(async (harness) => {
       await harness.runNodeScenarioDir(
         scenarioOptions(variant, {
@@ -993,12 +1011,14 @@ for (const variant of variants) {
       expect(
         findLatestSpan(events, "agent_speech")?.metadata,
       ).not.toHaveProperty("audio.participant_ids");
-      await snapshotTrace(events, `${variant}-diarized`);
+      await snapshotTrace(expect, events, `${variant}-diarized`);
     });
   }, 120000);
 
   for (const recover of [false, true])
-    test(`${variant} ${recover ? "recovered" : "interrupted"} order answer`, async () => {
+    test(`${variant} ${recover ? "recovered" : "interrupted"} order answer`, async ({
+      expect,
+    }) => {
       await withScenarioHarness(async (harness) => {
         await harness.runNodeScenarioDir(
           scenarioOptions(variant, {
@@ -1022,6 +1042,7 @@ for (const variant of variants) {
           spoken(resumed, /Friday/i);
         }
         await snapshotTrace(
+          expect,
           events,
           `${variant}-${recover ? "recovered" : "interrupted"}`,
         );

@@ -95,7 +95,14 @@ class Output extends voice.AudioOutput {
       this.onPlaybackStarted(this.startedAt);
     }
     const duration = (frame.samplesPerChannel / frame.sampleRate) * 1000;
-    await sleep(duration);
+    // Ordinary replay reports playout from sample counts. Only pace the sink
+    // when recording or testing interruption and session-time segment offsets.
+    if (
+      process.env.BRAINTRUST_E2E_CASSETTE_MODE !== "replay" ||
+      process.env.LIVEKIT_INTERRUPT === "1" ||
+      process.env.LIVEKIT_SEGMENTS === "1"
+    )
+      await sleep(duration);
     this.samples += frame.samplesPerChannel;
     this.playedSamples += frame.samplesPerChannel;
     if (process.env.LIVEKIT_SEGMENTS === "1")
