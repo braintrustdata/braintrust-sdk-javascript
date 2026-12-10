@@ -288,11 +288,12 @@ function traceDeepgramCall<T>(call: () => T, describe: () => CallInfo): T {
                 request.model,
             },
             metrics: {
-              // Pre-recorded transcription is metered by the processed audio duration.
+              // Deepgram bills audio duration summed across channels.
               ...(operation === "transcribe" &&
               typeof metadata?.duration === "number" &&
               Number.isFinite(metadata.duration) &&
-              metadata.duration >= 0
+              metadata.duration >= 0 &&
+              !((metadata.channels ?? 1) > 1)
                 ? { usage_seconds: metadata.duration }
                 : {}),
               ...(inputTokens.length ? { prompt_tokens: promptTokens } : {}),

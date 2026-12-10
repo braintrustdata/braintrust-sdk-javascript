@@ -1576,6 +1576,16 @@
                 ]
               },
               "metadata": {
+                "contrib.openai.usage": {
+                  "input_token_details": {
+                    "audio_tokens": 13,
+                    "text_tokens": 0
+                  },
+                  "input_tokens": 13,
+                  "output_tokens": 3,
+                  "total_tokens": 16,
+                  "type": "tokens"
+                },
                 "model": "gpt-4o-transcribe",
                 "provider": "openai"
               },
@@ -1631,6 +1641,16 @@
                 ]
               },
               "metadata": {
+                "contrib.openai.usage": {
+                  "input_token_details": {
+                    "audio_tokens": 13,
+                    "text_tokens": 0
+                  },
+                  "input_tokens": 13,
+                  "output_tokens": 4,
+                  "total_tokens": 17,
+                  "type": "tokens"
+                },
                 "model": "gpt-4o-transcribe",
                 "provider": "openai"
               },

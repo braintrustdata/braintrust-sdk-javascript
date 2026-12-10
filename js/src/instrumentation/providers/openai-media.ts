@@ -747,7 +747,14 @@ export function traceOpenAIMedia(
           ...(typeof result === "object"
             ? {
                 metrics: mediaUsage(result.usage),
-                ...(result.model ? { metadata: { model: result.model } } : {}),
+                metadata: {
+                  ...(result.model ? { model: result.model } : {}),
+                  ...((operation === "transcribe" ||
+                    operation === "translate") &&
+                  isObject(result.usage)
+                    ? { "contrib.openai.usage": result.usage }
+                    : {}),
+                },
               }
             : {}),
         });

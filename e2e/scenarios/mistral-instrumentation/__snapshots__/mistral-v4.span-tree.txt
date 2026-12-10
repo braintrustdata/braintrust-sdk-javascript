@@ -115,6 +115,17 @@ span_tree:
     │         ]
     │       }
     │       metadata: {
+    │         "contrib.mistral.usage": {
+    │           "completionTokens": 8,
+    │           "promptAudioSeconds": 1,
+    │           "promptTokens": 5,
+    │           "promptTokensDetails": {
+    │             "audioTokens": 375,
+    │             "cachedTokens": 1
+    │           },
+    │           "serviceTier": "standard",
+    │           "totalTokens": 388
+    │         },
     │         "model": "voxtral-mini-latest",
     │         "provider": "mistral",
     │         "served_service_tier": "standard"
@@ -124,7 +135,8 @@ span_tree:
     │         "prompt_audio_tokens": 375,
     │         "prompt_cached_tokens": 1,
     │         "prompt_tokens": 380,
-    │         "tokens": 388
+    │         "tokens": 388,
+    │         "usage_seconds": 1
     │       }
     ├── transcription-stream
     │   metadata: {
@@ -171,6 +183,17 @@ span_tree:
     │         ]
     │       }
     │       metadata: {
+    │         "contrib.mistral.usage": {
+    │           "completionTokens": 8,
+    │           "promptAudioSeconds": 1,
+    │           "promptTokens": 5,
+    │           "promptTokensDetails": {
+    │             "audioTokens": 375,
+    │             "cachedTokens": 1
+    │           },
+    │           "serviceTier": "standard",
+    │           "totalTokens": 388
+    │         },
     │         "model": "voxtral-mini-latest",
     │         "provider": "mistral",
     │         "served_service_tier": "standard"
@@ -181,7 +204,8 @@ span_tree:
     │         "prompt_cached_tokens": 1,
     │         "prompt_tokens": 380,
     │         "time_to_first_token": 0,
-    │         "tokens": 388
+    │         "tokens": 388,
+    │         "usage_seconds": 1
     │       }
     ├── speech
     │   metadata: {

@@ -114,6 +114,17 @@
                 ]
               },
               "metadata": {
+                "contrib.mistral.usage": {
+                  "completionTokens": 8,
+                  "promptAudioSeconds": 1,
+                  "promptTokens": 5,
+                  "prompt_tokens_details": {
+                    "audio_tokens": 375,
+                    "cached_tokens": 1
+                  },
+                  "serviceTier": "standard",
+                  "totalTokens": 388
+                },
                 "model": "voxtral-mini-latest",
                 "provider": "mistral",
                 "served_service_tier": "standard"
@@ -123,7 +134,8 @@
                 "prompt_audio_tokens": 375,
                 "prompt_cached_tokens": 1,
                 "prompt_tokens": 380,
-                "tokens": 388
+                "tokens": 388,
+                "usage_seconds": 1
               }
             }
           ],
@@ -178,6 +190,17 @@
                 ]
               },
               "metadata": {
+                "contrib.mistral.usage": {
+                  "completionTokens": 8,
+                  "promptAudioSeconds": 1,
+                  "promptTokens": 5,
+                  "prompt_tokens_details": {
+                    "audio_tokens": 375,
+                    "cached_tokens": 1
+                  },
+                  "serviceTier": "standard",
+                  "totalTokens": 388
+                },
                 "model": "voxtral-mini-latest",
                 "provider": "mistral",
                 "served_service_tier": "standard"
@@ -188,7 +211,8 @@
                 "prompt_cached_tokens": 1,
                 "prompt_tokens": 380,
                 "time_to_first_token": 0,
-                "tokens": 388
+                "tokens": 388,
+                "usage_seconds": 1
               }
             }
           ],

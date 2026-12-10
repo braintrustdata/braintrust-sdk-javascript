@@ -89,7 +89,7 @@ describe("parseMistralMetricsFromUsage", () => {
       prompt_tokens: 10,
       completion_tokens: 6,
       tokens: 16,
-      prompt_audio_seconds: 3,
+      usage_seconds: 3,
     });
   });
 

@@ -1177,6 +1177,16 @@ span_tree:
 │   │         ]
 │   │       }
 │   │       metadata: {
+│   │         "contrib.openai.usage": {
+│   │           "input_token_details": {
+│   │             "audio_tokens": 19,
+│   │             "text_tokens": 0
+│   │           },
+│   │           "input_tokens": 19,
+│   │           "output_tokens": 3,
+│   │           "total_tokens": 22,
+│   │           "type": "tokens"
+│   │         },
 │   │         "model": "gpt-4o-transcribe",
 │   │         "provider": "openai"
 │   │       }
@@ -1224,6 +1234,16 @@ span_tree:
 │   │         ]
 │   │       }
 │   │       metadata: {
+│   │         "contrib.openai.usage": {
+│   │           "input_token_details": {
+│   │             "audio_tokens": 19,
+│   │             "text_tokens": 0
+│   │           },
+│   │           "input_tokens": 19,
+│   │           "output_tokens": 3,
+│   │           "total_tokens": 22,
+│   │           "type": "tokens"
+│   │         },
 │   │         "model": "gpt-4o-transcribe",
 │   │         "provider": "openai"
 │   │       }

@@ -120,6 +120,16 @@
                     }
                   }
                 ],
+                "contrib.openai.usage": {
+                  "input_token_details": {
+                    "audio_tokens": 36,
+                    "text_tokens": 0
+                  },
+                  "input_tokens": 36,
+                  "output_tokens": 12,
+                  "total_tokens": 48,
+                  "type": "tokens"
+                },
                 "model": "gpt-4o-mini-transcribe",
                 "provider": "openai",
                 "scenario": "livekit-instrumentation",

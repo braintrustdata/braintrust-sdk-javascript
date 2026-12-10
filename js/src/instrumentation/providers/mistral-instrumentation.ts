@@ -4,6 +4,7 @@ import {
   extractMistralOCROutput,
   mistralMediaMetrics,
   mistralMediaMetadata,
+  mistralTranscriptionMetadata,
   extractMistralTranscriptionInput,
   extractMistralTranscriptionOutput,
   traceMistralAudio,
@@ -61,7 +62,7 @@ class MistralInstrumentationConsumer {
             extractInput: extractMistralTranscriptionInput,
             extractOutput: extractMistralTranscriptionOutput,
             extractMetrics: (result) => mistralMediaMetrics(result.usage),
-            extractMetadata: mistralMediaMetadata,
+            extractMetadata: mistralTranscriptionMetadata,
           },
         ),
     );
@@ -305,8 +306,8 @@ const TOKEN_NAME_MAP: Record<string, string> = {
   completion_tokens: "completion_tokens",
   output_tokens: "completion_tokens",
   total_tokens: "tokens",
-  promptAudioSeconds: "prompt_audio_seconds",
-  prompt_audio_seconds: "prompt_audio_seconds",
+  promptAudioSeconds: "usage_seconds",
+  prompt_audio_seconds: "usage_seconds",
 };
 
 const TOKEN_DETAIL_PREFIX_MAP: Record<string, string> = {

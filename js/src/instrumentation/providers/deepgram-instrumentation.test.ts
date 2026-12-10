@@ -583,6 +583,23 @@ describe("Deepgram instrumentation", () => {
     });
   });
 
+  it("omits usage seconds for multichannel transcription", async () => {
+    await deepgramChannels.transcribeUrl.invoke(
+      async () => ({
+        ...transcription,
+        metadata: { ...transcription.metadata, channels: 2 },
+      }),
+      undefined,
+      [{ url: "https://example.com/audio.wav", model: "nova-3" }],
+      {},
+    );
+    const rows = (await logger.drain()) as Record<string, any>[];
+    expect(rows.find((row) => row.output)).toBeDefined();
+    expect(rows.some((row) => row.metrics?.usage_seconds !== undefined)).toBe(
+      false,
+    );
+  });
+
   it("omits usage seconds for text analysis", async () => {
     await deepgramChannels.analyze.invoke(
       async () => ({ metadata: { duration: 1, request_id: "request" } }),
