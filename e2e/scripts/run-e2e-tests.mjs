@@ -155,6 +155,7 @@ async function defaultScenarioTestPaths() {
 function replayEnv() {
   const env = { ...process.env };
   env.BRAINTRUST_E2E_CASSETTE_MODE = "replay";
+  env.BRAINTRUST_E2E_PARALLEL_REPLAY = updateSnapshots ? "0" : "1";
   env.OPENAI_CODEX_E2E_MODEL = DEFAULT_OPENAI_CODEX_E2E_MODEL;
   return env;
 }
