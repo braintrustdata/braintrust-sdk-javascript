@@ -158,7 +158,7 @@ describe("Mistral media capture", () => {
     expect(stream.locked).toBe(false);
   });
 
-  it("allows only finite nonnegative canonical token metrics", () => {
+  it("allows only finite nonnegative canonical metrics", () => {
     expect(
       mistralMediaMetrics({
         promptTokens: 4,
@@ -167,12 +167,21 @@ describe("Mistral media capture", () => {
         promptAudioSeconds: 2,
         arbitrary: 42,
       }),
-    ).toEqual({ prompt_tokens: 4, completion_tokens: 0, tokens: 4 });
+    ).toEqual({
+      prompt_tokens: 4,
+      completion_tokens: 0,
+      tokens: 4,
+      usage_seconds: 2,
+    });
+    expect(mistralMediaMetrics({ prompt_audio_seconds: 0 })).toEqual({
+      usage_seconds: 0,
+    });
     expect(
       mistralMediaMetrics({
         promptTokens: NaN,
         totalTokens: Infinity,
         completionTokens: -1,
+        promptAudioSeconds: null,
       }),
     ).toEqual({});
   });
@@ -317,11 +326,20 @@ describe("Mistral media capture", () => {
         content: [{ type: "text", text: "Hello" }],
         annotations: { duration: 1, segments: [{ speakerId: "speaker_0" }] },
       },
-      metadata: { model: "resolved" },
+      metadata: {
+        model: "resolved",
+        "contrib.mistral.usage": {
+          promptAudioSeconds: 1,
+          promptTokens: 3,
+          completionTokens: 1,
+          totalTokens: 4,
+        },
+      },
       metrics: {
         prompt_tokens: 3,
         completion_tokens: 1,
         tokens: 4,
+        usage_seconds: 1,
         time_to_first_token: expect.any(Number),
       },
     });

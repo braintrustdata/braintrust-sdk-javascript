@@ -242,6 +242,9 @@ export function mistralMediaMetrics(
       metrics[name] = value;
   }
   const extra = usage?.additionalProperties;
+  const seconds = usage?.promptAudioSeconds ?? usage?.prompt_audio_seconds;
+  if (typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0)
+    metrics.usage_seconds = seconds;
   const details =
     usage?.promptTokensDetails ??
     usage?.prompt_tokens_details ??
@@ -285,6 +288,15 @@ export function mistralMediaMetadata(result: {
       : undefined);
   if (typeof tier === "string") metadata.served_service_tier = tier;
   return metadata;
+}
+
+export function mistralTranscriptionMetadata(
+  result: MistralTranscriptionResponse,
+) {
+  return {
+    ...mistralMediaMetadata(result),
+    ...(result.usage ? { "contrib.mistral.usage": result.usage } : {}),
+  };
 }
 
 // Observe SSE as the caller consumes it, without retaining encoded audio chunks.
@@ -446,7 +458,7 @@ export function traceMistralAudio<
         span.log({
           output: extractMistralTranscriptionOutput(transcription),
           metrics: mistralMediaMetrics(transcription.usage),
-          metadata: mistralMediaMetadata(transcription),
+          metadata: mistralTranscriptionMetadata(transcription),
         });
       });
     else runInstrumentation(() => flush(complete));
