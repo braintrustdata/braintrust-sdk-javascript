@@ -334,6 +334,26 @@ describe("TanStack AI wrapper", () => {
     expect(tool.execute).toHaveBeenCalledOnce();
   });
 
+  it("sends tool changes made between chat calls", async () => {
+    const tool = weatherTool();
+    const received: Array<TanStackAITool | undefined> = [];
+    const ai = wrapTanStackAI({
+      chat: (options: TanStackAIChatOptions) => {
+        received.push(options.tools?.[0]);
+        return Promise.resolve("ok");
+      },
+    });
+
+    await ai.chat({ messages: [], tools: [tool] });
+    tool.description = "Get the forecast.";
+    await ai.chat({ messages: [], tools: [tool] });
+
+    expect(received.map((entry) => ({ ...entry }).description)).toEqual([
+      "Get the weather.",
+      "Get the forecast.",
+    ]);
+  });
+
   it("keeps module namespace exports enumerable", () => {
     const helper = () => undefined;
     // Module namespaces have non-configurable, read-only exports.

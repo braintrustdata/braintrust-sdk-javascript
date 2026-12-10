@@ -40,8 +40,6 @@ import { tanStackAIChannels } from "./tanstack-ai-interceptors";
 // sees it and does not trace again.
 const BRAINTRUST_MIDDLEWARE = Symbol.for("braintrust.tanstack-ai.middleware");
 
-const wrappedTools = new WeakMap<TanStackAITool, TanStackAITool>();
-
 // Provider-native model options that are logged, keyed by the canonical
 // metadata field. TanStack adapters pass `modelOptions` to the provider
 // as-is, so the names differ per provider.
@@ -472,8 +470,6 @@ function isBraintrustMiddleware(value: unknown): boolean {
 function wrapTool(tool: TanStackAITool): TanStackAITool {
   const original = tool?.execute;
   if (typeof original !== "function") return tool;
-  const cached = wrappedTools.get(tool);
-  if (cached) return cached;
 
   const execute = (input: unknown, context?: TanStackAIToolExecutionContext) =>
     traceTanStackAITool(
@@ -484,8 +480,9 @@ function wrapTool(tool: TanStackAITool): TanStackAITool {
     );
   // Copy every own property, including symbol brands and the enumerable
   // fields that the engine spreads into adapter requests. A proxy over the
-  // tool cannot return another `execute` when the tool is frozen.
-  const wrapped: TanStackAITool = Object.create(Object.getPrototypeOf(tool), {
+  // tool cannot return another `execute` when the tool is frozen. The copy is
+  // made for each chat() call, so later changes to the tool are sent.
+  return Object.create(Object.getPrototypeOf(tool), {
     ...Object.getOwnPropertyDescriptors(tool),
     execute: {
       value: execute,
@@ -495,8 +492,6 @@ function wrapTool(tool: TanStackAITool): TanStackAITool {
         Object.getOwnPropertyDescriptor(tool, "execute")?.enumerable ?? false,
     },
   });
-  wrappedTools.set(tool, wrapped);
-  return wrapped;
 }
 
 function traceTanStackAITool(
