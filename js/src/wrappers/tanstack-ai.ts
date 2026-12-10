@@ -35,11 +35,10 @@ export function wrapTanStackAI(ai: unknown): unknown {
   };
 
   // Module namespace properties are not configurable, so a proxy cannot
-  // return other values for them. Read them through the prototype instead.
+  // return other values for them. Copy the exports into a plain object, which
+  // keeps them as own enumerable properties.
   const target =
-    Object.prototype.toString.call(ai) === "[object Module]"
-      ? Object.create(ai)
-      : ai;
+    Object.prototype.toString.call(ai) === "[object Module]" ? { ...ai } : ai;
   return new Proxy(target, {
     get(target, property, receiver) {
       return Reflect.get(

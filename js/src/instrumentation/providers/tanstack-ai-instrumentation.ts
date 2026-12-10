@@ -191,7 +191,10 @@ function traceTanStackAIChat(
 
   return observeResult(
     result,
-    (value) => finish(chatResultOutput(value)),
+    (value) =>
+      finish(
+        options.outputSchema === undefined ? chatTextOutput(value) : value,
+      ),
     fail,
   );
 }
@@ -205,9 +208,8 @@ function chatStreamOutput(chunks: TanStackAIStreamChunk[]): unknown {
   return text;
 }
 
-function chatResultOutput(value: unknown): unknown {
+function chatTextOutput(value: unknown): unknown {
   // Text runs return a string in 0.x and `{ text, chunks }` in 1.x.
-  // Structured runs return the parsed object.
   if (
     typeof value === "object" &&
     value !== null &&
@@ -480,13 +482,17 @@ function wrapTool(tool: TanStackAITool): TanStackAITool {
       input,
       context?.toolCallId,
     );
-  // A proxy keeps every property of the tool, including symbol brands and
-  // the own enumerable fields that the engine spreads into adapter requests.
-  const wrapped = new Proxy(tool, {
-    get(target, property, receiver) {
-      return property === "execute"
-        ? execute
-        : Reflect.get(target, property, receiver);
+  // Copy every own property, including symbol brands and the enumerable
+  // fields that the engine spreads into adapter requests. A proxy over the
+  // tool cannot return another `execute` when the tool is frozen.
+  const wrapped: TanStackAITool = Object.create(Object.getPrototypeOf(tool), {
+    ...Object.getOwnPropertyDescriptors(tool),
+    execute: {
+      value: execute,
+      writable: true,
+      configurable: true,
+      enumerable:
+        Object.getOwnPropertyDescriptor(tool, "execute")?.enumerable ?? false,
     },
   });
   wrappedTools.set(tool, wrapped);

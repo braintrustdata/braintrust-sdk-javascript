@@ -314,6 +314,42 @@ describe("TanStack AI wrapper", () => {
     expect(received?.execute).not.toBe(tool.execute);
   });
 
+  it("wraps frozen tools", async () => {
+    const tool = Object.freeze(weatherTool());
+    let received: TanStackAITool | undefined;
+    const ai = wrapTanStackAI({
+      chat: (options: TanStackAIChatOptions) => {
+        received = options.tools?.[0];
+        return Promise.resolve("ok");
+      },
+    });
+
+    await ai.chat({ messages: [], tools: [tool] });
+
+    expect({ ...received }).toMatchObject({ name: "get_weather" });
+    await expect(received?.execute?.({ city: "Paris" })).resolves.toEqual({
+      city: "Paris",
+      forecast: "sunny",
+    });
+    expect(tool.execute).toHaveBeenCalledOnce();
+  });
+
+  it("keeps module namespace exports enumerable", () => {
+    const helper = () => undefined;
+    // Module namespaces have non-configurable, read-only exports.
+    const namespace = Object.freeze(
+      Object.defineProperty({ chat: fakeChat, helper }, Symbol.toStringTag, {
+        value: "Module",
+      }),
+    );
+
+    const ai = wrapTanStackAI(namespace);
+
+    expect(Object.keys(ai).sort()).toEqual(["chat", "helper"]);
+    expect({ ...ai }.helper).toBe(helper);
+    expect({ ...ai }.chat).not.toBe(fakeChat);
+  });
+
   it("names the separate structured output call", async () => {
     const ai = wrapTanStackAI({
       chat: async (options: TanStackAIChatOptions) => {
@@ -363,6 +399,16 @@ describe("TanStack AI wrapper", () => {
     await ai.chat({ stream: false, messages: [] });
     const spans = await drainSpans();
     expect(spans[0]).toMatchObject({ output: "Hello there" });
+  });
+
+  it("logs structured results with text and chunks fields", async () => {
+    const result = { text: "Hello there", chunks: ["a"], extra: true };
+    const ai = wrapTanStackAI({
+      chat: async (_options: TanStackAIChatOptions) => result,
+    });
+    await ai.chat({ messages: [], outputSchema: {} });
+    const spans = await drainSpans();
+    expect(spans[0]).toMatchObject({ output: result });
   });
 
   it("does not trace a call twice", async () => {
