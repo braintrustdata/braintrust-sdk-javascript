@@ -33,7 +33,7 @@
     "ai-sdk-v5-latest": "npm:ai@5.0.262",
     "ai-sdk-v6": "npm:ai@6.0.1",
     "ai-sdk-v6-latest": "npm:ai@6.0.287",
-    "zod": "3.25.76"
+    "zod": "4.6.6"
   },
   "pnpm": {
     "overrides": {
