@@ -3,7 +3,7 @@ import type { CassetteFile } from "../cassette";
 
 const bodyPayloadSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("empty") }),
-  z.object({ kind: z.literal("json"), value: z.unknown() }),
+  z.object({ kind: z.literal("json"), value: z.unknown().optional() }),
   z.object({ kind: z.literal("text"), value: z.string() }),
   z.object({
     kind: z.literal("base64"),
@@ -25,7 +25,7 @@ const bodyPayloadSchema = z.discriminatedUnion("kind", [
 const recordedRequestSchema = z.object({
   method: z.string().min(1),
   url: z.string().url(),
-  headers: z.record(z.string()),
+  headers: z.record(z.string(), z.string()),
   body: bodyPayloadSchema,
 });
 
@@ -58,7 +58,7 @@ const recordedResponseSchema = z.object({
     .optional(),
   status: z.number().int().min(100).max(599),
   statusText: z.string().optional(),
-  headers: z.record(z.string()),
+  headers: z.record(z.string(), z.string()),
   body: bodyPayloadSchema,
 });
 
@@ -80,7 +80,7 @@ const cassetteMetaSchema = z
   .passthrough();
 
 export const cassetteSchema: z.ZodType<CassetteFile> = z.object({
-  version: z.any(), // TODO(luca): Remove after cassettes no longer have this field
+  version: z.any().optional(), // TODO(luca): Remove after cassettes no longer have this field
   meta: cassetteMetaSchema.optional(),
   entries: z.array(cassetteEntrySchema),
 });
