@@ -1,5 +1,13 @@
 # braintrust
 
+## 4.2.0
+
+### Minor Changes
+
+- feat: Bump support for vitest evals (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2911)
+- feat(sdk): Trace TanStack AI calls (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2916)
+- feat: Generate UUIDv7 root span IDs so traces sort by creation time Thanks @brain-eugenevignanker! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2909)
+
 ## 4.1.0
 
 ### Minor Changes
