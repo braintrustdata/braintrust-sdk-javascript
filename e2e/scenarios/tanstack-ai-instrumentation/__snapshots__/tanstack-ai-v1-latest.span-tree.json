@@ -1,0 +1,371 @@
+{
+  "span_tree": [
+    {
+      "name": "tanstack-ai-instrumentation-root",
+      "type": "task",
+      "children": [
+        {
+          "name": "tanstack-stream-tool-operation",
+          "children": [
+            {
+              "name": "chat",
+              "type": "task",
+              "children": [
+                {
+                  "name": "chatStream",
+                  "type": "llm",
+                  "children": [],
+                  "input": [
+                    {
+                      "content": "You are terse.",
+                      "role": "system"
+                    },
+                    {
+                      "content": "Use the get_weather tool for Paris, then answer in five words.",
+                      "role": "user"
+                    }
+                  ],
+                  "output": [
+                    {
+                      "finish_reason": "tool_calls",
+                      "index": 0,
+                      "message": {
+                        "content": null,
+                        "role": "assistant",
+                        "tool_calls": [
+                          {
+                            "function": {
+                              "arguments": "{\"city\":\"Paris\"}",
+                              "name": "get_weather"
+                            },
+                            "id": "<span:1>",
+                            "type": "function"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "metadata": {
+                    "model": "gpt-5.4-nano-2026-03-17",
+                    "provider": "openai",
+                    "tools": [
+                      {
+                        "function": {
+                          "description": "Get the current weather for a city.",
+                          "name": "get_weather",
+                          "parameters": {
+                            "$schema": "http://json-schema.org/draft-07/schema#",
+                            "additionalProperties": false,
+                            "properties": {
+                              "city": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "city"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "type": "function"
+                      }
+                    ]
+                  },
+                  "metrics": {
+                    "completion_tokens": 18,
+                    "prompt_tokens": 66,
+                    "time_to_first_token": 0,
+                    "tokens": 84
+                  }
+                },
+                {
+                  "name": "get_weather",
+                  "type": "tool",
+                  "children": [],
+                  "input": {
+                    "city": "Paris"
+                  },
+                  "output": {
+                    "celsius": 21,
+                    "city": "Paris",
+                    "forecast": "sunny"
+                  },
+                  "metadata": {
+                    "tool_call_id": "call_438d12519dae417a81903f93fe096576"
+                  }
+                },
+                {
+                  "name": "chatStream",
+                  "type": "llm",
+                  "children": [],
+                  "input": [
+                    {
+                      "content": "You are terse.",
+                      "role": "system"
+                    },
+                    {
+                      "content": "Use the get_weather tool for Paris, then answer in five words.",
+                      "role": "user"
+                    },
+                    {
+                      "content": null,
+                      "role": "assistant",
+                      "tool_calls": [
+                        {
+                          "function": {
+                            "arguments": "{\"city\":\"Paris\"}",
+                            "name": "get_weather"
+                          },
+                          "id": "<span:1>",
+                          "type": "function"
+                        }
+                      ]
+                    },
+                    {
+                      "content": "{\"city\":\"Paris\",\"forecast\":\"sunny\",\"celsius\":21}",
+                      "role": "tool",
+                      "tool_call_id": "call_438d12519dae417a81903f93fe096576"
+                    }
+                  ],
+                  "output": [
+                    {
+                      "finish_reason": "stop",
+                      "index": 0,
+                      "message": {
+                        "content": "Paris is sunny, 21°C.",
+                        "role": "assistant"
+                      }
+                    }
+                  ],
+                  "metadata": {
+                    "model": "gpt-5.4-nano-2026-03-17",
+                    "provider": "openai",
+                    "tools": [
+                      {
+                        "function": {
+                          "description": "Get the current weather for a city.",
+                          "name": "get_weather",
+                          "parameters": {
+                            "$schema": "http://json-schema.org/draft-07/schema#",
+                            "additionalProperties": false,
+                            "properties": {
+                              "city": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "city"
+                            ],
+                            "type": "object"
+                          }
+                        },
+                        "type": "function"
+                      }
+                    ]
+                  },
+                  "metrics": {
+                    "completion_tokens": 12,
+                    "prompt_tokens": 110,
+                    "time_to_first_token": 0,
+                    "tokens": 122
+                  }
+                }
+              ],
+              "input": [
+                {
+                  "content": "You are terse.",
+                  "role": "system"
+                },
+                {
+                  "content": "Use the get_weather tool for Paris, then answer in five words.",
+                  "role": "user"
+                }
+              ],
+              "output": "Paris is sunny, 21°C.",
+              "metadata": {
+                "model": "gpt-5.4-nano-2026-03-17",
+                "provider": "openai"
+              },
+              "metrics": {
+                "completion_tokens": 30,
+                "prompt_tokens": 176,
+                "tokens": 206
+              }
+            }
+          ],
+          "metadata": {
+            "operation": "stream",
+            "testRunId": "<run:1>"
+          }
+        },
+        {
+          "name": "tanstack-text-operation",
+          "children": [
+            {
+              "name": "chat",
+              "type": "task",
+              "children": [
+                {
+                  "name": "chatStream",
+                  "type": "llm",
+                  "children": [],
+                  "input": [
+                    {
+                      "content": "Say hello in two words.",
+                      "role": "user"
+                    }
+                  ],
+                  "output": [
+                    {
+                      "finish_reason": "stop",
+                      "index": 0,
+                      "message": {
+                        "content": "Hello there!",
+                        "role": "assistant"
+                      }
+                    }
+                  ],
+                  "metadata": {
+                    "max_tokens": 1000,
+                    "model": "gpt-5.4-nano-2026-03-17",
+                    "provider": "openai"
+                  },
+                  "metrics": {
+                    "completion_tokens": 7,
+                    "prompt_tokens": 12,
+                    "time_to_first_token": 0,
+                    "tokens": 19
+                  }
+                }
+              ],
+              "input": [
+                {
+                  "content": "Say hello in two words.",
+                  "role": "user"
+                }
+              ],
+              "output": "Hello there!",
+              "metadata": {
+                "model": "gpt-5.4-nano-2026-03-17",
+                "provider": "openai"
+              },
+              "metrics": {
+                "completion_tokens": 7,
+                "prompt_tokens": 12,
+                "tokens": 19
+              }
+            }
+          ],
+          "metadata": {
+            "operation": "text",
+            "testRunId": "<run:1>"
+          }
+        },
+        {
+          "name": "tanstack-structured-operation",
+          "children": [
+            {
+              "name": "chat",
+              "type": "task",
+              "children": [
+                {
+                  "name": "chatStream",
+                  "type": "llm",
+                  "children": [],
+                  "input": [
+                    {
+                      "content": "What is the capital of France?",
+                      "role": "user"
+                    }
+                  ],
+                  "output": [
+                    {
+                      "finish_reason": "stop",
+                      "index": 0,
+                      "message": {
+                        "content": "{\"capital\":\"Paris\"}",
+                        "role": "assistant"
+                      }
+                    }
+                  ],
+                  "metadata": {
+                    "model": "gpt-5.4-nano-2026-03-17",
+                    "provider": "openai"
+                  },
+                  "metrics": {
+                    "completion_tokens": 13,
+                    "prompt_tokens": 35,
+                    "time_to_first_token": 0,
+                    "tokens": 48
+                  }
+                }
+              ],
+              "input": [
+                {
+                  "content": "What is the capital of France?",
+                  "role": "user"
+                }
+              ],
+              "output": {
+                "capital": "Paris"
+              },
+              "metadata": {
+                "model": "gpt-5.4-nano-2026-03-17",
+                "provider": "openai"
+              },
+              "metrics": {
+                "completion_tokens": 13,
+                "prompt_tokens": 35,
+                "tokens": 48
+              }
+            }
+          ],
+          "metadata": {
+            "operation": "structured",
+            "testRunId": "<run:1>"
+          }
+        },
+        {
+          "name": "tanstack-embed-operation",
+          "children": [
+            {
+              "name": "embed",
+              "type": "llm",
+              "children": [],
+              "input": {
+                "inputs": [
+                  {
+                    "content": "Paris is sunny."
+                  },
+                  {
+                    "content": "Berlin is cloudy."
+                  }
+                ],
+                "output_dimensions": 64
+              },
+              "output": {
+                "count": 2
+              },
+              "metadata": {
+                "model": "text-embedding-3-small",
+                "provider": "openai"
+              },
+              "metrics": {
+                "prompt_tokens": 8,
+                "tokens": 8
+              }
+            }
+          ],
+          "metadata": {
+            "operation": "embed",
+            "testRunId": "<run:1>"
+          }
+        }
+      ],
+      "metadata": {
+        "scenario": "tanstack-ai-instrumentation",
+        "testRunId": "<run:1>"
+      }
+    }
+  ]
+}

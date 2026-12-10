@@ -45,6 +45,7 @@ export const INSTRUMENTATION_NAMES = {
   OPENROUTER_AGENT: "openrouter-agent",
   PI_CODING_AGENT: "pi-coding-agent",
   STRANDS_AGENT_SDK: "strands-agent-sdk",
+  TANSTACK_AI: "tanstack-ai",
   TEMPORAL: "temporal",
   TYPESAFE: "typesafe",
   WORKERS_AI: "workers-ai",

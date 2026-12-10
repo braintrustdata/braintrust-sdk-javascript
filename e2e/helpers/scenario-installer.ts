@@ -48,7 +48,12 @@ const E2E_ROOT = path.resolve(HELPERS_DIR, "..");
 type ScenarioInstallInputs = {
   lockfileRaw: string;
   manifestRaw: string;
+  // Scenarios that need custom dependency resolution ship a pnpmfile. The
+  // lockfile records its checksum, so frozen installs need it too.
+  pnpmfileRaw?: string;
 };
+
+const PNPMFILE_NAME = ".pnpmfile.cjs";
 
 type CachedScenarioDependenciesResult =
   | { status: "no-manifest" }
@@ -197,9 +202,13 @@ async function readScenarioInstallInputs(
     );
   }
 
+  const pnpmfilePath = path.join(scenarioDir, PNPMFILE_NAME);
   return {
     lockfileRaw: await fs.readFile(lockfilePath, "utf8"),
     manifestRaw,
+    ...((await fileExists(pnpmfilePath))
+      ? { pnpmfileRaw: await fs.readFile(pnpmfilePath, "utf8") }
+      : {}),
   };
 }
 
@@ -219,6 +228,8 @@ function scenarioDependencyCacheKey(
   hash.update(inputs.manifestRaw);
   hash.update("\0");
   hash.update(inputs.lockfileRaw);
+  hash.update("\0");
+  hash.update(inputs.pnpmfileRaw ?? "");
 
   return `${scenarioNameForPath(scenarioDir)}-${hash.digest("hex").slice(0, 16)}`;
 }
@@ -265,6 +276,12 @@ async function installCachedScenarioDependencies({
       path.join(stagingDir, "pnpm-lock.yaml"),
       inputs.lockfileRaw,
     );
+    if (inputs.pnpmfileRaw !== undefined) {
+      await fs.writeFile(
+        path.join(stagingDir, PNPMFILE_NAME),
+        inputs.pnpmfileRaw,
+      );
+    }
     await installScenarioDependencies({
       preferOffline,
       scenarioDir: stagingDir,

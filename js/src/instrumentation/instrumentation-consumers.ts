@@ -27,6 +27,7 @@ import { registerInstrumentation as genkit } from "./registrations/genkit";
 import { registerInstrumentation as gitHubCopilot } from "./registrations/gitHubCopilot";
 import { registerInstrumentation as piCodingAgent } from "./registrations/piCodingAgent";
 import { registerInstrumentation as strandsAgentSDK } from "./registrations/strandsAgentSDK";
+import { registerInstrumentation as tanstackAI } from "./registrations/tanstackAI";
 import { registerInstrumentation as cloudflareAIChat } from "./registrations/cloudflareAIChat";
 import { registerInstrumentation as cloudflareAgents } from "./registrations/cloudflareAgents";
 import { registerInstrumentation as langchain } from "./registrations/langchain";
@@ -69,6 +70,7 @@ export function registerInstrumentationConsumers(): void {
   gitHubCopilot();
   piCodingAgent();
   strandsAgentSDK();
+  tanstackAI();
   cloudflareAIChat();
   cloudflareAgents();
   langchain();

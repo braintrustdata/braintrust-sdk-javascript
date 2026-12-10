@@ -34,6 +34,7 @@ import { openRouterConfigs } from "./openrouter";
 import { openRouterAgentConfigs } from "./openrouter-agent";
 import { piCodingAgentConfigs } from "./pi-coding-agent";
 import { strandsAgentSDKConfigs } from "./strands-agent-sdk";
+import { tanStackAIConfigs } from "./tanstack-ai";
 import { deepgramConfigs } from "./deepgram";
 import { falConfigs } from "./fal";
 import { elevenLabsConfigs } from "./elevenlabs";
@@ -129,6 +130,10 @@ const defaultInstrumentationConfigGroups: readonly InstrumentationConfigGroup[] 
     {
       integrations: ["strandsAgentSDK"],
       configs: strandsAgentSDKConfigs,
+    },
+    {
+      integrations: ["tanstackAI"],
+      configs: tanStackAIConfigs,
     },
     {
       integrations: ["livekit"],
