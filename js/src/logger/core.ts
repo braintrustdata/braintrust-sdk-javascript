@@ -4497,6 +4497,7 @@ export type InitLoggerOptions = FullLoginOptions & {
  * @param setCurrent If true (the default), set the global current-experiment to the newly-created one.
  * @returns The newly created Logger.
  */
+export function initLogger(options?: InitLoggerOptions): Logger;
 export function initLogger(options: Readonly<InitLoggerOptions> = {}): Logger {
   const {
     projectName,

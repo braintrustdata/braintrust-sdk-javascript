@@ -354,6 +354,7 @@ export async function serializeDatasetForExperiment({
  * @param options.metadata A dictionary with additional data when initializing a dataset by name. Cannot be used with `datasetId`. The values in `metadata` can be any JSON-serializable type, but its keys must be strings.
  * @returns The initialized Dataset.
  */
+export function initDataset(options: FullInitDatasetOptions): Dataset;
 export function initDataset(
   options: Readonly<FullInitDatasetOptions>,
 ): Dataset {
