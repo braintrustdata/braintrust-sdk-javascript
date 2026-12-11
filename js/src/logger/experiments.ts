@@ -130,6 +130,9 @@ type InitializedExperiment<IsOpen extends boolean | undefined> =
  * @returns The newly created Experiment.
  */
 export function init<IsOpen extends boolean = false>(
+  options: FullInitOptions<IsOpen>,
+): InitializedExperiment<IsOpen>;
+export function init<IsOpen extends boolean = false>(
   options: Readonly<FullInitOptions<IsOpen>>,
 ): InitializedExperiment<IsOpen> {
   const {
