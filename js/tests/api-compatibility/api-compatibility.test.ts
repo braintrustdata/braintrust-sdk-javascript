@@ -187,11 +187,57 @@ function extractExportsFromDts(
         {
           name: exported.name,
           kind: declaration ? getNodeKind(declaration) : "re-export",
-          signature: declarations.map((node) => node.getText()).join("\n"),
+          signature: declarations
+            .map((node) => getCompatibilitySignature(node, program))
+            .join("\n"),
         },
       ];
     }),
   );
+}
+
+function getCompatibilitySignature(
+  node: ts.Declaration,
+  program: ts.Program,
+): string {
+  let signature = node.getText();
+  if (!ts.isFunctionDeclaration(node)) return signature;
+
+  const checker = program.getTypeChecker();
+  // Work backwards so replacements preserve offsets for earlier parameters.
+  for (const { type } of [...node.parameters].reverse()) {
+    if (
+      !type ||
+      !ts.isTypeReferenceNode(type) ||
+      type.typeName.getText() !== "Readonly"
+    )
+      continue;
+    const declaration = checker.getSymbolAtLocation(type.typeName)
+      ?.declarations?.[0];
+    const inner = type.typeArguments?.[0];
+    if (
+      !inner ||
+      !declaration ||
+      !program.isSourceFileDefaultLibrary(declaration.getSourceFile())
+    )
+      continue;
+
+    // Readonly is transparent for plain options, but can change the contract
+    // for arrays, tuples, callable types, and classes with private members.
+    const wrappedType = checker.getTypeFromTypeNode(type);
+    const innerType = checker.getTypeFromTypeNode(inner);
+    if (
+      innerType.flags & ts.TypeFlags.Any ||
+      !checker.isTypeAssignableTo(wrappedType, innerType) ||
+      !checker.isTypeAssignableTo(innerType, wrappedType)
+    )
+      continue;
+    signature =
+      signature.slice(0, type.getStart() - node.getStart()) +
+      inner.getText() +
+      signature.slice(type.end - node.getStart());
+  }
+  return signature;
 }
 
 function getNodeKind(node: ts.Node): string {
@@ -2425,6 +2471,38 @@ describe("areClassSignaturesCompatible", () => {
 
     expect(areClassSignaturesCompatible(oldClass, newClass)).toBe(false);
   });
+});
+
+test("only unwraps Readonly parameters that accept the same arguments", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "braintrust-readonly-"));
+  try {
+    const declarations = `
+      type Options<T> = { value: T };
+      type Items = string[];
+      export function init<T>(options?: Readonly<Options<T>>): void;
+      export function items(input: Readonly<Items>): void;
+      export function result(): Readonly<Options<string>>;
+    `;
+    const before = path.join(dir, "before.d.ts");
+    const after = path.join(dir, "after.d.ts");
+    fs.writeFileSync(before, declarations);
+    fs.writeFileSync(
+      after,
+      declarations.replace(/Readonly<(Options<\w+>|Items)>/g, "$1"),
+    );
+    const program = ts.createProgram([before, after], { strict: true });
+    const comparison = compareExports(
+      extractExportsFromDts(program, before),
+      extractExportsFromDts(program, after),
+      "index.d.ts",
+    );
+    expect(comparison.modified.map(({ name }) => name).sort()).toEqual([
+      "items",
+      "result",
+    ]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 describe("areFunctionSignaturesCompatible", () => {
