@@ -21,7 +21,7 @@ overrides:
   "@deepseek-ai/cosmokit": "1.8.3"
   "@deepseek-ai/schemastery": "3.18.2"
   "handlebars": "^4.7.10"
-  "protobufjs": "^7.6.5"
+  "protobufjs": "^7.6.6"
   "body-parser@>=2.0.0 <2.3.0": "^2.3.0"
   "brace-expansion@>=3.0.0 <5.0.12": "^5.0.12"
   "esbuild": "0.28.1"
