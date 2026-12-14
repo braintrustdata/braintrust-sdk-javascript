@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@livekit/agents':
-        specifier: 1.11.0
-        version: 1.11.0(@livekit/rtc-node@1.2.2)(typescript@7.0.2)(zod@3.25.76)
+        specifier: 1.12.0
+        version: 1.12.0(@livekit/rtc-node@1.2.2)(typescript@7.0.2)(zod@3.25.76)
       '@livekit/agents-plugin-openai':
-        specifier: 1.11.0
-        version: 1.11.0(@livekit/agents@1.11.0(@livekit/rtc-node@1.2.2)(typescript@7.0.2)(zod@3.25.76))(@livekit/rtc-node@1.2.2)(zod@3.25.76)
+        specifier: 1.12.0
+        version: 1.12.0(@livekit/agents@1.12.0(@livekit/rtc-node@1.2.2)(typescript@7.0.2)(zod@3.25.76))(@livekit/rtc-node@1.2.2)(zod@3.25.76)
       '@livekit/rtc-node':
         specifier: 1.2.2
         version: 1.2.2
@@ -203,15 +203,17 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@livekit/agents-plugin-openai@1.11.0':
-    resolution: {integrity: sha512-zEFLzxSbJDEKex0ftWCGOKN2H0vpRfpEgW4eGlPy1UJ/DU7aDTgx2PUdiSVeMhRGSTyQ3A53jQKbVykOfVUS8w==}
+  '@livekit/agents-plugin-openai@1.12.0':
+    resolution: {integrity: sha512-18MURAYgzwIuYjjResAoot/uVOmpeX2hS0/gizp6i/+xpoB/cktxdXLk2FXdZBwmdLQoT+63c+/A2BF5kektfw==}
+    engines: {node: '>=22'}
     peerDependencies:
-      '@livekit/agents': 1.11.0
+      '@livekit/agents': 1.12.0
       '@livekit/rtc-node': ^1.2.2
       zod: ^3.25.76 || ^4.1.8
 
-  '@livekit/agents@1.11.0':
-    resolution: {integrity: sha512-srv/7SEYPeLwjOqnFQyI+rpLug8XI7Wru5I4DTdRia77zg+4HEIjFoSZ8Ay1BZqTmX5VHBUx5u/hc1zV1h1LyQ==}
+  '@livekit/agents@1.12.0':
+    resolution: {integrity: sha512-ttkOjMFn3DGnysfT9kDcDmfISSTnRtTZvIpk7UU7n5GmxJCSuJgzgCwf4YpWt5rFygD+c58NOYdmaCfGqqxtBA==}
+    engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
       '@livekit/rtc-node': ^1.2.2
@@ -327,11 +329,11 @@ packages:
   '@livekit/mutex@1.1.1':
     resolution: {integrity: sha512-EsshAucklmpuUAfkABPxJNhzj9v2sG7JuzFDL4ML1oJQSV14sqrpTYnsaOudMAw9yOaW53NU3QQTlUQoRs4czw==}
 
-  '@livekit/protocol@1.51.0':
-    resolution: {integrity: sha512-kEDEDaFvIcp5VlYBromdSKMJMEJKfPvXPfEaJPdEz1Qgo84gZAoLF2g58CcMlVYGsjrwE5XYgQxRS5B7KuEj3w==}
-
   '@livekit/protocol@1.54.1':
     resolution: {integrity: sha512-eW6iAeKQdljAD4aDmANnV2SE0iQ06Atw2F1F4kIiy4lXaD5bNTlfAnH27B+ZKgu49Nrnn172JnRQ3WxXVBhlBQ==}
+
+  '@livekit/protocol@1.56.0':
+    resolution: {integrity: sha512-HpC/MAyqfKLXZvQFjrtnQAOl809RUfAARxyThyrgACOvo4hh3oONOidHcwSqCT1MlyHtfWGqK7OnxnFVm93QAg==}
 
   '@livekit/rtc-ffi-bindings-darwin-arm64@0.13.2':
     resolution: {integrity: sha512-XPdp00ZHM5kiCRdKNxGer5eDrlq1KO4ck7CAisX+fWENUxTXzMhOPzbIxfjH28fMVw24Ajs8ViMJwvIUIKuBQA==}
@@ -813,6 +815,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   gopd@1.2.0:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
@@ -861,8 +864,8 @@ packages:
     resolution: {integrity: sha512-wy8OTjwsJwQRnQJkKnMJJ9vcytRdBPAgIF/Hy6+s1dAj42BHMKiyL8JzEieIl3JY7idt8eyHwBWTO8mh/+mtwA==}
     hasBin: true
 
-  livekit-server-sdk@2.19.1:
-    resolution: {integrity: sha512-tqjM5oPDDNBrkb/64YReta9UWP32l1a2m0HHXq8WOuEzwxh4zsaXjeZZtPG4Er4eVAk4kjR+EMxH7lPKzg1g6g==}
+  livekit-server-sdk@2.20.2:
+    resolution: {integrity: sha512-kknRU5x0UZioSeMImKPba0yej53yYUH71QOisIJkLdLEOORamAtRhdaTV/z9cdO8FexmaMYwOxFr2VtPf19tAg==}
     engines: {node: '>=19'}
 
   lru-cache@11.5.3:
@@ -1226,9 +1229,9 @@ snapshots:
   '@img/sharp-win32-x64@0.35.5':
     optional: true
 
-  '@livekit/agents-plugin-openai@1.11.0(@livekit/agents@1.11.0(@livekit/rtc-node@1.2.2)(typescript@7.0.2)(zod@3.25.76))(@livekit/rtc-node@1.2.2)(zod@3.25.76)':
+  '@livekit/agents-plugin-openai@1.12.0(@livekit/agents@1.12.0(@livekit/rtc-node@1.2.2)(typescript@7.0.2)(zod@3.25.76))(@livekit/rtc-node@1.2.2)(zod@3.25.76)':
     dependencies:
-      '@livekit/agents': 1.11.0(@livekit/rtc-node@1.2.2)(typescript@7.0.2)(zod@3.25.76)
+      '@livekit/agents': 1.12.0(@livekit/rtc-node@1.2.2)(typescript@7.0.2)(zod@3.25.76)
       '@livekit/rtc-node': 1.2.2
       openai: 6.49.0(ws@8.22.0)(zod@3.25.76)
       ws: 8.22.0
@@ -1240,7 +1243,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents@1.11.0(@livekit/rtc-node@1.2.2)(typescript@7.0.2)(zod@3.25.76)':
+  '@livekit/agents@1.12.0(@livekit/rtc-node@1.2.2)(typescript@7.0.2)(zod@3.25.76)':
     dependencies:
       '@bufbuild/protobuf': 1.10.1
       '@livekit/av': 10.0.0
@@ -1272,7 +1275,7 @@ snapshots:
       heap-js: 2.7.1
       json-schema: 0.4.0
       jsonrepair: 3.15.0
-      livekit-server-sdk: 2.19.1
+      livekit-server-sdk: 2.20.2
       ofetch: 1.5.1
       openai: 6.49.0(ws@8.22.0)(zod@3.25.76)
       pidusage: 4.0.1
@@ -1375,11 +1378,11 @@ snapshots:
 
   '@livekit/mutex@1.1.1': {}
 
-  '@livekit/protocol@1.51.0':
+  '@livekit/protocol@1.54.1':
     dependencies:
       '@bufbuild/protobuf': 1.10.1
 
-  '@livekit/protocol@1.54.1':
+  '@livekit/protocol@1.56.0':
     dependencies:
       '@bufbuild/protobuf': 1.10.1
 
@@ -1832,10 +1835,10 @@ snapshots:
 
   jsonrepair@3.15.0: {}
 
-  livekit-server-sdk@2.19.1:
+  livekit-server-sdk@2.20.2:
     dependencies:
       '@bufbuild/protobuf': 1.10.1
-      '@livekit/protocol': 1.51.0
+      '@livekit/protocol': 1.56.0
       jose: 5.10.0
 
   lru-cache@11.5.3: {}
