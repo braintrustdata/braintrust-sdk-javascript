@@ -6192,6 +6192,15 @@ export function deepCopyEvent<T extends Partial<BackgroundLogEvent>>(
     }
     return v;
   });
+  // Skip the per-value reviver when the JSON cannot contain an attachment
+  // placeholder. Payloads containing the marker still use the existing checks.
+  if (
+    attachments.length === 0 &&
+    typeof serialized === "string" &&
+    !serialized.includes(ATTACHMENT_MARKER_KEY)
+  ) {
+    return JSON.parse(serialized);
+  }
   const x = JSON.parse(serialized, (_k, v) => {
     if (isDeepCopyAttachmentPlaceholder(v, attachmentMarker)) {
       return attachments[v[ATTACHMENT_INDEX_KEY]];

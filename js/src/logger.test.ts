@@ -4689,4 +4689,10 @@ describe("sensitive data redaction", () => {
     const copy = deepCopyEvent({ input: span });
     expect(copy.input).toBe("<span>");
   });
+
+  test("copying an event whose toJSON returns undefined throws a syntax error", () => {
+    const event = { input: "value", toJSON: () => undefined };
+
+    expect(() => deepCopyEvent(event)).toThrow(SyntaxError);
+  });
 });
