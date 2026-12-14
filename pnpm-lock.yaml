@@ -20,7 +20,7 @@ overrides:
   '@deepseek-ai/cosmokit': 1.8.3
   '@deepseek-ai/schemastery': 3.18.2
   handlebars: ^4.7.10
-  protobufjs: ^7.6.5
+  protobufjs: ^7.6.6
   body-parser@>=2.0.0 <2.3.0: ^2.3.0
   brace-expansion@>=3.0.0 <5.0.12: ^5.0.12
   esbuild: 0.28.1
@@ -312,19 +312,19 @@ importers:
     devDependencies:
       '@temporalio/activity':
         specifier: ^1.25.0
-        version: 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+        version: 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       '@temporalio/client':
         specifier: ^1.25.0
-        version: 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+        version: 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       '@temporalio/common':
         specifier: ^1.25.0
-        version: 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+        version: 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       '@temporalio/worker':
         specifier: ^1.25.0
-        version: 1.25.0(esbuild@0.28.1)(long@5.3.2)(protobufjs@7.6.5)
+        version: 1.25.0(esbuild@0.28.1)(long@5.3.2)(protobufjs@7.6.6)
       '@temporalio/workflow':
         specifier: ^1.25.0
-        version: 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+        version: 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       '@types/node':
         specifier: ^22.15.21
         version: 22.19.1
@@ -2019,35 +2019,35 @@ packages:
     engines: {node: '>= 20.3.0'}
     peerDependencies:
       long: ^5.3.2
-      protobufjs: ^7.6.5
+      protobufjs: ^7.6.6
 
   '@temporalio/client@1.25.0':
     resolution: {integrity: sha512-IbWlxzQiQg2fuIum+d2PkQWOGPVPyeN294sKdBCylKxVsGc1IoixXjWjEZ0dxVuYNFZq+16Vn9Fh2UNVDfXePA==}
     engines: {node: '>= 20.3.0'}
     peerDependencies:
       long: ^5.3.2
-      protobufjs: ^7.6.5
+      protobufjs: ^7.6.6
 
   '@temporalio/common@1.25.0':
     resolution: {integrity: sha512-R9q/5wJZLi47kktJ3GfGh+eMO2HleRxKQGDysCvoObdVjK7Q+F+Vq0M1EeMu4EMHQZdT9A4vgN5rQ9L8cTgU8w==}
     engines: {node: '>= 20.3.0'}
     peerDependencies:
       long: ^5.3.2
-      protobufjs: ^7.6.5
+      protobufjs: ^7.6.6
 
   '@temporalio/core-bridge@1.25.0':
     resolution: {integrity: sha512-4C7lOpBXo9nTTwuEZwlPWGEZy3dchSbEgp+HeX87EbovC4QlPf1Th9iWz7jcce0C9l/O3kaXfA34uPMGRu15DA==}
     engines: {node: '>= 20.3.0'}
     peerDependencies:
       long: ^5.3.2
-      protobufjs: ^7.6.5
+      protobufjs: ^7.6.6
 
   '@temporalio/nexus@1.25.0':
     resolution: {integrity: sha512-uUq7FK0WdCQcwj57Tt1wIeLc51fn8FgAPN6+hiFD1A/o+EDpao7YZ2A/holuJ9cjFZk4c9lswKJaNZYTznE2fw==}
     engines: {node: '>= 20.3.0'}
     peerDependencies:
       long: ^5.3.2
-      protobufjs: ^7.6.5
+      protobufjs: ^7.6.6
 
   '@temporalio/proto@1.25.0':
     resolution: {integrity: sha512-cZF6C1F4ZHWrVwrDNW6hTB7HvBi1sofqPWxQrqJq0b9hPE21y5IU5rTNEUx3Ju6G03xqdpwdH0LECAul0KAi2Q==}
@@ -2058,14 +2058,14 @@ packages:
     engines: {node: '>= 20.3.0'}
     peerDependencies:
       long: ^5.3.2
-      protobufjs: ^7.6.5
+      protobufjs: ^7.6.6
 
   '@temporalio/workflow@1.25.0':
     resolution: {integrity: sha512-2Z5BvOtsfOHL3Dy+4cewXEHDu9NeseEn4FeaaitNwn704POgEfshz0zxyZB8ofxbna2P0wsC5l3rnYHkOvtX9A==}
     engines: {node: '>= 20.3.0'}
     peerDependencies:
       long: ^5.3.2
-      protobufjs: ^7.6.5
+      protobufjs: ^7.6.6
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -3866,8 +3866,8 @@ packages:
     resolution: {integrity: sha512-Qb1gy5OrP5+zDf2Bvnzdl3jsTf1qXVMazbvCoKhtKqVs4/YK4ozX4gKQJJVyNe+cajNPn0KoC0MC3FUmaHWEmQ==}
     engines: {node: ^10.13.0 || ^12.13.0 || ^14.15.0 || >=15.0.0}
 
-  protobufjs@7.6.5:
-    resolution: {integrity: sha512-/FPD0nUc9jH6rfFjji9IBqOz4pcSE3CsT1m7Ep6Mdb0LxSUMj8hgl6GomOvZzpNpAqqGaXA0P3VSrZLFzIhQrw==}
+  protobufjs@7.6.6:
+    resolution: {integrity: sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==}
     engines: {node: '>=12.0.0'}
 
   publint@0.3.25:
@@ -5130,7 +5130,7 @@ snapshots:
     dependencies:
       lodash.camelcase: 4.3.0
       long: 5.3.2
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
       yargs: 17.7.2
 
   '@humanfs/core@0.19.2':
@@ -5462,7 +5462,7 @@ snapshots:
       '@opentelemetry/sdk-logs': 0.200.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-metrics': 2.0.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.0.0(@opentelemetry/api@1.9.0)
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
 
   '@opentelemetry/otlp-transformer@0.217.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -5473,7 +5473,7 @@ snapshots:
       '@opentelemetry/sdk-logs': 0.217.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-metrics': 2.7.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 2.7.1(@opentelemetry/api@1.9.0)
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
 
   '@opentelemetry/resources@2.0.0(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -5968,68 +5968,68 @@ snapshots:
     dependencies:
       '@swc/counter': 0.1.3
 
-  '@temporalio/activity@1.25.0(long@5.3.2)(protobufjs@7.6.5)':
+  '@temporalio/activity@1.25.0(long@5.3.2)(protobufjs@7.6.6)':
     dependencies:
-      '@temporalio/client': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
-      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+      '@temporalio/client': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
+      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       long: 5.3.2
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
 
-  '@temporalio/client@1.25.0(long@5.3.2)(protobufjs@7.6.5)':
+  '@temporalio/client@1.25.0(long@5.3.2)(protobufjs@7.6.6)':
     dependencies:
       '@grpc/grpc-js': 1.14.6
-      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       '@temporalio/proto': 1.25.0
       long: 5.3.2
       nexus-rpc: 0.0.3
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
       uuid: 11.1.1
 
-  '@temporalio/common@1.25.0(long@5.3.2)(protobufjs@7.6.5)':
+  '@temporalio/common@1.25.0(long@5.3.2)(protobufjs@7.6.6)':
     dependencies:
       '@temporalio/proto': 1.25.0
       long: 5.3.2
       ms: 3.0.0-canary.202508261828
       nexus-rpc: 0.0.3
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
 
-  '@temporalio/core-bridge@1.25.0(long@5.3.2)(protobufjs@7.6.5)':
+  '@temporalio/core-bridge@1.25.0(long@5.3.2)(protobufjs@7.6.6)':
     dependencies:
       '@grpc/grpc-js': 1.14.6
-      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       long: 5.3.2
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
 
-  '@temporalio/nexus@1.25.0(long@5.3.2)(protobufjs@7.6.5)':
+  '@temporalio/nexus@1.25.0(long@5.3.2)(protobufjs@7.6.6)':
     dependencies:
-      '@temporalio/client': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
-      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+      '@temporalio/client': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
+      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       '@temporalio/proto': 1.25.0
       long: 5.3.2
       nexus-rpc: 0.0.3
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
 
   '@temporalio/proto@1.25.0':
     dependencies:
       long: 5.3.2
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
 
-  '@temporalio/worker@1.25.0(esbuild@0.28.1)(long@5.3.2)(protobufjs@7.6.5)':
+  '@temporalio/worker@1.25.0(esbuild@0.28.1)(long@5.3.2)(protobufjs@7.6.6)':
     dependencies:
       '@grpc/grpc-js': 1.14.6
       '@swc/core': 1.15.8
-      '@temporalio/activity': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
-      '@temporalio/client': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
-      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
-      '@temporalio/core-bridge': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
-      '@temporalio/nexus': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+      '@temporalio/activity': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
+      '@temporalio/client': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
+      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
+      '@temporalio/core-bridge': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
+      '@temporalio/nexus': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       '@temporalio/proto': 1.25.0
-      '@temporalio/workflow': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+      '@temporalio/workflow': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       heap-js: 2.7.1
       long: 5.3.2
       memfs: 4.51.1
       nexus-rpc: 0.0.3
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
       rxjs: 7.8.2
       source-map: 0.7.6
       source-map-loader: 5.0.0(webpack@5.112.2(@swc/core@1.15.8)(esbuild@0.28.1))
@@ -6056,13 +6056,13 @@ snapshots:
       - uglify-js
       - webpack-cli
 
-  '@temporalio/workflow@1.25.0(long@5.3.2)(protobufjs@7.6.5)':
+  '@temporalio/workflow@1.25.0(long@5.3.2)(protobufjs@7.6.6)':
     dependencies:
-      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.5)
+      '@temporalio/common': 1.25.0(long@5.3.2)(protobufjs@7.6.6)
       '@temporalio/proto': 1.25.0
       long: 5.3.2
       nexus-rpc: 0.0.3
-      protobufjs: 7.6.5
+      protobufjs: 7.6.6
 
   '@testing-library/dom@10.4.2':
     dependencies:
@@ -6673,7 +6673,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.1.1
-      vitest: 5.0.3(@opentelemetry/api@1.9.0)(@types/node@20.19.40)(@vitest/browser-preview@5.0.3)(@vitest/ui@5.0.3)(msw@2.13.6(@types/node@20.19.40)(typescript@5.4.4))(vite@8.4.1(@types/node@20.19.40)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.0))
+      vitest: 5.0.3(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(@vitest/browser-preview@5.0.3)(@vitest/ui@5.0.3(vitest@5.0.3))(@voidzero-dev/vite-plus-core@1.1.0(@arethetypeswrong/core@0.18.5)(@types/node@22.20.7)(esbuild@0.28.1)(jiti@2.6.1)(publint@0.3.25)(terser@5.51.2)(tsx@4.21.0)(typescript@5.9.3)(yaml@2.9.0))(msw@2.13.6(@types/node@22.20.7)(typescript@5.9.3))
 
   '@vitest/utils@5.0.3':
     dependencies:
@@ -8835,7 +8835,7 @@ snapshots:
       ansi-styles: 5.2.0
       react-is: 17.0.2
 
-  protobufjs@7.6.5:
+  protobufjs@7.6.6:
     dependencies:
       '@protobufjs/aspromise': 1.1.2
       '@protobufjs/base64': 1.1.2
