@@ -82,7 +82,10 @@ describeVariants("Cloudflare Think variants", () => {
       () => {
         for (const mode of ["manual", "auto"] as const) {
           defineCloudflareThinkAssertions({
-            usesV7Telemetry: variant.aiMajor === 7 && mode === "auto",
+            usesV7Telemetry:
+              variant.aiMajor === 7 &&
+              (mode === "auto" ||
+                variant.dependencyName === "cloudflare-think-v0-latest"),
             name: `${mode} Workers/Vite instrumentation`,
             runScenario: async ({ runScenarioDir }) => {
               await runScenarioDir({

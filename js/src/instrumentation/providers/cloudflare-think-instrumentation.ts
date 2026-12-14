@@ -17,8 +17,16 @@ import type { ChannelMessage } from "../core/tracing-types";
 // Think delegates inference and tool execution to AI SDK's streamText. Its
 // events keep the task open through stream consumption and provide the model,
 // tool, output, and usage data that the outer Think call does not expose.
+import {
+  BRAINTRUST_AI_SDK_V7_TELEMETRY,
+  type AISDKV7Telemetry,
+  type AISDKV7CreateTelemetryDispatcherArgs,
+} from "../../vendor-sdk-types/ai-sdk-v7-telemetry";
 import type { AISDKResult } from "../../vendor-sdk-types/ai-sdk";
-import type { CloudflareThinkMessage } from "../../vendor-sdk-types/cloudflare-think";
+import type {
+  CloudflareThinkHarnessInstance,
+  CloudflareThinkMessage,
+} from "../../vendor-sdk-types/cloudflare-think";
 import { braintrustAISDKTelemetry } from "../../wrappers/ai-sdk/telemetry";
 import { aiSDKChannels } from "./ai-sdk-interceptors";
 import {
@@ -30,6 +38,9 @@ import {
 } from "./ai-sdk-instrumentation";
 import { cloudflareThinkChannels } from "./cloudflare-think-interceptors";
 import {
+  cloudflareThinkHarnessRun,
+  cloudflareThinkHarnessTurns,
+  currentCloudflareThinkRun,
   registerCloudflareThinkSpan,
   unregisterCloudflareThinkSpan,
 } from "./cloudflare-think-context";
@@ -56,13 +67,23 @@ class CloudflareThinkInstrumentationConsumer {
 
   public register(): void {
     const telemetry = braintrustAISDKTelemetry();
+    cloudflareThinkChannels.construct.intercept(
+      (target, receiver, args, extra) => {
+        const instance = Reflect.apply(target, receiver, args);
+        runInstrumentation(() => observeHarness(instance, extra.moduleVersion));
+        return instance;
+      },
+    );
     this.subscribeToThinkRuns();
     this.subscribeToAISDKStreamTextSync();
-    this.subscribeToAISDKStreamTextAsync();
+    this.subscribeToAISDKStreamTextAsync(telemetry);
     aiSDKChannels.v7CreateTelemetryDispatcher.intercept(
       (target, receiver, args) => {
         const dispatcher = Reflect.apply(target, receiver, args);
-        if (this.currentState() && args[0]?.telemetry?.isEnabled !== false) {
+        if (
+          currentCloudflareThinkRun() &&
+          args[0]?.telemetry?.isEnabled !== false
+        ) {
           // Think must also work when the standalone AI SDK integration is
           // disabled. Dispatcher patching is shared and idempotent.
           runInstrumentation(() =>
@@ -77,6 +98,11 @@ class CloudflareThinkInstrumentationConsumer {
       },
     );
     aiSDKChannels.streamTextV7.intercept((target, receiver, args) => {
+      const harnessRun = cloudflareThinkHarnessRun(args[0]);
+      if (harnessRun)
+        return withCurrent(harnessRun.span, () =>
+          Reflect.apply(target, receiver, args),
+        );
       const state = this.currentState();
       const result = Reflect.apply(target, receiver, args);
       const telemetry = args[0]?.telemetry ?? args[0]?.experimental_telemetry;
@@ -265,10 +291,41 @@ class CloudflareThinkInstrumentationConsumer {
       return result;
     });
   }
-  private subscribeToAISDKStreamTextAsync(): void {
+  private subscribeToAISDKStreamTextAsync(telemetry: AISDKV7Telemetry): void {
     const channel = aiSDKChannels.streamText;
 
     channel.intercept((target, receiver, args, additional) => {
+      const params = args[0];
+      const run = cloudflareThinkHarnessRun(params);
+      if (run) {
+        const options = (params.telemetry ??
+          params.experimental_telemetry) as AISDKV7CreateTelemetryDispatcherArgs["telemetry"];
+        if (options?.isEnabled === false)
+          return Reflect.apply(target, receiver, args);
+        // Think 0.25 supplies its resolved per-call integrations to streamText.
+        const existing = options?.integrations;
+        const integrations = Array.isArray(existing)
+          ? existing
+          : existing
+            ? [existing]
+            : [];
+        const hasBraintrust = integrations.some(
+          (integration) => integration?.[BRAINTRUST_AI_SDK_V7_TELEMETRY],
+        );
+        return withCurrent(run.span, () =>
+          Reflect.apply(target, receiver, [
+            hasBraintrust
+              ? params
+              : {
+                  ...params,
+                  telemetry: {
+                    ...options,
+                    integrations: [...integrations, telemetry],
+                  },
+                },
+          ]),
+        );
+      }
       const event = {
         ...additional,
         arguments: args,
@@ -425,6 +482,143 @@ class CloudflareThinkInstrumentationConsumer {
       this.statesBySpanId.delete(state.span.spanId);
     }
   }
+}
+
+// Since Think 0.25 the durable harness owns the turn. It can execute several
+// independent streamText calls and runs tools outside those calls.
+const observedHarnesses = new WeakSet<object>();
+
+function observeHarness(
+  instance: CloudflareThinkHarnessInstance,
+  moduleVersion?: string,
+): void {
+  if (observedHarnesses.has(instance.harness)) return;
+  const conversationId = instance.ctx.id.toString();
+  const turns = new Map<string, { span: Span; tools: Map<string, Span> }>();
+  instance.harness.observe((_session, event) =>
+    runInstrumentation(() => {
+      const id = event.operationId;
+      if (event.type === "run-start") {
+        if (turns.has(id) || isAutoInstrumentationSuppressed()) return;
+        const span = startSpan(
+          withSpanInstrumentationName(
+            {
+              name: "Think.runTurn",
+              spanAttributes: { type: SpanTypeAttribute.TASK },
+              event: {
+                metadata: {
+                  braintrust: {
+                    integration_name: "cloudflare-think",
+                    sdk_language: "typescript",
+                  },
+                  ...(moduleVersion && {
+                    "cloudflare_think.version": moduleVersion,
+                  }),
+                },
+              },
+            },
+            INSTRUMENTATION_NAMES.CLOUDFLARE_THINK,
+          ),
+        );
+        const totals: Record<string, number> = {};
+        let started = false;
+        const run = {
+          span,
+          startTelemetry(
+            input: unknown,
+            { braintrust: _braintrust, ...metadata }: Record<string, unknown>,
+          ) {
+            if (!started)
+              span.log({
+                ...(input !== undefined && {
+                  input: extractThinkTaskInput(input),
+                }),
+                metadata,
+              });
+            started = true;
+            return true;
+          },
+          finishTelemetry(
+            output: unknown,
+            metrics: Record<string, number>,
+            error?: unknown,
+          ) {
+            for (const [name, value] of Object.entries(metrics)) {
+              if (name === "time_to_first_token") totals[name] ??= value;
+              else totals[name] = (totals[name] ?? 0) + value;
+            }
+            span.log({
+              metrics: { ...totals },
+              ...(output !== undefined && {
+                output: extractThinkTaskOutput(output),
+              }),
+              ...(error !== undefined && { error }),
+            });
+          },
+        };
+        turns.set(id, { span, tools: new Map() });
+        cloudflareThinkHarnessTurns().set(
+          JSON.stringify([conversationId, id]),
+          run,
+        );
+        registerCloudflareThinkSpan(run);
+        return;
+      }
+      const turn = turns.get(id);
+      if (!turn) return;
+      if (event.type === "run-end") {
+        for (const tool of turn.tools.values()) tool.end();
+        unregisterCloudflareThinkSpan(turn.span);
+        cloudflareThinkHarnessTurns().delete(
+          JSON.stringify([conversationId, id]),
+        );
+        turns.delete(id);
+        turn.span.end();
+        return;
+      }
+      const chunk = event.chunk;
+      if (event.type !== "chunk" || !chunk) return;
+      if (
+        chunk.type === "tool-input-available" &&
+        !turn.tools.has(chunk.toolCallId)
+      ) {
+        turn.tools.set(
+          chunk.toolCallId,
+          turn.span.startSpan(
+            withSpanInstrumentationName(
+              {
+                name: chunk.toolName,
+                spanAttributes: { type: SpanTypeAttribute.TOOL },
+                event: {
+                  input: chunk.input,
+                  metadata: {
+                    toolName: chunk.toolName,
+                    toolCallId: chunk.toolCallId,
+                  },
+                },
+              },
+              INSTRUMENTATION_NAMES.CLOUDFLARE_THINK,
+            ),
+          ),
+        );
+      } else if (
+        (chunk.type === "tool-output-available" && !chunk.preliminary) ||
+        chunk.type === "tool-output-error"
+      ) {
+        const tool = turn.tools.get(chunk.toolCallId);
+        tool?.log(
+          chunk.type === "tool-output-error"
+            ? { error: chunk.errorText }
+            : { output: chunk.output },
+        );
+        tool?.end();
+        turn.tools.delete(chunk.toolCallId);
+      } else if (chunk.type === "error") {
+        turn.span.log({ error: chunk.errorText });
+      }
+    }),
+  );
+  observedHarnesses.add(instance.harness);
 }
 
 function extractFallbackInput(
