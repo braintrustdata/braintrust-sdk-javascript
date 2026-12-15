@@ -24,6 +24,7 @@ span_tree:
     │           input: "Reply with exactly: OK"
     │           output: "OK"
     │           └── github.copilot.llm [llm]
+    │               output: "OK"
     │               metadata: {
     │                 "github_copilot.api_call_id": "chatcmpl-Ejc3CrnOtio14GGxwY6VQBy1py4K9",
     │                 "github_copilot.cost": 0,
@@ -60,6 +61,7 @@ span_tree:
             │   input: "What is the weather in Tokyo? Use the get_weather tool and report the result."
             │   output: ""
             │   ├── github.copilot.llm [llm]
+            │   │   output: ""
             │   │   metadata: {
             │   │     "github_copilot.api_call_id": "chatcmpl-Ejc3DNOqOphYcvZOQoMYXxOHcqyEg",
             │   │     "github_copilot.cost": 0,
@@ -91,6 +93,7 @@ span_tree:
             └── Copilot Turn [task]
                 output: "The weather in Tokyo is 72°F and sunny."
                 └── github.copilot.llm [llm]
+                    output: "The weather in Tokyo is 72°F and sunny."
                     metadata: {
                       "github_copilot.api_call_id": "chatcmpl-Ejc3E42xLuIQStuqboQwUS5X4wNgT",
                       "github_copilot.cost": 0,

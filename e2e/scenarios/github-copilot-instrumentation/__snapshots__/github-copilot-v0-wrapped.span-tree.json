@@ -19,6 +19,7 @@
                       "name": "github.copilot.llm",
                       "type": "llm",
                       "children": [],
+                      "output": "OK",
                       "metadata": {
                         "github_copilot.api_call_id": "chatcmpl-Dz0m4bFQA3x9b0lECIv2URbntiufR",
                         "github_copilot.cost": 0,
@@ -73,6 +74,7 @@
                       "name": "github.copilot.llm",
                       "type": "llm",
                       "children": [],
+                      "output": "",
                       "metadata": {
                         "github_copilot.api_call_id": "chatcmpl-Dz0m8BrtPeNu6rFlhy8HV9YiamecI",
                         "github_copilot.cost": 0,
@@ -118,6 +120,7 @@
                       "name": "github.copilot.llm",
                       "type": "llm",
                       "children": [],
+                      "output": "The weather in Tokyo is currently 72°F and sunny.",
                       "metadata": {
                         "github_copilot.api_call_id": "chatcmpl-Dz0m9qFHEsV0C0HGsShZRoufrdlU1",
                         "github_copilot.cost": 0,

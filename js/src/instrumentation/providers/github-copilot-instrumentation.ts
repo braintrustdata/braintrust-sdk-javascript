@@ -115,6 +115,9 @@ type SessionState = {
   pendingUserMessages: Map<string, string>;
   // Accumulated assistant message content for current LLM call, per agentKey
   currentMessageContent: Map<string, string>;
+  // LLM spans awaiting their assistant.message, per agentKey. The CLI emits
+  // assistant.usage when the model call returns, before assistant.message.
+  pendingLlms: Map<string, Span>;
   // Active tool spans, keyed by toolCallId
   activeTools: Map<string, SpanWithId>;
   // Sub-agent spans, keyed by spawning toolCallId
@@ -199,9 +202,15 @@ function handleTurnEnd(state: SessionState, agentId: string | undefined): void {
     return;
   }
 
+  endPendingLlm(state, key);
   turn.span.end();
   state.activeTurns.delete(key);
   state.currentMessageContent.delete(key);
+}
+
+function endPendingLlm(state: SessionState, key: string): void {
+  state.pendingLlms.get(key)?.end();
+  state.pendingLlms.delete(key);
 }
 
 function handleAssistantMessage(
@@ -209,8 +218,15 @@ function handleAssistantMessage(
   agentId: string | undefined,
   content: string,
 ): void {
-  state.currentMessageContent.set(agentKey(agentId), content);
-  const turn = state.activeTurns.get(agentKey(agentId));
+  const key = agentKey(agentId);
+  const llm = state.pendingLlms.get(key);
+  if (llm) {
+    llm.log({ output: content });
+    endPendingLlm(state, key);
+  } else {
+    state.currentMessageContent.set(key, content);
+  }
+  const turn = state.activeTurns.get(key);
   if (turn) {
     turn.span.log({ output: content });
   }
@@ -222,6 +238,7 @@ async function handleUsage(
   usage: GitHubCopilotUsageData,
 ): Promise<void> {
   const key = agentKey(agentId);
+  endPendingLlm(state, key);
   const turn = state.activeTurns.get(key);
   const parentId = turn ? await turn.id : await state.session.id;
   const content = state.currentMessageContent.get(key);
@@ -239,13 +256,19 @@ async function handleUsage(
     ),
   );
 
+  // Session events do not expose the request messages of individual model
+  // calls, so the span has no input.
   llmSpan.log({
     output: content ?? undefined,
     metadata,
     metrics,
   });
 
-  llmSpan.end();
+  if (content === undefined) {
+    state.pendingLlms.set(key, llmSpan);
+  } else {
+    llmSpan.end();
+  }
 
   state.currentMessageContent.delete(key);
   state.totalInputTokens += usage.inputTokens ?? 0;
@@ -437,6 +460,11 @@ function handleSessionEnd(
       subAgent.span.end();
     }
     state.subAgents.clear();
+
+    for (const llm of state.pendingLlms.values()) {
+      llm.end();
+    }
+    state.pendingLlms.clear();
 
     for (const turn of state.activeTurns.values()) {
       turn.span.end();
@@ -717,6 +745,7 @@ function traceSessionCreation<T>(
       activeTurns: new Map(),
       pendingUserMessages: new Map(),
       currentMessageContent: new Map(),
+      pendingLlms: new Map(),
       activeTools: new Map(),
       subAgents: new Map(),
       agentIdToToolCallId: new Map(),

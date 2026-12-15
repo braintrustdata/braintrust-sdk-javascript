@@ -1,4 +1,14 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
+import { initLogger } from "../../logger/core";
+import { _exportsForTestingOnly } from "../../logger/testing";
 import { configureNode } from "../../node/config";
 import type { GitHubCopilotSessionConfig } from "../../vendor-sdk-types/github-copilot";
 import { wrapCopilotClient } from "../../wrappers/github-copilot";
@@ -42,6 +52,75 @@ describe("session-end hooks", () => {
       expect(unsubscribe).toHaveBeenCalledOnce();
     },
   );
+});
+
+describe("model call spans", () => {
+  let backgroundLogger: ReturnType<
+    typeof _exportsForTestingOnly.useTestBackgroundLogger
+  >;
+
+  beforeAll(async () => {
+    await _exportsForTestingOnly.simulateLoginForTests();
+  });
+
+  beforeEach(() => {
+    backgroundLogger = _exportsForTestingOnly.useTestBackgroundLogger();
+    initLogger({
+      projectName: "github-copilot-instrumentation.test.ts",
+      projectId: "test-project-id",
+    });
+  });
+
+  afterEach(() => {
+    _exportsForTestingOnly.clearTestBackgroundLogger();
+  });
+
+  const usage = {
+    type: "assistant.usage",
+    data: { model: "gpt-4.1", inputTokens: 10, outputTokens: 2 },
+  };
+  const message = { type: "assistant.message", data: { content: "OK" } };
+
+  it.each([
+    ["usage before message", [usage, message]],
+    ["message before usage", [message, usage]],
+  ])("records the assistant message as output (%s)", async (_, events) => {
+    let emit: (event: unknown) => void = () => {};
+    const config: GitHubCopilotSessionConfig = {
+      onPermissionRequest: () => ({}),
+    };
+    const client = wrapCopilotClient({
+      createSession: async (_config: GitHubCopilotSessionConfig) => ({
+        on: (handler: (event: unknown) => void) => {
+          emit = handler;
+          return () => {};
+        },
+      }),
+      resumeSession: vi.fn(),
+    });
+    await client.createSession(config);
+    for (const event of [
+      { type: "user.message", data: { content: "Reply with exactly: OK" } },
+      { type: "assistant.turn_start", data: {} },
+      ...events,
+      { type: "assistant.turn_end", data: {} },
+    ])
+      emit(event);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await config.hooks?.onSessionEnd?.(
+      { reason: "complete", cwd: "/tmp", timestamp: 0 },
+      { sessionId: "test-session" },
+    );
+
+    const spans = (await backgroundLogger.drain()) as any[];
+    const llm = spans.filter(
+      (span) => span.span_attributes?.name === "github.copilot.llm",
+    );
+    expect(llm).toHaveLength(1);
+    expect(llm[0].output).toBe("OK");
+    expect(llm[0].metrics.end).toBeDefined();
+    expect(llm[0].metrics.tokens).toBe(12);
+  });
 });
 
 describe("extractMetricsFromUsage", () => {

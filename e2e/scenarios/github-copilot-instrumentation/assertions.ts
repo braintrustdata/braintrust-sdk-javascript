@@ -237,6 +237,8 @@ export function defineGitHubCopilotInstrumentationAssertions(options: {
         expect(llm?.metrics?.prompt_tokens).toBeGreaterThan(0);
         expect(llm?.metrics?.completion_tokens).toBeGreaterThan(0);
         expect(llm?.metrics?.tokens).toBeGreaterThan(0);
+        // assistant.usage precedes assistant.message; the reply still lands here.
+        expect(llm?.row.output).toEqual(expect.stringContaining("OK"));
       },
     );
 
