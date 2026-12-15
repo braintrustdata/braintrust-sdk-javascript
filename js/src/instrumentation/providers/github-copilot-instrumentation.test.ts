@@ -103,15 +103,12 @@ describe("model call spans", () => {
       { type: "user.message", data: { content: "Reply with exactly: OK" } },
       { type: "assistant.turn_start", data: {} },
       ...events,
-      { type: "assistant.turn_end", data: {} },
-    ])
+    ]) {
       emit(event);
-    await new Promise((resolve) => setTimeout(resolve, 10));
-    await config.hooks?.onSessionEnd?.(
-      { reason: "complete", cwd: "/tmp", timestamp: 0 },
-      { sessionId: "test-session" },
-    );
+    }
+    await new Promise((resolve) => setImmediate(resolve));
 
+    // Turn and session cleanup can also end a pending model span.
     const spans = (await backgroundLogger.drain()) as any[];
     const llm = spans.filter(
       (span) => span.span_attributes?.name === "github.copilot.llm",
@@ -120,6 +117,11 @@ describe("model call spans", () => {
     expect(llm[0].output).toBe("OK");
     expect(llm[0].metrics.end).toBeDefined();
     expect(llm[0].metrics.tokens).toBe(12);
+
+    await config.hooks?.onSessionEnd?.(
+      { reason: "complete", cwd: "/tmp", timestamp: 0 },
+      { sessionId: "test-session" },
+    );
   });
 });
 
