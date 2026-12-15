@@ -521,19 +521,13 @@ async function captureSubagent(
     return;
   }
   const existing = recordValue(state.subagents, subagentId);
-  const observedOpenedAt = read(subagent, "opened_at");
-  const openedAt =
-    typeof observedOpenedAt === "number" &&
-    Number.isFinite(observedOpenedAt) &&
-    observedOpenedAt >= 0
-      ? observedOpenedAt
-      : (existing?.openedAt ?? observedAt);
-  const observedClosedAt = read(subagent, "closed_at");
+  // Span times use the local observation clock, like the turn's start time.
+  // Provider timestamps are whole seconds from another clock (or a recording)
+  // and can place a span's end before its locally recorded start.
+  const openedAt = existing?.openedAt ?? observedAt;
   const closedAt =
-    typeof observedClosedAt === "number" &&
-    Number.isFinite(observedClosedAt) &&
-    observedClosedAt >= 0
-      ? observedClosedAt
+    eventType === "agent.session.subagent.closed"
+      ? (existing?.closedAt ?? observedAt)
       : existing?.closedAt;
   const parentAgentId =
     stringValue(read(subagent, "parent_agent_id")) ?? existing?.parentAgentId;
@@ -554,7 +548,7 @@ async function captureSubagent(
     },
   );
   if (eventType === "agent.session.subagent.closed") {
-    span.end({ endTime: closedAt ?? observedAt });
+    span.end({ endTime: closedAt });
   }
 }
 
@@ -603,15 +597,7 @@ async function captureTurnLifecycle(
   if (turnId && subagentId) {
     setRecordValue(state.turnSubagents, turnId, subagentId);
     if (!recordValue(state.subagents, subagentId)) {
-      const createdAt = read(turn, "created_at");
-      setRecordValue(state.subagents, subagentId, {
-        openedAt:
-          typeof createdAt === "number" &&
-          Number.isFinite(createdAt) &&
-          createdAt >= 0
-            ? createdAt
-            : observedAt,
-      });
+      setRecordValue(state.subagents, subagentId, { openedAt: observedAt });
     }
     await startSubagentSpan(state, subagentId);
   }
@@ -627,13 +613,6 @@ async function captureTurnLifecycle(
     }
     return;
   }
-  const completedAt = read(turn, "completed_at");
-  const endTime =
-    typeof completedAt === "number" &&
-    Number.isFinite(completedAt) &&
-    completedAt >= 0
-      ? completedAt
-      : observedAt;
   const usage = read(event, "usage") ?? read(turn, "usage");
   const error =
     eventType === "agent.session.turn.completed"
@@ -644,7 +623,9 @@ async function captureTurnLifecycle(
             ? "OpenAI Agents turn cancelled"
             : "OpenAI Agents turn failed",
         );
-  await closeTrace(state, endTime, error, usage);
+  // The turn starts on the local clock, so it ends on the same clock rather
+  // than at the provider's `completed_at`.
+  await closeTrace(state, observedAt, error, usage);
 }
 
 async function captureEvent(
@@ -693,16 +674,9 @@ async function captureEvent(
     handled = true;
   } else if (eventType === "agent.session.failed") {
     const session = read(event, "session");
-    const lastActiveAt = read(session, "last_active_at");
-    const endTime =
-      typeof lastActiveAt === "number" &&
-      Number.isFinite(lastActiveAt) &&
-      lastActiveAt >= 0
-        ? lastActiveAt
-        : observedAt;
     await closeTrace(
       next,
-      endTime,
+      observedAt,
       loggedError(read(session, "error"), "OpenAI Agents session failed"),
       read(session, "usage"),
     );

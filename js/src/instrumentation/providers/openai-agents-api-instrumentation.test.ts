@@ -159,7 +159,6 @@ describe("OpenAI Agents API instrumentation", () => {
       metrics: {
         completion_reasoning_tokens: 1,
         completion_tokens: 4,
-        end: 200,
         prompt_cached_tokens: 3,
         prompt_tokens: 10,
         time_to_first_token: expect.any(Number),
@@ -182,6 +181,10 @@ describe("OpenAI Agents API instrumentation", () => {
       span_parents: [root?.span_id],
     });
     expect(rows.some((row) => row.span_attributes?.type === "llm")).toBe(false);
+    // The provider's completed_at (200) comes from another clock than the
+    // locally recorded start, so it must not be used as the end time.
+    expect(root?.metrics.end).toBeGreaterThanOrEqual(root?.metrics.start);
+    expect(tool?.metrics.end).toBeGreaterThanOrEqual(tool?.metrics.start);
   });
 
   it("nests subagent tools under a subagent task", async () => {
@@ -283,10 +286,14 @@ describe("OpenAI Agents API instrumentation", () => {
         agent_name: "Researcher",
         parent_agent_id: "root-agent",
       },
-      metrics: { end: 140, start: 110 },
       span_attributes: { type: "task" },
       span_parents: [root?.span_id],
     });
+    expect(subagent?.metrics.start).toBeGreaterThanOrEqual(root?.metrics.start);
+    expect(subagent?.metrics.end).toBeGreaterThanOrEqual(
+      subagent?.metrics.start,
+    );
+    expect(root?.metrics.end).toBeGreaterThanOrEqual(subagent?.metrics.end);
     expect(tool).toMatchObject({
       input: { city: "Vienna" },
       output: { result: "Vienna" },
@@ -330,6 +337,17 @@ describe("OpenAI Agents API instrumentation", () => {
       startOpenAIAgentsTrace({ input: "hello" }),
     );
     token = await updateOpenAIAgentsTrace(token, {
+      event_id: "evt-search",
+      item: {
+        action: { query: "Vienna weather", type: "search" },
+        id: "item-search",
+        status: "completed",
+        turn_id: "turn-1",
+        type: "web_search_call",
+      },
+      type: "agent.session.turn.item.done",
+    });
+    token = await updateOpenAIAgentsTrace(token, {
       event_id: "evt-completed",
       turn: { completed_at: 200, id: "turn-1", subagent_id: null },
       type: "agent.session.turn.completed",
@@ -344,8 +362,13 @@ describe("OpenAI Agents API instrumentation", () => {
     const root = rows.find(
       (row) => row.span_attributes?.name === "openai.agents.turn",
     );
+    const search = rows.find(
+      (row) => row.span_attributes?.name === "Web search",
+    );
     expect(root?.span_parents).toEqual([parentRow?.span_id]);
     expect(root?.root_span_id).toBe(parentRow?.root_span_id);
+    expect(search?.span_parents).toEqual([root?.span_id]);
+    expect(search?.root_span_id).toBe(parentRow?.root_span_id);
   });
 
   it("validates broadly typed start and update arguments at runtime", async () => {
