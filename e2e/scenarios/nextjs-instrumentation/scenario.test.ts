@@ -248,6 +248,16 @@ for (const scenario of scenarios) {
             "nextjs nodejs otel span",
           );
 
+          const exportedSpanIds = new Set(otelSpans.map((span) => span.spanId));
+          for (const span of otelSpans) {
+            if (span.parentSpanId) {
+              expect(
+                exportedSpanIds.has(span.parentSpanId),
+                `parent of ${span.name} was not exported`,
+              ).toBe(true);
+            }
+          }
+
           if (otelRequests[0]) {
             expect(otelRequests[0].headers["x-bt-parent"]).toContain(
               testRunId.toLowerCase().replace(/[^a-z0-9-]/g, "-"),

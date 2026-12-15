@@ -156,6 +156,27 @@ for (const scenario of scenarios) {
           );
           expect(nonAIRootSpans).toHaveLength(0);
 
+          // Model steps and tool calls stay in their operation's trace.
+          const spansById = new Map(
+            allSpans.map((span) => [span.spanId, span]),
+          );
+          const nestedSpans = allSpans.filter(
+            (span) =>
+              span.name.endsWith(".doGenerate") ||
+              span.name.endsWith(".doStream") ||
+              span.name === "ai.toolCall",
+          );
+          expect(nestedSpans.length).toBeGreaterThanOrEqual(3);
+          for (const span of nestedSpans) {
+            const parent = span.parentSpanId
+              ? spansById.get(span.parentSpanId)
+              : undefined;
+            expect(parent?.name, `${span.name} parent`).toMatch(
+              /^ai\.(generateText|streamText)$/,
+            );
+            expect(span.traceId).toBe(parent?.traceId);
+          }
+
           const spanTreeEntries = allSpans.map((span, index): SpanTreeEntry => {
             const spanId = span.spanId ?? `otel-span-${index}`;
             const attributes = Object.fromEntries(
