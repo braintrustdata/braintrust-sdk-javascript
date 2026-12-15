@@ -186,12 +186,10 @@ export function defineGenkitInstrumentationAssertions(options: {
       );
 
       expect(generateSpan?.row.metadata).toMatchObject({
-        provider: "genkit",
+        provider: "google",
       });
       expect(generateSpan?.span.type).toBe("llm");
-      expect(generateSpan?.metadata?.model).toEqual(
-        expect.stringContaining("gemini-3.1-flash-lite"),
-      );
+      expect(generateSpan?.metadata?.model).toBe("gemini-3.1-flash-lite");
       expect(generateSpan?.output).toBeDefined();
       expect(generateSpan?.metrics).toMatchObject({
         prompt_tokens: expect.any(Number),
@@ -204,20 +202,19 @@ export function defineGenkitInstrumentationAssertions(options: {
       }
 
       expect(streamSpan?.row.metadata).toMatchObject({
-        provider: "genkit",
+        provider: "google",
       });
       expect(streamSpan?.span.type).toBe("llm");
+      expect(streamSpan?.metadata?.model).toBe("gemini-3.1-flash-lite");
       expect(streamSpan?.output).toBeDefined();
       expect(streamSpan?.metrics?.time_to_first_token).toEqual(
         expect.any(Number),
       );
 
       expect(embedSpan?.row.metadata).toMatchObject({
-        provider: "genkit",
+        provider: "google",
       });
-      expect(embedSpan?.metadata?.model).toEqual(
-        expect.stringContaining("gemini-embedding-001"),
-      );
+      expect(embedSpan?.metadata?.model).toBe("gemini-embedding-001");
       expect(embedSpan?.output).toMatchObject({
         embedding_count: 1,
       });
@@ -240,7 +237,7 @@ export function defineGenkitInstrumentationAssertions(options: {
       );
 
       expect(generateSpan?.row.metadata).toMatchObject({
-        provider: "genkit",
+        provider: "google",
       });
       expect(generateSpan?.span.type).toBe("llm");
       expect(generateSpan?.output).toBeDefined();

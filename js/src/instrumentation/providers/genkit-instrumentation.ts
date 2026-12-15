@@ -388,8 +388,8 @@ function extractGenerateInput(input: GenkitGenerateInput): {
     ),
     metadata: {
       ...genkitProviderMetadata(),
+      ...modelMetadata(options.model),
       ...pickDefined({
-        model: modelName(options.model),
         temperature: configValue(options.config, "temperature"),
         maxOutputTokens: configValue(options.config, "maxOutputTokens"),
         max_output_tokens: configValue(options.config, "max_output_tokens"),
@@ -424,9 +424,8 @@ function extractGenerateResponseMetadata(
       : undefined;
 
   return {
-    ...genkitProviderMetadata(),
+    ...modelMetadata(result?.model ?? request?.model),
     ...pickDefined({
-      model: modelName(result?.model ?? request?.model),
       finishReason: result?.finishReason,
       finishMessage: result?.finishMessage,
     }),
@@ -458,9 +457,7 @@ function extractEmbedMetadata(
 ): Record<string, unknown> {
   return {
     ...genkitProviderMetadata(),
-    ...pickDefined({
-      model: modelName(params?.embedder),
-    }),
+    ...modelMetadata(params?.embedder),
   };
 }
 
@@ -757,15 +754,31 @@ function configValue(config: unknown, key: string): unknown {
   return isObject(config) ? config[key] : undefined;
 }
 
-function modelName(model: unknown): string | undefined {
-  if (typeof model === "string") {
-    return model;
+// Genkit plugins that only serve one vendor's models. Their namespaced model
+// references (`googleai/gemini-...`) map to that vendor's pricing provider and
+// model ID. Other references, including custom slash-delimited IDs and
+// multi-vendor plugins such as `vertexai`, are recorded as given.
+const GENKIT_PLUGIN_PROVIDERS: Record<string, string> = {
+  googleai: "google",
+  openai: "openai",
+  anthropic: "anthropic",
+};
+
+// Only sets `provider` for a mapped plugin, so it never replaces a provider
+// that an earlier log resolved with the `genkit` fallback.
+function modelMetadata(model: unknown): Record<string, unknown> {
+  const name = isObject(model) ? (model.name ?? model.model) : model;
+  if (typeof name !== "string") {
+    return {};
   }
-  if (isObject(model)) {
-    const name = model.name ?? model.model;
-    return typeof name === "string" ? name : undefined;
-  }
-  return undefined;
+  const slashIndex = name.indexOf("/");
+  const plugin = slashIndex > 0 ? name.slice(0, slashIndex) : undefined;
+  const modelId = name.slice(slashIndex + 1);
+  const provider =
+    plugin && Object.hasOwn(GENKIT_PLUGIN_PROVIDERS, plugin)
+      ? GENKIT_PLUGIN_PROVIDERS[plugin]
+      : undefined;
+  return provider && modelId ? { provider, model: modelId } : { model: name };
 }
 
 function pickDefined(values: Record<string, unknown>): Record<string, unknown> {

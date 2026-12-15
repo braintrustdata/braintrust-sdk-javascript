@@ -152,4 +152,115 @@ describe("registerGenkitInstrumentation stream patching", () => {
     expect(llm?.metrics).not.toHaveProperty("cached_tokens");
     expect(llm?.metrics).not.toHaveProperty("reasoning_tokens");
   });
+
+  it("records the pricing provider and model id instead of the Genkit model reference", async () => {
+    const logger = _exportsForTestingOnly.useTestBackgroundLogger();
+    registerGenkitInstrumentation();
+    const usage = { inputTokens: 1, outputTokens: 2, totalTokens: 3 };
+
+    await genkitChannels.generate.invoke(
+      () => Promise.resolve({ text: "ok", usage }),
+      undefined,
+      [{ model: { name: "googleai/gemini-3.1-flash-lite" }, prompt: "hi" }],
+      {},
+    );
+    const streamResult = genkitChannels.generateStream.invoke(
+      () => ({
+        response: Promise.resolve({ text: "ok", usage }),
+        stream: singleQueueStream([{ text: "ok" }]),
+      }),
+      undefined,
+      [{ model: "googleai/gemini-3.1-flash-lite", prompt: "hi" }],
+      {},
+    );
+    await collectAsync(streamResult.stream);
+    await genkitChannels.embed.invoke(
+      () => Promise.resolve([{ embedding: [0.1] }]),
+      undefined,
+      [{ content: "hi", embedder: "googleai/gemini-embedding-001" }],
+      {},
+    );
+    await genkitChannels.embed.invoke(
+      () => Promise.resolve([{ embedding: [0.1] }]),
+      undefined,
+      [{ content: "hi", embedder: { name: "customEmbedder" } }],
+      {},
+    );
+    await drainMicrotasks();
+
+    const spans = (await logger.drain()) as Record<string, any>[];
+    const metadataFor = (name: string) =>
+      spans
+        .filter((span) => span.span_attributes?.name === name)
+        .map((span) => span.metadata);
+    for (const name of ["genkit.generate", "genkit.generateStream"]) {
+      const rows = metadataFor(name);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const metadata of rows) {
+        expect(metadata).toMatchObject({
+          model: "gemini-3.1-flash-lite",
+          provider: "google",
+        });
+      }
+    }
+    expect(new Set(metadataFor("genkit.embed").map((m) => m.model))).toEqual(
+      new Set(["gemini-embedding-001", "customEmbedder"]),
+    );
+    expect(metadataFor("genkit.embed")).toContainEqual(
+      expect.objectContaining({
+        model: "gemini-embedding-001",
+        provider: "google",
+      }),
+    );
+    expect(metadataFor("genkit.embed")).toContainEqual(
+      expect.objectContaining({ model: "customEmbedder", provider: "genkit" }),
+    );
+  });
+
+  it("keeps unmapped model references and the resolved provider", async () => {
+    const logger = _exportsForTestingOnly.useTestBackgroundLogger();
+    registerGenkitInstrumentation();
+    const usage = { inputTokens: 1, outputTokens: 2, totalTokens: 3 };
+    const generate = (model: string, resultModel?: string) =>
+      genkitChannels.generate.invoke(
+        () =>
+          Promise.resolve({
+            text: "ok",
+            usage,
+            ...(resultModel ? { model: resultModel } : {}),
+          }),
+        undefined,
+        [{ model, prompt: model }],
+        {},
+      );
+
+    await generate("myorg/fine-tuned-model");
+    await generate("vertexai/claude-sonnet-4@20250514");
+    await generate("ollama/llama3");
+    // A response that reports the bare model ID keeps the mapped provider.
+    await generate("googleai/gemini-3.1-flash-lite", "gemini-3.1-flash-lite");
+    await drainMicrotasks();
+
+    const spans = (await logger.drain()) as Record<string, any>[];
+    const metadataByPrompt = Object.fromEntries(
+      spans
+        .filter((span) => span.span_attributes?.name === "genkit.generate")
+        .map((span) => [span.input, span.metadata]),
+    );
+    expect(metadataByPrompt["myorg/fine-tuned-model"]).toMatchObject({
+      model: "myorg/fine-tuned-model",
+      provider: "genkit",
+    });
+    expect(metadataByPrompt["vertexai/claude-sonnet-4@20250514"]).toMatchObject(
+      { model: "vertexai/claude-sonnet-4@20250514", provider: "genkit" },
+    );
+    expect(metadataByPrompt["ollama/llama3"]).toMatchObject({
+      model: "ollama/llama3",
+      provider: "genkit",
+    });
+    expect(metadataByPrompt["googleai/gemini-3.1-flash-lite"]).toMatchObject({
+      model: "gemini-3.1-flash-lite",
+      provider: "google",
+    });
+  });
 });

@@ -38,8 +38,8 @@
                       "metadata": {
                         "finishReason": "stop",
                         "maxOutputTokens": 24,
-                        "model": "googleai/gemini-3.1-flash-lite",
-                        "provider": "genkit",
+                        "model": "gemini-3.1-flash-lite",
+                        "provider": "google",
                         "temperature": 0
                       },
                       "metrics": {
@@ -85,8 +85,8 @@
                       "metadata": {
                         "finishReason": "stop",
                         "maxOutputTokens": 32,
-                        "model": "googleai/gemini-3.1-flash-lite",
-                        "provider": "genkit",
+                        "model": "gemini-3.1-flash-lite",
+                        "provider": "google",
                         "temperature": 0
                       },
                       "metrics": {
@@ -115,8 +115,8 @@
                         "embedding_count": 1
                       },
                       "metadata": {
-                        "model": "googleai/gemini-embedding-001",
-                        "provider": "genkit"
+                        "model": "gemini-embedding-001",
+                        "provider": "google"
                       }
                     }
                   ],
@@ -202,8 +202,8 @@
                       "metadata": {
                         "finishReason": "stop",
                         "maxOutputTokens": 64,
-                        "model": "googleai/gemini-3.1-flash-lite",
-                        "provider": "genkit",
+                        "model": "gemini-3.1-flash-lite",
+                        "provider": "google",
                         "temperature": 0
                       },
                       "metrics": {

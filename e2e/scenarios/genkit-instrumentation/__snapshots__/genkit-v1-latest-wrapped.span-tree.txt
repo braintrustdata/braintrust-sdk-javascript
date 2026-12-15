@@ -49,8 +49,8 @@ span_tree:
             │       metadata: {
             │         "finishReason": "stop",
             │         "maxOutputTokens": 24,
-            │         "model": "googleai/gemini-3.1-flash-lite",
-            │         "provider": "genkit",
+            │         "model": "gemini-3.1-flash-lite",
+            │         "provider": "google",
             │         "temperature": 0
             │       }
             │       metrics: {
@@ -88,8 +88,8 @@ span_tree:
             │       metadata: {
             │         "finishReason": "stop",
             │         "maxOutputTokens": 32,
-            │         "model": "googleai/gemini-3.1-flash-lite",
-            │         "provider": "genkit",
+            │         "model": "gemini-3.1-flash-lite",
+            │         "provider": "google",
             │         "temperature": 0
             │       }
             │       metrics: {
@@ -110,8 +110,8 @@ span_tree:
             │         "embedding_count": 1
             │       }
             │       metadata: {
-            │         "model": "googleai/gemini-embedding-001",
-            │         "provider": "genkit"
+            │         "model": "gemini-embedding-001",
+            │         "provider": "google"
             │       }
             ├── genkit-tool-operation
             │   metadata: {
@@ -164,8 +164,8 @@ span_tree:
                     metadata: {
                       "finishReason": "stop",
                       "maxOutputTokens": 64,
-                      "model": "googleai/gemini-3.1-flash-lite",
-                      "provider": "genkit",
+                      "model": "gemini-3.1-flash-lite",
+                      "provider": "google",
                       "temperature": 0
                     }
                     metrics: {
