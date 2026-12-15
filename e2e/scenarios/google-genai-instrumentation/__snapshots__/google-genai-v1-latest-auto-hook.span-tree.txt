@@ -75,6 +75,7 @@ span_tree:
     │       metadata: {
     │         "maxOutputTokens": 24,
     │         "model": "gemini-2.5-flash",
+    │         "provider": "google",
     │         "served_service_tier": "standard",
     │         "temperature": 0
     │       }
@@ -158,6 +159,7 @@ span_tree:
     │   │       "aspectRatio": "1:1"
     │   │     },
     │   │     "model": "gemini-2.5-flash-image",
+    │   │     "provider": "google",
     │   │     "responseModalities": [
     │   │       "IMAGE"
     │   │     ],
@@ -253,6 +255,7 @@ span_tree:
     │           "aspectRatio": "1:1"
     │         },
     │         "model": "gemini-2.5-flash-image",
+    │         "provider": "google",
     │         "responseModalities": [
     │           "IMAGE"
     │         ],
@@ -340,6 +343,7 @@ span_tree:
     │           "aspectRatio": "1:1"
     │         },
     │         "model": "gemini-2.5-flash-image",
+    │         "provider": "google",
     │         "responseModalities": [
     │           "IMAGE"
     │         ],
@@ -469,6 +473,7 @@ span_tree:
     │           "aspectRatio": "1:1"
     │         },
     │         "model": "gemini-2.5-flash-image",
+    │         "provider": "google",
     │         "responseModalities": [
     │           "IMAGE"
     │         ],
@@ -665,6 +670,7 @@ span_tree:
     │       metadata: {
     │         "maxOutputTokens": 64,
     │         "model": "gemini-2.5-flash",
+    │         "provider": "google",
     │         "served_service_tier": "standard",
     │         "systemInstruction": "You are a pirate. Always respond in pirate speak.",
     │         "temperature": 0
@@ -776,6 +782,7 @@ span_tree:
     │       metadata: {
     │         "maxOutputTokens": 64,
     │         "model": "gemini-2.5-flash",
+    │         "provider": "google",
     │         "served_service_tier": "standard",
     │         "temperature": 0
     │       }
@@ -1005,6 +1012,7 @@ span_tree:
     │       metadata: {
     │         "maxOutputTokens": 48,
     │         "model": "gemini-2.5-flash",
+    │         "provider": "google",
     │         "served_service_tier": "standard",
     │         "temperature": 0
     │       }
@@ -1044,6 +1052,7 @@ span_tree:
     │       metadata: {
     │         "maxOutputTokens": 64,
     │         "model": "gemini-2.5-flash",
+    │         "provider": "google",
     │         "temperature": 0
     │       }
     │       metrics: {
@@ -1107,6 +1116,7 @@ span_tree:
     │       metadata: {
     │         "maxOutputTokens": 24,
     │         "model": "gemini-2.5-flash",
+    │         "provider": "google",
     │         "served_service_tier": "standard",
     │         "temperature": 0
     │       }
@@ -1265,6 +1275,7 @@ span_tree:
     │         },
     │         "maxOutputTokens": 256,
     │         "model": "gemini-2.5-flash",
+    │         "provider": "google",
     │         "served_service_tier": "standard",
     │         "temperature": 0,
     │         "tools": [
@@ -1370,6 +1381,7 @@ span_tree:
     │         },
     │         "maxOutputTokens": 256,
     │         "model": "gemini-2.5-flash",
+    │         "provider": "google",
     │         "served_service_tier": "standard",
     │         "temperature": 0,
     │         "tools": [
@@ -1477,6 +1489,7 @@ span_tree:
     │       metadata: {
     │         "maxOutputTokens": 128,
     │         "model": "gemini-2.5-flash",
+    │         "provider": "google",
     │         "served_service_tier": "standard",
     │         "temperature": 0,
     │         "toolConfig": {
@@ -1593,6 +1606,7 @@ span_tree:
             metadata: {
               "maxOutputTokens": 128,
               "model": "gemini-2.5-flash",
+              "provider": "google",
               "served_service_tier": "standard",
               "temperature": 0,
               "toolConfig": {
