@@ -1,3 +1,4 @@
+import { ROOT_CONTEXT } from "@opentelemetry/api";
 import { OTLPHttpJsonTraceExporter } from "@vercel/otel";
 import { BraintrustExporter, braintrustOtlpConfig } from "@braintrust/otel";
 import {
@@ -48,14 +49,24 @@ async function emitOtelSpan(runtime: Runtime, testRunId: string) {
   const processor = new SimpleSpanProcessor(exporter);
   const provider = new BasicTracerProvider({ spanProcessors: [processor] });
 
+  // Start from the root context: on Edge, the active context holds Next.js'
+  // own "executing api route" span from the @vercel/otel provider registered in
+  // instrumentation.ts. That provider batches spans and only flushes per request
+  // through Vercel's request context, which `next start` lacks, so the parent
+  // would never be exported and this span would point to a missing parent.
   await provider
     .getTracer("nextjs-instrumentation-e2e")
-    .startActiveSpan(`nextjs ${runtime} otel span`, async (span) => {
-      span.setAttribute("runtime", runtime);
-      span.setAttribute("scenario", "nextjs-instrumentation");
-      span.setAttribute("testRunId", testRunId);
-      span.end();
-    });
+    .startActiveSpan(
+      `nextjs ${runtime} otel span`,
+      {},
+      ROOT_CONTEXT,
+      async (span) => {
+        span.setAttribute("runtime", runtime);
+        span.setAttribute("scenario", "nextjs-instrumentation");
+        span.setAttribute("testRunId", testRunId);
+        span.end();
+      },
+    );
 
   await processor.forceFlush();
   await provider.shutdown();

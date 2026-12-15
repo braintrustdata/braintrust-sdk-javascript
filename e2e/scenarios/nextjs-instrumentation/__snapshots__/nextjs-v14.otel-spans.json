@@ -14,7 +14,7 @@
       "scenario": "nextjs-instrumentation",
       "testRunId": "<run:1>"
     },
-    "hasParent": true,
+    "hasParent": false,
     "name": "nextjs edge otel span"
   }
 ]
