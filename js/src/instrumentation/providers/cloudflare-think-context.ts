@@ -1,3 +1,5 @@
+import { runInstrumentation } from "../core/observe-result";
+import type { AISDKCallParams } from "../../vendor-sdk-types/ai-sdk";
 import { _internalGetGlobalState, type Span } from "../../logger/core";
 
 export type CloudflareThinkRun = {
@@ -51,4 +53,34 @@ export function currentCloudflareThinkRun(): CloudflareThinkRun | undefined {
 
 export function cloudflareThinkSpanCountForTesting(): number {
   return getThinkSpans().size;
+}
+
+const HARNESS_TURNS = Symbol.for("braintrust.cloudflare-think.harness-turns");
+export function cloudflareThinkHarnessTurns(): Map<string, CloudflareThinkRun> {
+  const root = globalThis as typeof globalThis & {
+    [HARNESS_TURNS]?: Map<string, CloudflareThinkRun>;
+  };
+  return (root[HARNESS_TURNS] ??= new Map());
+}
+
+export function cloudflareThinkHarnessRun(
+  params: AISDKCallParams | undefined,
+): CloudflareThinkRun | undefined {
+  const turns = cloudflareThinkHarnessTurns();
+  if (!turns.size) return undefined;
+  return runInstrumentation(() => {
+    const context = params?.runtimeContext;
+    if (
+      !context ||
+      typeof context !== "object" ||
+      !("cloudflare.agents.turn.request_id" in context) ||
+      !("conversationId" in context)
+    )
+      return undefined;
+    const id = context["cloudflare.agents.turn.request_id"];
+    const conversation = context.conversationId;
+    if (typeof id === "string" && typeof conversation === "string") {
+      return turns.get(JSON.stringify([conversation, id]));
+    }
+  });
 }

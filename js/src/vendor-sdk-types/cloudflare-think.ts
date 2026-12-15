@@ -23,7 +23,31 @@ export type CloudflareThinkInstance = {
   ) => Promise<CloudflareThinkStreamableResult>;
 };
 
+export type CloudflareThinkHarnessEvent = {
+  type: string;
+  operationId: string;
+  chunk?: {
+    type: string;
+    toolCallId: string;
+    toolName: string;
+    input?: unknown;
+    output?: unknown;
+    errorText?: string;
+    preliminary?: boolean;
+  };
+};
+
+export type CloudflareThinkHarnessInstance = {
+  ctx: { id: { toString(): string } };
+  harness: {
+    observe(
+      listener: (session: string, event: CloudflareThinkHarnessEvent) => void,
+    ): unknown;
+  };
+};
+
 export type CloudflareThinkConstructor = {
+  new (...args: unknown[]): CloudflareThinkHarnessInstance;
   prototype: CloudflareThinkInstance & Record<PropertyKey, unknown>;
 };
 

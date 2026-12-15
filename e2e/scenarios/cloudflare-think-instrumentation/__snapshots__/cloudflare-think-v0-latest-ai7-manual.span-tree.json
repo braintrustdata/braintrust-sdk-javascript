@@ -9,13 +9,8 @@
           "type": "llm",
           "children": [],
           "input": {
-            "abortSignal": "[AbortSignal]",
-            "includeRawChunks": false,
-            "prompt": [
-              {
-                "content": "You are a deterministic weather-test agent. You must call lookup_weather exactly once with Vienna before answering. After the tool result, reply with exactly: \"Vienna is sunny and 21°C.\"\n\nYou are running inside a Think agent.\n\nCapabilities available in this turn:\n- You can inspect and edit the agent workspace using the available file tools.\n- Use the tools exposed in this turn when they materially improve accuracy or let you act on the user's request. Treat tool descriptions and schemas as the source of truth.\n- Some tools may call server code, browser/client code, MCP servers, extensions, or delegated agents. Use them according to their descriptions.\n- Do not claim access to capabilities that are not exposed as tools in this turn.",
-                "role": "system"
-              },
+            "instructions": "You are a deterministic weather-test agent. You must call lookup_weather exactly once with Vienna before answering. After the tool result, reply with exactly: \"Vienna is sunny and 21°C.\"\n\nYou are running inside a Think agent.\n\nCapabilities available in this turn:\n- You can inspect and edit the agent workspace using the available file tools.\n- Use the tools exposed in this turn when they materially improve accuracy or let you act on the user's request. Treat tool descriptions and schemas as the source of truth.\n- Some tools may call server code, browser/client code, MCP servers, extensions, or delegated agents. Use them according to their descriptions.\n- Do not claim access to capabilities that are not exposed as tools in this turn.",
+            "messages": [
               {
                 "content": [
                   {
@@ -26,8 +21,9 @@
                 "role": "user"
               }
             ],
-            "toolChoice": {
-              "type": "auto"
+            "model": {
+              "modelId": "gpt-5-nano",
+              "provider": "openai.chat"
             },
             "tools": [
               {
@@ -319,30 +315,37 @@
             ]
           },
           "output": {
-            "finishReason": {
-              "raw": "tool_calls",
-              "unified": "tool-calls"
-            },
-            "text": "",
-            "toolCalls": [
+            "content": [
               {
-                "input": "{\"city\":\"Vienna\"}",
-                "toolCallId": "<toolCallId:1>",
+                "input": {
+                  "city": "Vienna"
+                },
+                "toolCallId": "<toolCallId:2>",
                 "toolName": "lookup_weather",
                 "type": "tool-call"
               }
             ],
+            "finishReason": "tool-calls",
+            "providerMetadata": {
+              "openai": {
+                "acceptedPredictionTokens": 0,
+                "rejectedPredictionTokens": 0
+              }
+            },
+            "response": {
+              "id": "<span:1>"
+            },
             "usage": {
-              "inputTokens": {
-                "cacheRead": 0,
-                "noCache": 1148,
-                "total": 1148
+              "inputTokenDetails": {
+                "cacheReadTokens": 0,
+                "noCacheTokens": 1148
               },
-              "outputTokens": {
-                "reasoning": 320,
-                "text": 24,
-                "total": 344
+              "inputTokens": 1148,
+              "outputTokenDetails": {
+                "reasoningTokens": 320,
+                "textTokens": 24
               },
+              "outputTokens": 344,
               "raw": {
                 "completion_tokens": 344,
                 "completion_tokens_details": {
@@ -355,7 +358,8 @@
                   "cached_tokens": 0
                 },
                 "total_tokens": 1492
-              }
+              },
+              "totalTokens": 1492
             }
           },
           "metadata": {
@@ -363,20 +367,14 @@
               "integration_name": "ai-sdk",
               "sdk_language": "typescript"
             },
-            "finish_reason": {
-              "raw": "tool_calls",
-              "unified": "tool-calls"
-            },
+            "functionId": "TestThink",
             "model": "gpt-5-nano",
             "provider": "openai.chat"
           },
           "metrics": {
-            "completion_reasoning_tokens": 320,
             "completion_tokens": 344,
             "prompt_cached_tokens": 0,
             "prompt_tokens": 1148,
-            "reasoning_tokens": 320,
-            "time_to_first_token": 0,
             "tokens": 1492
           }
         },
@@ -393,7 +391,8 @@
             "degreesC": 21
           },
           "metadata": {
-            "toolCallId": "<toolCallId:1>"
+            "toolCallId": "<toolCallId:1>",
+            "toolName": "lookup_weather"
           }
         },
         {
@@ -401,13 +400,8 @@
           "type": "llm",
           "children": [],
           "input": {
-            "abortSignal": "[AbortSignal]",
-            "includeRawChunks": false,
-            "prompt": [
-              {
-                "content": "You are a deterministic weather-test agent. You must call lookup_weather exactly once with Vienna before answering. After the tool result, reply with exactly: \"Vienna is sunny and 21°C.\"\n\nYou are running inside a Think agent.\n\nCapabilities available in this turn:\n- You can inspect and edit the agent workspace using the available file tools.\n- Use the tools exposed in this turn when they materially improve accuracy or let you act on the user's request. Treat tool descriptions and schemas as the source of truth.\n- Some tools may call server code, browser/client code, MCP servers, extensions, or delegated agents. Use them according to their descriptions.\n- Do not claim access to capabilities that are not exposed as tools in this turn.",
-                "role": "system"
-              },
+            "instructions": "You are a deterministic weather-test agent. You must call lookup_weather exactly once with Vienna before answering. After the tool result, reply with exactly: \"Vienna is sunny and 21°C.\"\n\nYou are running inside a Think agent.\n\nCapabilities available in this turn:\n- You can inspect and edit the agent workspace using the available file tools.\n- Use the tools exposed in this turn when they materially improve accuracy or let you act on the user's request. Treat tool descriptions and schemas as the source of truth.\n- Some tools may call server code, browser/client code, MCP servers, extensions, or delegated agents. Use them according to their descriptions.\n- Do not claim access to capabilities that are not exposed as tools in this turn.",
+            "messages": [
               {
                 "content": [
                   {
@@ -449,8 +443,9 @@
                 "role": "tool"
               }
             ],
-            "toolChoice": {
-              "type": "auto"
+            "model": {
+              "modelId": "gpt-5-nano",
+              "provider": "openai.chat"
             },
             "tools": [
               {
@@ -742,23 +737,33 @@
             ]
           },
           "output": {
-            "finishReason": {
-              "raw": "stop",
-              "unified": "stop"
+            "content": [
+              {
+                "text": "Vienna is sunny and 21°C.",
+                "type": "text"
+              }
+            ],
+            "finishReason": "stop",
+            "providerMetadata": {
+              "openai": {
+                "acceptedPredictionTokens": 0,
+                "rejectedPredictionTokens": 0
+              }
             },
-            "text": "Vienna is sunny and 21°C.",
-            "toolCalls": [],
+            "response": {
+              "id": "<span:1>"
+            },
             "usage": {
-              "inputTokens": {
-                "cacheRead": 1024,
-                "noCache": 169,
-                "total": 1193
+              "inputTokenDetails": {
+                "cacheReadTokens": 1024,
+                "noCacheTokens": 169
               },
-              "outputTokens": {
-                "reasoning": 128,
-                "text": 18,
-                "total": 146
+              "inputTokens": 1193,
+              "outputTokenDetails": {
+                "reasoningTokens": 128,
+                "textTokens": 18
               },
+              "outputTokens": 146,
               "raw": {
                 "completion_tokens": 146,
                 "completion_tokens_details": {
@@ -771,7 +776,8 @@
                   "cached_tokens": 1024
                 },
                 "total_tokens": 1339
-              }
+              },
+              "totalTokens": 1339
             }
           },
           "metadata": {
@@ -779,20 +785,14 @@
               "integration_name": "ai-sdk",
               "sdk_language": "typescript"
             },
-            "finish_reason": {
-              "raw": "stop",
-              "unified": "stop"
-            },
+            "functionId": "TestThink",
             "model": "gpt-5-nano",
             "provider": "openai.chat"
           },
           "metrics": {
-            "completion_reasoning_tokens": 128,
             "completion_tokens": 146,
             "prompt_cached_tokens": 1024,
             "prompt_tokens": 1193,
-            "reasoning_tokens": 128,
-            "time_to_first_token": 0,
             "tokens": 1339
           }
         }
@@ -821,250 +821,9 @@
           "integration_name": "cloudflare-think",
           "sdk_language": "typescript"
         },
+        "functionId": "TestThink",
         "model": "gpt-5-nano",
-        "provider": "openai.chat",
-        "tools": {
-          "delete": {
-            "description": "Delete a file or directory. Set recursive to true to remove a non-empty directory.",
-            "inputSchema": {
-              "$schema": "http://json-schema.org/draft-07/schema#",
-              "additionalProperties": false,
-              "properties": {
-                "path": {
-                  "type": "string"
-                },
-                "recursive": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "path"
-              ],
-              "type": "object"
-            }
-          },
-          "edit": {
-            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes touch the same block, merge them into one edit.",
-            "inputSchema": {
-              "$schema": "http://json-schema.org/draft-07/schema#",
-              "additionalProperties": false,
-              "properties": {
-                "edits": {
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "newText": {
-                        "type": "string"
-                      },
-                      "oldText": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "oldText",
-                      "newText"
-                    ],
-                    "type": "object"
-                  },
-                  "type": "array"
-                },
-                "path": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "path",
-                "edits"
-              ],
-              "type": "object"
-            }
-          },
-          "find": {
-            "description": "Find files and directories matching a glob. * stays within one path segment, ** crosses directories, and ? matches one character.",
-            "inputSchema": {
-              "$schema": "http://json-schema.org/draft-07/schema#",
-              "additionalProperties": false,
-              "properties": {
-                "exclude": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "items": {
-                        "type": "string"
-                      },
-                      "type": "array"
-                    }
-                  ]
-                },
-                "limit": {
-                  "type": "number"
-                },
-                "offset": {
-                  "type": "number"
-                },
-                "path": {
-                  "default": "/workspace",
-                  "type": "string"
-                },
-                "pattern": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "path",
-                "pattern"
-              ],
-              "type": "object"
-            }
-          },
-          "grep": {
-            "description": "Search workspace text with a literal string or regular expression. Results include paths and line numbers and can include surrounding lines.",
-            "inputSchema": {
-              "$schema": "http://json-schema.org/draft-07/schema#",
-              "additionalProperties": false,
-              "properties": {
-                "context": {
-                  "type": "number"
-                },
-                "exclude": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "items": {
-                        "type": "string"
-                      },
-                      "type": "array"
-                    }
-                  ]
-                },
-                "ignoreCase": {
-                  "type": "boolean"
-                },
-                "include": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "items": {
-                        "type": "string"
-                      },
-                      "type": "array"
-                    }
-                  ]
-                },
-                "limit": {
-                  "type": "number"
-                },
-                "offset": {
-                  "type": "number"
-                },
-                "path": {
-                  "default": "/workspace",
-                  "type": "string"
-                },
-                "query": {
-                  "type": "string"
-                },
-                "regex": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "path",
-                "query"
-              ],
-              "type": "object"
-            }
-          },
-          "lookup_weather": {
-            "description": "Get deterministic weather for a city.",
-            "inputSchema": {
-              "$schema": "http://json-schema.org/draft-07/schema#",
-              "additionalProperties": false,
-              "properties": {
-                "city": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "city"
-              ],
-              "type": "object"
-            }
-          },
-          "ls": {
-            "description": "List entries in a workspace directory with file sizes and modification times. The result defaults to 200 entries; use limit and offset to page through large directories.",
-            "inputSchema": {
-              "$schema": "http://json-schema.org/draft-07/schema#",
-              "additionalProperties": false,
-              "properties": {
-                "limit": {
-                  "type": "number"
-                },
-                "offset": {
-                  "type": "number"
-                },
-                "path": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "path"
-              ],
-              "type": "object"
-            }
-          },
-          "read": {
-            "description": "Read a workspace file. Images and PDFs are passed to capable models. Text output is capped at 2000 lines or 256KB and includes line and byte continuations when truncated.",
-            "inputSchema": {
-              "$schema": "http://json-schema.org/draft-07/schema#",
-              "additionalProperties": false,
-              "properties": {
-                "byteOffset": {
-                  "type": "number"
-                },
-                "limit": {
-                  "type": "number"
-                },
-                "offset": {
-                  "type": "number"
-                },
-                "path": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "path"
-              ],
-              "type": "object"
-            }
-          },
-          "write": {
-            "description": "Write content to a file. Overwrites any existing file at the path.",
-            "inputSchema": {
-              "$schema": "http://json-schema.org/draft-07/schema#",
-              "additionalProperties": false,
-              "properties": {
-                "content": {
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "path",
-                "content"
-              ],
-              "type": "object"
-            }
-          }
-        }
+        "provider": "openai.chat"
       },
       "metrics": {
         "completion_tokens": 490,

@@ -145,7 +145,10 @@ import {
 import type { ChannelMessage } from "../core/tracing-types";
 import { codeModeChannels } from "./ai-sdk-interceptors";
 
-import { currentCloudflareThinkRun } from "./cloudflare-think-context";
+import {
+  currentCloudflareThinkRun,
+  cloudflareThinkHarnessRun,
+} from "./cloudflare-think-context";
 
 interface AISDKInstrumentationConfig {
   /**
@@ -492,7 +495,8 @@ class AISDKInstrumentationConsumer {
           instrumentationName: INSTRUMENTATION_NAMES.AI_SDK,
           name: "streamText",
           type: SpanTypeAttribute.FUNCTION,
-          shouldTrace: () => currentCloudflareThinkRun() === undefined,
+          shouldTrace: () =>
+            !currentCloudflareThinkRun() && !cloudflareThinkHarnessRun(args[0]),
           extractInput: ([params], event, span) =>
             prepareAISDKCallInput(params, event, span, denyOutputPaths),
           extractOutput: (result, endEvent) =>

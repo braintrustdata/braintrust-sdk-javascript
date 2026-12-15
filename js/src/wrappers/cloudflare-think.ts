@@ -6,6 +6,11 @@ import type {
   CloudflareThinkModule,
 } from "../vendor-sdk-types/cloudflare-think";
 
+const wrappedHarnessClasses = new WeakMap<
+  CloudflareThinkConstructor,
+  CloudflareThinkConstructor
+>();
+
 const WRAPPED_THINK = Symbol.for("braintrust.cloudflare-think.wrapped");
 
 /**
@@ -31,7 +36,29 @@ export function wrapCloudflareThink<T>(sdk: T): T {
     return sdk;
   }
 
-  patchThinkClass(thinkModule.Think);
+  const Think = thinkModule.Think;
+  if (
+    !Think.prototype?._runInferenceLoop &&
+    typeof Think.prototype?.runTurn === "function"
+  ) {
+    let wrapped = wrappedHarnessClasses.get(Think);
+    if (!wrapped) {
+      wrapped = new Proxy(Think, {
+        construct(target, args, newTarget) {
+          return cloudflareThinkChannels.construct.invoke(
+            (...forwarded) => Reflect.construct(target, forwarded, newTarget),
+            target,
+            args,
+            {},
+          );
+        },
+      });
+      wrappedHarnessClasses.set(Think, wrapped);
+      wrappedHarnessClasses.set(wrapped, wrapped);
+    }
+    return { ...sdk, Think: wrapped };
+  }
+  patchThinkClass(Think);
   return sdk;
 }
 
