@@ -271,6 +271,27 @@ describe("wrapHuggingFace", () => {
     });
   });
 
+  test("wraps ES module namespaces with a null prototype", async () => {
+    // `await import("@huggingface/inference")` yields a null-prototype object.
+    const namespace = Object.assign(
+      Object.create(null),
+      buildModernModule(),
+    ) as Record<string, unknown>;
+    const { InferenceClient } = wrapHuggingFace(namespace) as any;
+    const client = new InferenceClient("hf_test");
+
+    await client.chatCompletion({
+      model: "Qwen/Qwen3-32B",
+      messages: [{ role: "user", content: "Reply with exactly PARIS." }],
+    });
+
+    const spans = await backgroundLogger.drain();
+    expect(spans).toHaveLength(1);
+    expect(spans[0]).toMatchObject({
+      span_attributes: { name: "huggingface.chat_completion", type: "llm" },
+    });
+  });
+
   test("wraps direct textGenerationStream exports", async () => {
     const huggingFace = wrapHuggingFace(buildModernModule()) as any;
 
