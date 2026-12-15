@@ -737,6 +737,38 @@ describe("Flue instrumentation", () => {
     }
   });
 
+  it("leaves zero Flue cost to backend pricing", () => {
+    const emit = observeEvents();
+    const usage = flueUsage();
+
+    emit({
+      operationId: "op-1",
+      operationKind: "prompt",
+      runId: "run-1",
+      type: "operation_start",
+    });
+    emit({
+      operationId: "op-1",
+      purpose: "agent",
+      request: { providerName: "anthropic", requestedModel: "claude-test" },
+      response: {
+        output: { content: "done", role: "assistant" },
+        usage: { ...usage, cost: { ...usage.cost, total: 0 } },
+      },
+      runId: "run-1",
+      turnId: "turn-1",
+      type: "turn",
+    });
+
+    const metrics = findSpan("flue.turn")?.log.mock.calls[0]?.[0].metrics;
+    expect(metrics).toMatchObject({
+      completion_tokens: 4,
+      prompt_tokens: 6,
+      tokens: 10,
+    });
+    expect(metrics).not.toHaveProperty("estimated_cost");
+  });
+
   it("flushes without awaiting when a run ends", () => {
     const emit = observeEvents();
     const pendingFlush = new Promise<void>(() => {});

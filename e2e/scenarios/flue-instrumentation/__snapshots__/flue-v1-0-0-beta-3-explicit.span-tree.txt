@@ -85,7 +85,6 @@ span_tree:
 │   │   │   metrics: {
 │   │   │     "completion_tokens": 57,
 │   │   │     "duration_ms": 0,
-│   │   │     "estimated_cost": 0,
 │   │   │     "prompt_cache_creation_tokens": 2293,
 │   │   │     "prompt_cached_tokens": 0,
 │   │   │     "prompt_tokens": 2297,
@@ -163,7 +162,6 @@ span_tree:
 │   │       metrics: {
 │   │         "completion_tokens": 10,
 │   │         "duration_ms": 0,
-│   │         "estimated_cost": 0,
 │   │         "prompt_cache_creation_tokens": 279,
 │   │         "prompt_cached_tokens": 2293,
 │   │         "prompt_tokens": 2574,
@@ -293,7 +291,6 @@ span_tree:
 │               metrics: {
 │                 "completion_tokens": 0,
 │                 "duration_ms": 0,
-│                 "estimated_cost": 0,
 │                 "prompt_cache_creation_tokens": 0,
 │                 "prompt_cached_tokens": 0,
 │                 "prompt_tokens": 0,
@@ -361,7 +358,6 @@ span_tree:
     │   metrics: {
     │     "completion_tokens": 53,
     │     "duration_ms": 0,
-    │     "estimated_cost": 0,
     │     "prompt_cache_creation_tokens": 2677,
     │     "prompt_cached_tokens": 0,
     │     "prompt_tokens": 2681,
@@ -446,7 +442,6 @@ span_tree:
     │   metrics: {
     │     "completion_tokens": 95,
     │     "duration_ms": 0,
-    │     "estimated_cost": 0,
     │     "prompt_cache_creation_tokens": 96,
     │     "prompt_cached_tokens": 2677,
     │     "prompt_tokens": 2775,
@@ -532,7 +527,6 @@ span_tree:
     │   metrics: {
     │     "completion_tokens": 64,
     │     "duration_ms": 0,
-    │     "estimated_cost": 0,
     │     "prompt_cache_creation_tokens": 185,
     │     "prompt_cached_tokens": 2773,
     │     "prompt_tokens": 2960,
@@ -606,7 +600,6 @@ span_tree:
         metrics: {
           "completion_tokens": 11,
           "duration_ms": 0,
-          "estimated_cost": 0,
           "prompt_cache_creation_tokens": 122,
           "prompt_cached_tokens": 2958,
           "prompt_tokens": 3082,
