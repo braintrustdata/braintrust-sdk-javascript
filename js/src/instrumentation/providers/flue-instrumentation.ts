@@ -1225,7 +1225,13 @@ function metricsFromUsage(usage: unknown): Record<string, number> {
       ? { prompt_cache_creation_tokens: cacheWrite }
       : {}),
     ...(typeof totalTokens === "number" ? { tokens: totalTokens } : {}),
-    ...(typeof totalCost === "number" ? { estimated_cost: totalCost } : {}),
+    // Flue reports zero cost for models missing from its catalog. Leave those
+    // to backend registry pricing.
+    ...(typeof totalCost === "number" &&
+    Number.isFinite(totalCost) &&
+    totalCost > 0
+      ? { estimated_cost: totalCost }
+      : {}),
   };
 }
 

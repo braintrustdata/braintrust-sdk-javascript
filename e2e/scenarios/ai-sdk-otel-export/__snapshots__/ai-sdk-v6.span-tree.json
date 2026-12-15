@@ -2,7 +2,47 @@
   "span_tree": [
     {
       "name": "ai.generateText",
-      "children": [],
+      "children": [
+        {
+          "name": "ai.generateText.doGenerate",
+          "children": [],
+          "attributes": {
+            "ai.model.id": "gpt-4o-mini-2024-07-18",
+            "ai.model.provider": "openai.responses",
+            "ai.operationId": "ai.generateText.doGenerate",
+            "ai.prompt.messages": "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Reply with the single token PARIS and no punctuation.\"}]}]",
+            "ai.request.headers.user-agent": "ai/6.0.1",
+            "ai.response.finishReason": "stop",
+            "ai.response.id": "resp_05d6c32243215022006a8d156519b087d29abff07fed6f1a1e",
+            "ai.response.model": "gpt-4o-mini-2024-07-18",
+            "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_05d6c32243215022006a8d156519b087d29abff07fed6f1a1e\",\"serviceTier\":\"default\"}}",
+            "ai.response.text": "PARIS",
+            "ai.response.timestamp": "<timestamp>",
+            "ai.settings.maxOutputTokens": 24,
+            "ai.settings.maxRetries": 2,
+            "ai.settings.temperature": 0,
+            "ai.telemetry.functionId": "otel-generate",
+            "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
+            "ai.telemetry.metadata.sdkVersion": "6.0.1",
+            "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
+            "ai.usage.completionTokens": 3,
+            "ai.usage.promptTokens": 18,
+            "gen_ai.request.max_tokens": 24,
+            "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.request.temperature": 0,
+            "gen_ai.response.finish_reasons": [
+              "stop"
+            ],
+            "gen_ai.response.id": "resp_05d6c32243215022006a8d156519b087d29abff07fed6f1a1e",
+            "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.system": "openai.responses",
+            "gen_ai.usage.input_tokens": 18,
+            "gen_ai.usage.output_tokens": 3,
+            "operation.name": "ai.generateText.doGenerate otel-generate",
+            "resource.name": "otel-generate"
+          }
+        }
+      ],
       "attributes": {
         "ai.model.id": "gpt-4o-mini-2024-07-18",
         "ai.model.provider": "openai.responses",
@@ -27,7 +67,236 @@
     },
     {
       "name": "ai.generateText",
-      "children": [],
+      "children": [
+        {
+          "name": "ai.generateText.doGenerate",
+          "children": [],
+          "attributes": {
+            "ai.model.id": "gpt-4o-mini-2024-07-18",
+            "ai.model.provider": "openai.responses",
+            "ai.operationId": "ai.generateText.doGenerate",
+            "ai.prompt.messages": "[{\"role\":\"system\",\"content\":\"You must inspect live weather via the provided get_weather tool before responding.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Use the get_weather tool for Paris, France. If you do not call the tool, the answer is invalid.\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_mApTs20SbCMMFFQdlvl4zgEM\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567ad5487d2ad291cde738e85d1\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_mApTs20SbCMMFFQdlvl4zgEM\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567ad5487d2ad291cde738e85d1\"}}}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_ad6zIFK3aiRcf2Ss15Flyud7\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1568767c87d29ce93d3a79940d4a\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_ad6zIFK3aiRcf2Ss15Flyud7\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1568767c87d29ce93d3a79940d4a\"}}}]}]",
+            "ai.prompt.toolChoice": "{\"type\":\"required\"}",
+            "ai.prompt.tools": [
+              "{\"type\":\"function\",\"name\":\"get_weather\",\"description\":\"Get the weather for a location\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\",\"description\":\"The city and country\"}},\"required\":[\"location\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}}"
+            ],
+            "ai.request.headers.user-agent": "ai/6.0.1",
+            "ai.response.finishReason": "tool-calls",
+            "ai.response.id": "resp_04c8bef9f21172d9006a8d1568cc1887d2a290f0a39683b328",
+            "ai.response.model": "gpt-4o-mini-2024-07-18",
+            "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_04c8bef9f21172d9006a8d1568cc1887d2a290f0a39683b328\",\"serviceTier\":\"default\"}}",
+            "ai.response.timestamp": "<timestamp>",
+            "ai.response.toolCalls": "[{\"toolCallId\":\"call_LGg17fLneOTpu3Gs6BJkWSkV\",\"toolName\":\"get_weather\",\"input\":\"{\\\"location\\\":\\\"Paris, France\\\"}\"}]",
+            "ai.settings.maxOutputTokens": 128,
+            "ai.settings.maxRetries": 2,
+            "ai.settings.temperature": 0,
+            "ai.telemetry.functionId": "otel-tool",
+            "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
+            "ai.telemetry.metadata.sdkVersion": "6.0.1",
+            "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
+            "ai.usage.completionTokens": 8,
+            "ai.usage.promptTokens": 211,
+            "gen_ai.request.max_tokens": 128,
+            "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.request.temperature": 0,
+            "gen_ai.response.finish_reasons": [
+              "tool-calls"
+            ],
+            "gen_ai.response.id": "resp_04c8bef9f21172d9006a8d1568cc1887d2a290f0a39683b328",
+            "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.system": "openai.responses",
+            "gen_ai.usage.input_tokens": 211,
+            "gen_ai.usage.output_tokens": 8,
+            "operation.name": "ai.generateText.doGenerate otel-tool",
+            "resource.name": "otel-tool"
+          }
+        },
+        {
+          "name": "ai.generateText.doGenerate",
+          "children": [],
+          "attributes": {
+            "ai.model.id": "gpt-4o-mini-2024-07-18",
+            "ai.model.provider": "openai.responses",
+            "ai.operationId": "ai.generateText.doGenerate",
+            "ai.prompt.messages": "[{\"role\":\"system\",\"content\":\"You must inspect live weather via the provided get_weather tool before responding.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Use the get_weather tool for Paris, France. If you do not call the tool, the answer is invalid.\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_mApTs20SbCMMFFQdlvl4zgEM\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567ad5487d2ad291cde738e85d1\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_mApTs20SbCMMFFQdlvl4zgEM\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567ad5487d2ad291cde738e85d1\"}}}]}]",
+            "ai.prompt.toolChoice": "{\"type\":\"required\"}",
+            "ai.prompt.tools": [
+              "{\"type\":\"function\",\"name\":\"get_weather\",\"description\":\"Get the weather for a location\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\",\"description\":\"The city and country\"}},\"required\":[\"location\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}}"
+            ],
+            "ai.request.headers.user-agent": "ai/6.0.1",
+            "ai.response.finishReason": "tool-calls",
+            "ai.response.id": "resp_04c8bef9f21172d9006a8d156821b087d2ad799c054620318b",
+            "ai.response.model": "gpt-4o-mini-2024-07-18",
+            "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_04c8bef9f21172d9006a8d156821b087d2ad799c054620318b\",\"serviceTier\":\"default\"}}",
+            "ai.response.timestamp": "<timestamp>",
+            "ai.response.toolCalls": "[{\"toolCallId\":\"call_ad6zIFK3aiRcf2Ss15Flyud7\",\"toolName\":\"get_weather\",\"input\":\"{\\\"location\\\":\\\"Paris, France\\\"}\"}]",
+            "ai.settings.maxOutputTokens": 128,
+            "ai.settings.maxRetries": 2,
+            "ai.settings.temperature": 0,
+            "ai.telemetry.functionId": "otel-tool",
+            "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
+            "ai.telemetry.metadata.sdkVersion": "6.0.1",
+            "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
+            "ai.usage.completionTokens": 8,
+            "ai.usage.promptTokens": 172,
+            "gen_ai.request.max_tokens": 128,
+            "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.request.temperature": 0,
+            "gen_ai.response.finish_reasons": [
+              "tool-calls"
+            ],
+            "gen_ai.response.id": "resp_04c8bef9f21172d9006a8d156821b087d2ad799c054620318b",
+            "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.system": "openai.responses",
+            "gen_ai.usage.input_tokens": 172,
+            "gen_ai.usage.output_tokens": 8,
+            "operation.name": "ai.generateText.doGenerate otel-tool",
+            "resource.name": "otel-tool"
+          }
+        },
+        {
+          "name": "ai.generateText.doGenerate",
+          "children": [],
+          "attributes": {
+            "ai.model.id": "gpt-4o-mini-2024-07-18",
+            "ai.model.provider": "openai.responses",
+            "ai.operationId": "ai.generateText.doGenerate",
+            "ai.prompt.messages": "[{\"role\":\"system\",\"content\":\"You must inspect live weather via the provided get_weather tool before responding.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Use the get_weather tool for Paris, France. If you do not call the tool, the answer is invalid.\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]}]",
+            "ai.prompt.toolChoice": "{\"type\":\"required\"}",
+            "ai.prompt.tools": [
+              "{\"type\":\"function\",\"name\":\"get_weather\",\"description\":\"Get the weather for a location\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\",\"description\":\"The city and country\"}},\"required\":[\"location\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}}"
+            ],
+            "ai.request.headers.user-agent": "ai/6.0.1",
+            "ai.response.finishReason": "tool-calls",
+            "ai.response.id": "resp_04c8bef9f21172d9006a8d1567591887d2a9b8c98d2eff0eb7",
+            "ai.response.model": "gpt-4o-mini-2024-07-18",
+            "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_04c8bef9f21172d9006a8d1567591887d2a9b8c98d2eff0eb7\",\"serviceTier\":\"default\"}}",
+            "ai.response.timestamp": "<timestamp>",
+            "ai.response.toolCalls": "[{\"toolCallId\":\"call_mApTs20SbCMMFFQdlvl4zgEM\",\"toolName\":\"get_weather\",\"input\":\"{\\\"location\\\":\\\"Paris, France\\\"}\"}]",
+            "ai.settings.maxOutputTokens": 128,
+            "ai.settings.maxRetries": 2,
+            "ai.settings.temperature": 0,
+            "ai.telemetry.functionId": "otel-tool",
+            "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
+            "ai.telemetry.metadata.sdkVersion": "6.0.1",
+            "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
+            "ai.usage.completionTokens": 8,
+            "ai.usage.promptTokens": 133,
+            "gen_ai.request.max_tokens": 128,
+            "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.request.temperature": 0,
+            "gen_ai.response.finish_reasons": [
+              "tool-calls"
+            ],
+            "gen_ai.response.id": "resp_04c8bef9f21172d9006a8d1567591887d2a9b8c98d2eff0eb7",
+            "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.system": "openai.responses",
+            "gen_ai.usage.input_tokens": 133,
+            "gen_ai.usage.output_tokens": 8,
+            "operation.name": "ai.generateText.doGenerate otel-tool",
+            "resource.name": "otel-tool"
+          }
+        },
+        {
+          "name": "ai.generateText.doGenerate",
+          "children": [],
+          "attributes": {
+            "ai.model.id": "gpt-4o-mini-2024-07-18",
+            "ai.model.provider": "openai.responses",
+            "ai.operationId": "ai.generateText.doGenerate",
+            "ai.prompt.messages": "[{\"role\":\"system\",\"content\":\"You must inspect live weather via the provided get_weather tool before responding.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Use the get_weather tool for Paris, France. If you do not call the tool, the answer is invalid.\"}]}]",
+            "ai.prompt.toolChoice": "{\"type\":\"required\"}",
+            "ai.prompt.tools": [
+              "{\"type\":\"function\",\"name\":\"get_weather\",\"description\":\"Get the weather for a location\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\",\"description\":\"The city and country\"}},\"required\":[\"location\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}}"
+            ],
+            "ai.request.headers.user-agent": "ai/6.0.1",
+            "ai.response.finishReason": "tool-calls",
+            "ai.response.id": "resp_04c8bef9f21172d9006a8d1566bbb487d2a717a044a10fcf3e",
+            "ai.response.model": "gpt-4o-mini-2024-07-18",
+            "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_04c8bef9f21172d9006a8d1566bbb487d2a717a044a10fcf3e\",\"serviceTier\":\"default\"}}",
+            "ai.response.timestamp": "<timestamp>",
+            "ai.response.toolCalls": "[{\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"input\":\"{\\\"location\\\":\\\"Paris, France\\\"}\"}]",
+            "ai.settings.maxOutputTokens": 128,
+            "ai.settings.maxRetries": 2,
+            "ai.settings.temperature": 0,
+            "ai.telemetry.functionId": "otel-tool",
+            "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
+            "ai.telemetry.metadata.sdkVersion": "6.0.1",
+            "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
+            "ai.usage.completionTokens": 8,
+            "ai.usage.promptTokens": 94,
+            "gen_ai.request.max_tokens": 128,
+            "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.request.temperature": 0,
+            "gen_ai.response.finish_reasons": [
+              "tool-calls"
+            ],
+            "gen_ai.response.id": "resp_04c8bef9f21172d9006a8d1566bbb487d2a717a044a10fcf3e",
+            "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.system": "openai.responses",
+            "gen_ai.usage.input_tokens": 94,
+            "gen_ai.usage.output_tokens": 8,
+            "operation.name": "ai.generateText.doGenerate otel-tool",
+            "resource.name": "otel-tool"
+          }
+        },
+        {
+          "name": "ai.toolCall",
+          "children": [],
+          "attributes": {
+            "ai.operationId": "ai.toolCall",
+            "ai.telemetry.functionId": "otel-tool",
+            "ai.toolCall.args": "{\"location\":\"Paris, France\"}",
+            "ai.toolCall.id": "call_ad6zIFK3aiRcf2Ss15Flyud7",
+            "ai.toolCall.name": "get_weather",
+            "ai.toolCall.result": "\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"",
+            "operation.name": "ai.toolCall otel-tool",
+            "resource.name": "otel-tool"
+          }
+        },
+        {
+          "name": "ai.toolCall",
+          "children": [],
+          "attributes": {
+            "ai.operationId": "ai.toolCall",
+            "ai.telemetry.functionId": "otel-tool",
+            "ai.toolCall.args": "{\"location\":\"Paris, France\"}",
+            "ai.toolCall.id": "call_LGg17fLneOTpu3Gs6BJkWSkV",
+            "ai.toolCall.name": "get_weather",
+            "ai.toolCall.result": "\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"",
+            "operation.name": "ai.toolCall otel-tool",
+            "resource.name": "otel-tool"
+          }
+        },
+        {
+          "name": "ai.toolCall",
+          "children": [],
+          "attributes": {
+            "ai.operationId": "ai.toolCall",
+            "ai.telemetry.functionId": "otel-tool",
+            "ai.toolCall.args": "{\"location\":\"Paris, France\"}",
+            "ai.toolCall.id": "call_mApTs20SbCMMFFQdlvl4zgEM",
+            "ai.toolCall.name": "get_weather",
+            "ai.toolCall.result": "\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"",
+            "operation.name": "ai.toolCall otel-tool",
+            "resource.name": "otel-tool"
+          }
+        },
+        {
+          "name": "ai.toolCall",
+          "children": [],
+          "attributes": {
+            "ai.operationId": "ai.toolCall",
+            "ai.telemetry.functionId": "otel-tool",
+            "ai.toolCall.args": "{\"location\":\"Paris, France\"}",
+            "ai.toolCall.id": "call_U3xZ1L3MdIfbfu82ewtHxB09",
+            "ai.toolCall.name": "get_weather",
+            "ai.toolCall.result": "\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"",
+            "operation.name": "ai.toolCall otel-tool",
+            "resource.name": "otel-tool"
+          }
+        }
+      ],
       "attributes": {
         "ai.model.id": "gpt-4o-mini-2024-07-18",
         "ai.model.provider": "openai.responses",
@@ -51,219 +320,53 @@
       }
     },
     {
-      "name": "ai.generateText.doGenerate",
-      "children": [],
-      "attributes": {
-        "ai.model.id": "gpt-4o-mini-2024-07-18",
-        "ai.model.provider": "openai.responses",
-        "ai.operationId": "ai.generateText.doGenerate",
-        "ai.prompt.messages": "[{\"role\":\"system\",\"content\":\"You must inspect live weather via the provided get_weather tool before responding.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Use the get_weather tool for Paris, France. If you do not call the tool, the answer is invalid.\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_mApTs20SbCMMFFQdlvl4zgEM\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567ad5487d2ad291cde738e85d1\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_mApTs20SbCMMFFQdlvl4zgEM\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567ad5487d2ad291cde738e85d1\"}}}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_ad6zIFK3aiRcf2Ss15Flyud7\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1568767c87d29ce93d3a79940d4a\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_ad6zIFK3aiRcf2Ss15Flyud7\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1568767c87d29ce93d3a79940d4a\"}}}]}]",
-        "ai.prompt.toolChoice": "{\"type\":\"required\"}",
-        "ai.prompt.tools": [
-          "{\"type\":\"function\",\"name\":\"get_weather\",\"description\":\"Get the weather for a location\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\",\"description\":\"The city and country\"}},\"required\":[\"location\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}}"
-        ],
-        "ai.request.headers.user-agent": "ai/6.0.1",
-        "ai.response.finishReason": "tool-calls",
-        "ai.response.id": "resp_04c8bef9f21172d9006a8d1568cc1887d2a290f0a39683b328",
-        "ai.response.model": "gpt-4o-mini-2024-07-18",
-        "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_04c8bef9f21172d9006a8d1568cc1887d2a290f0a39683b328\",\"serviceTier\":\"default\"}}",
-        "ai.response.timestamp": "<timestamp>",
-        "ai.response.toolCalls": "[{\"toolCallId\":\"call_LGg17fLneOTpu3Gs6BJkWSkV\",\"toolName\":\"get_weather\",\"input\":\"{\\\"location\\\":\\\"Paris, France\\\"}\"}]",
-        "ai.settings.maxOutputTokens": 128,
-        "ai.settings.maxRetries": 2,
-        "ai.settings.temperature": 0,
-        "ai.telemetry.functionId": "otel-tool",
-        "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
-        "ai.telemetry.metadata.sdkVersion": "6.0.1",
-        "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
-        "ai.usage.completionTokens": 8,
-        "ai.usage.promptTokens": 211,
-        "gen_ai.request.max_tokens": 128,
-        "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.request.temperature": 0,
-        "gen_ai.response.finish_reasons": [
-          "tool-calls"
-        ],
-        "gen_ai.response.id": "resp_04c8bef9f21172d9006a8d1568cc1887d2a290f0a39683b328",
-        "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.system": "openai.responses",
-        "gen_ai.usage.input_tokens": 211,
-        "gen_ai.usage.output_tokens": 8,
-        "operation.name": "ai.generateText.doGenerate otel-tool",
-        "resource.name": "otel-tool"
-      }
-    },
-    {
-      "name": "ai.generateText.doGenerate",
-      "children": [],
-      "attributes": {
-        "ai.model.id": "gpt-4o-mini-2024-07-18",
-        "ai.model.provider": "openai.responses",
-        "ai.operationId": "ai.generateText.doGenerate",
-        "ai.prompt.messages": "[{\"role\":\"system\",\"content\":\"You must inspect live weather via the provided get_weather tool before responding.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Use the get_weather tool for Paris, France. If you do not call the tool, the answer is invalid.\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_mApTs20SbCMMFFQdlvl4zgEM\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567ad5487d2ad291cde738e85d1\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_mApTs20SbCMMFFQdlvl4zgEM\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567ad5487d2ad291cde738e85d1\"}}}]}]",
-        "ai.prompt.toolChoice": "{\"type\":\"required\"}",
-        "ai.prompt.tools": [
-          "{\"type\":\"function\",\"name\":\"get_weather\",\"description\":\"Get the weather for a location\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\",\"description\":\"The city and country\"}},\"required\":[\"location\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}}"
-        ],
-        "ai.request.headers.user-agent": "ai/6.0.1",
-        "ai.response.finishReason": "tool-calls",
-        "ai.response.id": "resp_04c8bef9f21172d9006a8d156821b087d2ad799c054620318b",
-        "ai.response.model": "gpt-4o-mini-2024-07-18",
-        "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_04c8bef9f21172d9006a8d156821b087d2ad799c054620318b\",\"serviceTier\":\"default\"}}",
-        "ai.response.timestamp": "<timestamp>",
-        "ai.response.toolCalls": "[{\"toolCallId\":\"call_ad6zIFK3aiRcf2Ss15Flyud7\",\"toolName\":\"get_weather\",\"input\":\"{\\\"location\\\":\\\"Paris, France\\\"}\"}]",
-        "ai.settings.maxOutputTokens": 128,
-        "ai.settings.maxRetries": 2,
-        "ai.settings.temperature": 0,
-        "ai.telemetry.functionId": "otel-tool",
-        "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
-        "ai.telemetry.metadata.sdkVersion": "6.0.1",
-        "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
-        "ai.usage.completionTokens": 8,
-        "ai.usage.promptTokens": 172,
-        "gen_ai.request.max_tokens": 128,
-        "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.request.temperature": 0,
-        "gen_ai.response.finish_reasons": [
-          "tool-calls"
-        ],
-        "gen_ai.response.id": "resp_04c8bef9f21172d9006a8d156821b087d2ad799c054620318b",
-        "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.system": "openai.responses",
-        "gen_ai.usage.input_tokens": 172,
-        "gen_ai.usage.output_tokens": 8,
-        "operation.name": "ai.generateText.doGenerate otel-tool",
-        "resource.name": "otel-tool"
-      }
-    },
-    {
-      "name": "ai.generateText.doGenerate",
-      "children": [],
-      "attributes": {
-        "ai.model.id": "gpt-4o-mini-2024-07-18",
-        "ai.model.provider": "openai.responses",
-        "ai.operationId": "ai.generateText.doGenerate",
-        "ai.prompt.messages": "[{\"role\":\"system\",\"content\":\"You must inspect live weather via the provided get_weather tool before responding.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Use the get_weather tool for Paris, France. If you do not call the tool, the answer is invalid.\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"input\":{\"location\":\"Paris, France\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"output\":{\"type\":\"text\",\"value\":\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"},\"providerOptions\":{\"openai\":{\"itemId\":\"fc_04c8bef9f21172d9006a8d1567077887d29826556053173c93\"}}}]}]",
-        "ai.prompt.toolChoice": "{\"type\":\"required\"}",
-        "ai.prompt.tools": [
-          "{\"type\":\"function\",\"name\":\"get_weather\",\"description\":\"Get the weather for a location\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\",\"description\":\"The city and country\"}},\"required\":[\"location\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}}"
-        ],
-        "ai.request.headers.user-agent": "ai/6.0.1",
-        "ai.response.finishReason": "tool-calls",
-        "ai.response.id": "resp_04c8bef9f21172d9006a8d1567591887d2a9b8c98d2eff0eb7",
-        "ai.response.model": "gpt-4o-mini-2024-07-18",
-        "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_04c8bef9f21172d9006a8d1567591887d2a9b8c98d2eff0eb7\",\"serviceTier\":\"default\"}}",
-        "ai.response.timestamp": "<timestamp>",
-        "ai.response.toolCalls": "[{\"toolCallId\":\"call_mApTs20SbCMMFFQdlvl4zgEM\",\"toolName\":\"get_weather\",\"input\":\"{\\\"location\\\":\\\"Paris, France\\\"}\"}]",
-        "ai.settings.maxOutputTokens": 128,
-        "ai.settings.maxRetries": 2,
-        "ai.settings.temperature": 0,
-        "ai.telemetry.functionId": "otel-tool",
-        "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
-        "ai.telemetry.metadata.sdkVersion": "6.0.1",
-        "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
-        "ai.usage.completionTokens": 8,
-        "ai.usage.promptTokens": 133,
-        "gen_ai.request.max_tokens": 128,
-        "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.request.temperature": 0,
-        "gen_ai.response.finish_reasons": [
-          "tool-calls"
-        ],
-        "gen_ai.response.id": "resp_04c8bef9f21172d9006a8d1567591887d2a9b8c98d2eff0eb7",
-        "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.system": "openai.responses",
-        "gen_ai.usage.input_tokens": 133,
-        "gen_ai.usage.output_tokens": 8,
-        "operation.name": "ai.generateText.doGenerate otel-tool",
-        "resource.name": "otel-tool"
-      }
-    },
-    {
-      "name": "ai.generateText.doGenerate",
-      "children": [],
-      "attributes": {
-        "ai.model.id": "gpt-4o-mini-2024-07-18",
-        "ai.model.provider": "openai.responses",
-        "ai.operationId": "ai.generateText.doGenerate",
-        "ai.prompt.messages": "[{\"role\":\"system\",\"content\":\"You must inspect live weather via the provided get_weather tool before responding.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Use the get_weather tool for Paris, France. If you do not call the tool, the answer is invalid.\"}]}]",
-        "ai.prompt.toolChoice": "{\"type\":\"required\"}",
-        "ai.prompt.tools": [
-          "{\"type\":\"function\",\"name\":\"get_weather\",\"description\":\"Get the weather for a location\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"location\":{\"type\":\"string\",\"description\":\"The city and country\"}},\"required\":[\"location\"],\"additionalProperties\":false,\"$schema\":\"http://json-schema.org/draft-07/schema#\"}}"
-        ],
-        "ai.request.headers.user-agent": "ai/6.0.1",
-        "ai.response.finishReason": "tool-calls",
-        "ai.response.id": "resp_04c8bef9f21172d9006a8d1566bbb487d2a717a044a10fcf3e",
-        "ai.response.model": "gpt-4o-mini-2024-07-18",
-        "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_04c8bef9f21172d9006a8d1566bbb487d2a717a044a10fcf3e\",\"serviceTier\":\"default\"}}",
-        "ai.response.timestamp": "<timestamp>",
-        "ai.response.toolCalls": "[{\"toolCallId\":\"call_U3xZ1L3MdIfbfu82ewtHxB09\",\"toolName\":\"get_weather\",\"input\":\"{\\\"location\\\":\\\"Paris, France\\\"}\"}]",
-        "ai.settings.maxOutputTokens": 128,
-        "ai.settings.maxRetries": 2,
-        "ai.settings.temperature": 0,
-        "ai.telemetry.functionId": "otel-tool",
-        "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
-        "ai.telemetry.metadata.sdkVersion": "6.0.1",
-        "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
-        "ai.usage.completionTokens": 8,
-        "ai.usage.promptTokens": 94,
-        "gen_ai.request.max_tokens": 128,
-        "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.request.temperature": 0,
-        "gen_ai.response.finish_reasons": [
-          "tool-calls"
-        ],
-        "gen_ai.response.id": "resp_04c8bef9f21172d9006a8d1566bbb487d2a717a044a10fcf3e",
-        "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.system": "openai.responses",
-        "gen_ai.usage.input_tokens": 94,
-        "gen_ai.usage.output_tokens": 8,
-        "operation.name": "ai.generateText.doGenerate otel-tool",
-        "resource.name": "otel-tool"
-      }
-    },
-    {
-      "name": "ai.generateText.doGenerate",
-      "children": [],
-      "attributes": {
-        "ai.model.id": "gpt-4o-mini-2024-07-18",
-        "ai.model.provider": "openai.responses",
-        "ai.operationId": "ai.generateText.doGenerate",
-        "ai.prompt.messages": "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Reply with the single token PARIS and no punctuation.\"}]}]",
-        "ai.request.headers.user-agent": "ai/6.0.1",
-        "ai.response.finishReason": "stop",
-        "ai.response.id": "resp_05d6c32243215022006a8d156519b087d29abff07fed6f1a1e",
-        "ai.response.model": "gpt-4o-mini-2024-07-18",
-        "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_05d6c32243215022006a8d156519b087d29abff07fed6f1a1e\",\"serviceTier\":\"default\"}}",
-        "ai.response.text": "PARIS",
-        "ai.response.timestamp": "<timestamp>",
-        "ai.settings.maxOutputTokens": 24,
-        "ai.settings.maxRetries": 2,
-        "ai.settings.temperature": 0,
-        "ai.telemetry.functionId": "otel-generate",
-        "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
-        "ai.telemetry.metadata.sdkVersion": "6.0.1",
-        "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
-        "ai.usage.completionTokens": 3,
-        "ai.usage.promptTokens": 18,
-        "gen_ai.request.max_tokens": 24,
-        "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.request.temperature": 0,
-        "gen_ai.response.finish_reasons": [
-          "stop"
-        ],
-        "gen_ai.response.id": "resp_05d6c32243215022006a8d156519b087d29abff07fed6f1a1e",
-        "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.system": "openai.responses",
-        "gen_ai.usage.input_tokens": 18,
-        "gen_ai.usage.output_tokens": 3,
-        "operation.name": "ai.generateText.doGenerate otel-generate",
-        "resource.name": "otel-generate"
-      }
-    },
-    {
       "name": "ai.streamText",
-      "children": [],
+      "children": [
+        {
+          "name": "ai.streamText.doStream",
+          "children": [],
+          "attributes": {
+            "ai.model.id": "gpt-4o-mini-2024-07-18",
+            "ai.model.provider": "openai.responses",
+            "ai.operationId": "ai.streamText.doStream",
+            "ai.prompt.messages": "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Count from 1 to 3 and include the words one two three.\"}]}]",
+            "ai.response.avgOutputTokensPerSecond": 0,
+            "ai.response.finishReason": "stop",
+            "ai.response.id": "resp_09c7f7b15f6a84b3006a8d1565df1487d2a83e025ee3f51709",
+            "ai.response.model": "gpt-4o-mini-2024-07-18",
+            "ai.response.msToFinish": 0,
+            "ai.response.msToFirstChunk": 0,
+            "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_09c7f7b15f6a84b3006a8d1565df1487d2a83e025ee3f51709\",\"serviceTier\":\"default\"}}",
+            "ai.response.text": "One, two, three.",
+            "ai.response.timestamp": "<timestamp>",
+            "ai.settings.maxOutputTokens": 32,
+            "ai.settings.maxRetries": 2,
+            "ai.settings.temperature": 0,
+            "ai.telemetry.functionId": "otel-stream",
+            "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
+            "ai.telemetry.metadata.sdkVersion": "6.0.1",
+            "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
+            "ai.usage.cachedInputTokens": 0,
+            "ai.usage.inputTokens": 22,
+            "ai.usage.outputTokens": 7,
+            "ai.usage.reasoningTokens": 0,
+            "ai.usage.totalTokens": 29,
+            "gen_ai.request.max_tokens": 32,
+            "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.request.temperature": 0,
+            "gen_ai.response.finish_reasons": [
+              "stop"
+            ],
+            "gen_ai.response.id": "resp_09c7f7b15f6a84b3006a8d1565df1487d2a83e025ee3f51709",
+            "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
+            "gen_ai.system": "openai.responses",
+            "gen_ai.usage.input_tokens": 22,
+            "gen_ai.usage.output_tokens": 7,
+            "operation.name": "ai.streamText.doStream otel-stream",
+            "resource.name": "otel-stream"
+          }
+        }
+      ],
       "attributes": {
         "ai.model.id": "gpt-4o-mini-2024-07-18",
         "ai.model.provider": "openai.responses",
@@ -286,106 +389,6 @@
         "ai.usage.totalTokens": 29,
         "operation.name": "ai.streamText otel-stream",
         "resource.name": "otel-stream"
-      }
-    },
-    {
-      "name": "ai.streamText.doStream",
-      "children": [],
-      "attributes": {
-        "ai.model.id": "gpt-4o-mini-2024-07-18",
-        "ai.model.provider": "openai.responses",
-        "ai.operationId": "ai.streamText.doStream",
-        "ai.prompt.messages": "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Count from 1 to 3 and include the words one two three.\"}]}]",
-        "ai.response.avgOutputTokensPerSecond": 0,
-        "ai.response.finishReason": "stop",
-        "ai.response.id": "resp_09c7f7b15f6a84b3006a8d1565df1487d2a83e025ee3f51709",
-        "ai.response.model": "gpt-4o-mini-2024-07-18",
-        "ai.response.msToFinish": 0,
-        "ai.response.msToFirstChunk": 0,
-        "ai.response.providerMetadata": "{\"openai\":{\"responseId\":\"resp_09c7f7b15f6a84b3006a8d1565df1487d2a83e025ee3f51709\",\"serviceTier\":\"default\"}}",
-        "ai.response.text": "One, two, three.",
-        "ai.response.timestamp": "<timestamp>",
-        "ai.settings.maxOutputTokens": 32,
-        "ai.settings.maxRetries": 2,
-        "ai.settings.temperature": 0,
-        "ai.telemetry.functionId": "otel-stream",
-        "ai.telemetry.metadata.scenario": "ai-sdk-otel-export",
-        "ai.telemetry.metadata.sdkVersion": "6.0.1",
-        "ai.telemetry.metadata.testRunId": "e2e-<uuid:1>",
-        "ai.usage.cachedInputTokens": 0,
-        "ai.usage.inputTokens": 22,
-        "ai.usage.outputTokens": 7,
-        "ai.usage.reasoningTokens": 0,
-        "ai.usage.totalTokens": 29,
-        "gen_ai.request.max_tokens": 32,
-        "gen_ai.request.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.request.temperature": 0,
-        "gen_ai.response.finish_reasons": [
-          "stop"
-        ],
-        "gen_ai.response.id": "resp_09c7f7b15f6a84b3006a8d1565df1487d2a83e025ee3f51709",
-        "gen_ai.response.model": "gpt-4o-mini-2024-07-18",
-        "gen_ai.system": "openai.responses",
-        "gen_ai.usage.input_tokens": 22,
-        "gen_ai.usage.output_tokens": 7,
-        "operation.name": "ai.streamText.doStream otel-stream",
-        "resource.name": "otel-stream"
-      }
-    },
-    {
-      "name": "ai.toolCall",
-      "children": [],
-      "attributes": {
-        "ai.operationId": "ai.toolCall",
-        "ai.telemetry.functionId": "otel-tool",
-        "ai.toolCall.args": "{\"location\":\"Paris, France\"}",
-        "ai.toolCall.id": "call_ad6zIFK3aiRcf2Ss15Flyud7",
-        "ai.toolCall.name": "get_weather",
-        "ai.toolCall.result": "\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"",
-        "operation.name": "ai.toolCall otel-tool",
-        "resource.name": "otel-tool"
-      }
-    },
-    {
-      "name": "ai.toolCall",
-      "children": [],
-      "attributes": {
-        "ai.operationId": "ai.toolCall",
-        "ai.telemetry.functionId": "otel-tool",
-        "ai.toolCall.args": "{\"location\":\"Paris, France\"}",
-        "ai.toolCall.id": "call_LGg17fLneOTpu3Gs6BJkWSkV",
-        "ai.toolCall.name": "get_weather",
-        "ai.toolCall.result": "\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"",
-        "operation.name": "ai.toolCall otel-tool",
-        "resource.name": "otel-tool"
-      }
-    },
-    {
-      "name": "ai.toolCall",
-      "children": [],
-      "attributes": {
-        "ai.operationId": "ai.toolCall",
-        "ai.telemetry.functionId": "otel-tool",
-        "ai.toolCall.args": "{\"location\":\"Paris, France\"}",
-        "ai.toolCall.id": "call_mApTs20SbCMMFFQdlvl4zgEM",
-        "ai.toolCall.name": "get_weather",
-        "ai.toolCall.result": "\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"",
-        "operation.name": "ai.toolCall otel-tool",
-        "resource.name": "otel-tool"
-      }
-    },
-    {
-      "name": "ai.toolCall",
-      "children": [],
-      "attributes": {
-        "ai.operationId": "ai.toolCall",
-        "ai.telemetry.functionId": "otel-tool",
-        "ai.toolCall.args": "{\"location\":\"Paris, France\"}",
-        "ai.toolCall.id": "call_U3xZ1L3MdIfbfu82ewtHxB09",
-        "ai.toolCall.name": "get_weather",
-        "ai.toolCall.result": "\"{\\\"condition\\\":\\\"sunny\\\",\\\"location\\\":\\\"Paris, France\\\",\\\"temperatureC\\\":22}\"",
-        "operation.name": "ai.toolCall otel-tool",
-        "resource.name": "otel-tool"
       }
     }
   ]

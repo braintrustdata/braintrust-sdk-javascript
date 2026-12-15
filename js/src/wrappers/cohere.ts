@@ -87,6 +87,10 @@ function cohereProxy(cohere: CohereClient): CohereClient {
   });
 
   cohereProxyCache.set(cohere, proxy);
+  // Getters run with the proxy as receiver, so a namespace cached on the
+  // client (e.g. v7's `client.v2`) is read back already wrapped. Map the proxy
+  // to itself so it is not wrapped again, which would trace each call twice.
+  cohereProxyCache.set(proxy, proxy);
   return proxy;
 }
 

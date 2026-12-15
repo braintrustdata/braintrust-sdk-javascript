@@ -319,4 +319,48 @@ describe("cohere wrapper", () => {
       temperature: 0,
     });
   });
+
+  test("traces lazily cached v2 namespace calls once", async () => {
+    // Mirrors cohere-ai v7, whose `v2` getter caches the namespace on `this`.
+    class V2Client {
+      chat = vi.fn(async (_request: unknown) => ({
+        finishReason: "COMPLETE",
+        id: "resp_v2",
+      }));
+      chatStream = vi.fn(async (_request: unknown) =>
+        (async function* () {
+          yield { type: "content-delta", delta: { message: { content: {} } } };
+        })(),
+      );
+    }
+    class CohereClient {
+      _v2?: V2Client;
+      chat() {}
+      get v2() {
+        return (this._v2 ??= new V2Client());
+      }
+    }
+    const client = wrapCohere(new CohereClient());
+
+    expect(client.v2).toBe(client.v2);
+    const v2 = client.v2;
+    await v2.chat({ message: "hi", model: "command-a-03-2025" });
+    for await (const _chunk of await v2.chatStream({
+      message: "hi",
+      model: "command-a-03-2025",
+    })) {
+      // Consume the stream so the span finalizes.
+    }
+
+    const spans = (await backgroundLogger.drain()) as Record<string, any>[];
+    const names = spans.map((span) => span.span_attributes?.name);
+    expect(names.filter((name) => name === "cohere.chat")).toHaveLength(1);
+    expect(names.filter((name) => name === "cohere.chatStream")).toHaveLength(
+      1,
+    );
+    expect(
+      spans.find((span) => span.span_attributes?.name === "cohere.chatStream")
+        ?.metrics?.end,
+    ).toEqual(expect.any(Number));
+  });
 });

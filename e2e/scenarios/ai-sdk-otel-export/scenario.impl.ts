@@ -1,3 +1,4 @@
+import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base";
 import { BraintrustExporter, braintrustOtlpConfig } from "@braintrust/otel";
@@ -46,7 +47,12 @@ export async function runAISDKOtelExport(options: AISDKOtelScenarioOptions) {
   const provider = createTracerProvider([new SimpleSpanProcessor(exporter)]);
 
   // Register the provider globally so AI SDK's experimental_telemetry uses it.
-  const { trace } = await import("@opentelemetry/api");
+  // Without a context manager, AI SDK child spans lose their active parent and
+  // are exported as separate traces.
+  const { context, trace } = await import("@opentelemetry/api");
+  context.setGlobalContextManager(
+    new AsyncLocalStorageContextManager().enable(),
+  );
   trace.setGlobalTracerProvider(provider);
 
   const openai =

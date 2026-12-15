@@ -658,6 +658,7 @@ export function defineGoogleGenAIInstrumentationAssertions(options: {
         expect(operation?.span.parentIds).toEqual([root?.span.id ?? ""]);
         expect(span?.row.metadata).toMatchObject({
           model: GOOGLE_MODEL,
+          provider: "google",
         });
       },
     );
@@ -1413,6 +1414,7 @@ export function defineGoogleGenAIInstrumentationAssertions(options: {
         expect(operation?.span.parentIds).toEqual([root?.span.id ?? ""]);
         expect(span?.row.metadata).toMatchObject({
           model: GOOGLE_MODEL,
+          provider: "google",
         });
         expect(span?.metrics).toMatchObject({
           duration: expect.any(Number),
