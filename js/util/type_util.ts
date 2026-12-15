@@ -6,6 +6,11 @@ export function isObject(value: unknown): value is { [key: string]: unknown } {
   return value instanceof Object && !(value instanceof Array);
 }
 
+/** Accepts arrays and null-prototype objects such as ES module namespaces. */
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 export function isArray(value: unknown): value is unknown[] {
   return value instanceof Array;
 }

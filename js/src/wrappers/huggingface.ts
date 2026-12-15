@@ -1,6 +1,7 @@
 import { registerInstrumentation } from "../instrumentation/registrations/huggingface";
 import { huggingFaceChannels } from "../instrumentation/providers/huggingface-interceptors";
 import { debugLogger } from "../debug-logger";
+import { isRecord } from "../../util/type_util";
 
 import type {
   HuggingFaceChatCompletion,
@@ -64,12 +65,6 @@ function isHuggingFaceConstructorKey(
   value: string,
 ): value is (typeof HUGGINGFACE_CONSTRUCTOR_KEYS)[number] {
   return HUGGINGFACE_CONSTRUCTOR_KEY_SET.has(value);
-}
-
-// Not `isObject`: ES module namespace objects have a null prototype, so
-// `instanceof Object` would reject them.
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function hasFunction(value: unknown, methodName: string): boolean {
