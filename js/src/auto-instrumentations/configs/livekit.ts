@@ -5,7 +5,7 @@ import {
 } from "../../instrumentation/providers/livekit-interceptors";
 
 // Private lifecycle hooks: widen only after validating the supported release matrix.
-const versionRange = ">=1.9.1 <1.12.0";
+const versionRange = ">=1.9.1 <1.13.0";
 const targets: [
   keyof typeof livekitChannels,
   string,
