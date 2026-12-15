@@ -1902,7 +1902,7 @@ function serializeGenerateContentTools(
 function extractGenerateContentMetadata(
   params: GoogleGenAIGenerateContentParams,
 ): Record<string, unknown> {
-  const metadata: Record<string, unknown> = {};
+  const metadata: Record<string, unknown> = { provider: "google" };
 
   if (params.model) {
     metadata.model = params.model;

@@ -300,6 +300,54 @@ describe("registerGoogleGenAIInstrumentation", () => {
       });
     });
 
+    it.each([
+      { name: "generate_content", handlerIndex: 0 },
+      { name: "generate_content_stream", handlerIndex: 1 },
+    ])(
+      "records the Google provider on $name spans",
+      async ({ name, handlerIndex }) => {
+        registerGoogleGenAIInstrumentation();
+
+        const handlers = subscribeSpy.mock.calls[handlerIndex][0];
+        const event: any = {
+          arguments: [
+            {
+              config: { temperature: 0 },
+              contents: "Hello",
+              model: "gemini-2.5-flash",
+            },
+          ],
+        };
+
+        handlers.begin(event);
+        if (handlerIndex === 0) {
+          event.result = { candidates: [] };
+          handlers.resolve(event);
+        } else {
+          event.result = (async function* () {
+            yield { candidates: [] };
+          })();
+          handlers.resolve(event);
+          for await (const _chunk of event.result) {
+            // Consume the provider stream so the instrumentation finalizes it.
+          }
+        }
+
+        expect(mockStartSpan).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            name,
+            event: expect.objectContaining({
+              metadata: expect.objectContaining({
+                model: "gemini-2.5-flash",
+                provider: "google",
+                temperature: 0,
+              }),
+            }),
+          }),
+        );
+      },
+    );
+
     it("converts generated inline images to attachments", () => {
       registerGoogleGenAIInstrumentation();
       const handlers = subscribeSpy.mock.calls[0][0];
