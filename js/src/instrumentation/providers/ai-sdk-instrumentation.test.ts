@@ -10,6 +10,7 @@ vi.mock("../../global-instrumentation-hooks", async (importOriginal) => ({
 const telemetryMocks = vi.hoisted(() => ({
   braintrustAISDKTelemetry: vi.fn(),
   telemetry: {} as {
+    executeLanguageModelCall?: ReturnType<typeof vi.fn>;
     executeTool?: ReturnType<typeof vi.fn>;
     onAbort?: ReturnType<typeof vi.fn>;
     onEnd?: ReturnType<typeof vi.fn>;
@@ -67,6 +68,7 @@ describe("registerAISDKInstrumentation", () => {
   beforeEach(() => {
     mockChannels.clear();
     telemetryMocks.telemetry = {
+      executeLanguageModelCall: vi.fn(({ execute }) => execute()),
       executeTool: vi.fn(({ execute }) => execute()),
       onAbort: vi.fn(),
       onEnd: vi.fn(),
@@ -352,7 +354,12 @@ describe("registerAISDKInstrumentation", () => {
       const existingOnAbort = vi.fn();
       const originalExecute = vi.fn(async () => "done");
       const existingExecuteTool = vi.fn(({ execute }) => execute());
+      const existingExecuteLanguageModelCall = vi.fn(({ execute }) =>
+        execute(),
+      );
+      const originalModelCall = vi.fn(async () => "model done");
       const dispatcher = {
+        executeLanguageModelCall: existingExecuteLanguageModelCall,
         executeTool: existingExecuteTool,
         onAbort: existingOnAbort,
         onEnd: existingOnEnd,
@@ -422,6 +429,23 @@ describe("registerAISDKInstrumentation", () => {
       expect(telemetryMocks.telemetry.executeTool).toHaveBeenCalledTimes(1);
       expect(existingExecuteTool).toHaveBeenCalledTimes(1);
       expect(originalExecute).toHaveBeenCalledTimes(1);
+
+      await expect(
+        dispatcher.executeLanguageModelCall({
+          callId: "call-1",
+          execute: originalModelCall,
+        }),
+      ).resolves.toBe("model done");
+      expect(
+        telemetryMocks.telemetry.executeLanguageModelCall,
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          callId: "call-1",
+          [AI_SDK_V7_OPERATION_KEY]: expect.any(String),
+        }),
+      );
+      expect(existingExecuteLanguageModelCall).toHaveBeenCalledTimes(1);
+      expect(originalModelCall).toHaveBeenCalledTimes(1);
     });
 
     it("passes AI SDK v7 telemetry redaction options to Braintrust callbacks", async () => {

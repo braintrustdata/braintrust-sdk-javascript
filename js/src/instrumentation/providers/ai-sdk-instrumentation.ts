@@ -3,7 +3,11 @@ import { pickExtractionProperties } from "./extraction-properties";
 import { serviceTierMetadata } from "../core/service-tier";
 import { aiSDKServiceTierMetadata } from "./ai-sdk-service-tier";
 import { traceAISDKCodeMode } from "./ai-sdk-code-mode";
-import { currentAISDKToolSpan, traceAISDKTool } from "./ai-sdk-tool-tracing";
+import {
+  currentAISDKToolSpan,
+  isAISDKTelemetryModelCall,
+  traceAISDKTool,
+} from "./ai-sdk-tool-tracing";
 import { prepareTypedAttachments } from "../../typed-attachments";
 import { aiSDKBatchChannels } from "./ai-sdk-batch-interceptors";
 import {
@@ -59,6 +63,7 @@ import {
   harnessContinuationParent,
   registerHarnessSessionParent,
   registerHarnessTurnSpan,
+  settleHarnessTurn,
   updateHarnessTurn,
   type HarnessTurnParent,
 } from "../../wrappers/ai-sdk/harness-agent-context";
@@ -780,6 +785,8 @@ class AISDKInstrumentationConsumer {
               processAISDKCallOutput(result, endEvent, denyOutputPaths),
             extractMetrics: (result) => extractTokenMetrics(result),
             aggregateChunks: aggregateAISDKChunks,
+            onComplete: ({ span }) => settleHarnessTurn(span),
+            onError: ({ span }) => settleHarnessTurn(span),
           },
         ),
     );
@@ -808,10 +815,15 @@ class AISDKInstrumentationConsumer {
                   }),
             }),
             aggregateChunks: aggregateAISDKChunks,
+            onComplete: ({ span }) => settleHarnessTurn(span),
+            onError: ({ span }) => settleHarnessTurn(span),
             patchResult: ({ endEvent, result, span, startTime }) =>
               patchAISDKStreamingResult({
                 defaultDenyOutputPaths: denyOutputPaths,
                 endEvent,
+                onCancel: () => settleHarnessTurn(span),
+                onComplete: () => settleHarnessTurn(span),
+                onError: () => settleHarnessTurn(span),
                 result,
                 resolvePromiseUsage: true,
                 span,
@@ -1896,6 +1908,10 @@ function interceptAISDKModelGenerate(
 ): () => void {
   return aiSDKChannels.modelGenerate.intercept(
     async (target, thisArg, [params], additional) => {
+      // AI SDK v7 telemetry already records calls run in its model span.
+      if (isAISDKTelemetryModelCall()) {
+        return Reflect.apply(target, thisArg, [params]);
+      }
       const span = _internalStartSpanWithInitialMerge(
         buildAISDKModelSpanArgs("doGenerate", params, additional.model),
       );
@@ -1935,6 +1951,10 @@ function interceptAISDKModelStream(
 ): () => void {
   return aiSDKChannels.modelStream.intercept(
     async (target, thisArg, [params], additional) => {
+      // AI SDK v7 telemetry already records calls run in its model span.
+      if (isAISDKTelemetryModelCall()) {
+        return Reflect.apply(target, thisArg, [params]);
+      }
       const span = _internalStartSpanWithInitialMerge(
         buildAISDKModelSpanArgs("doStream", params, additional.model),
       );
@@ -2170,6 +2190,24 @@ export function patchAISDKV7TelemetryDispatcher(
       }
       return existingResult;
     };
+  }
+
+  const braintrustExecuteLanguageModelCall = telemetry.executeLanguageModelCall;
+  if (typeof braintrustExecuteLanguageModelCall === "function") {
+    const existingExecuteLanguageModelCall =
+      dispatcherRecord.executeLanguageModelCall;
+    dispatcherRecord.executeLanguageModelCall = (args: {
+      callId: string;
+      execute: () => PromiseLike<unknown>;
+    }) =>
+      braintrustExecuteLanguageModelCall.call(telemetry, {
+        ...args,
+        ...(operationKey ? { [AI_SDK_V7_OPERATION_KEY]: operationKey } : {}),
+        execute: () =>
+          typeof existingExecuteLanguageModelCall === "function"
+            ? existingExecuteLanguageModelCall.call(dispatcher, args)
+            : args.execute(),
+      });
   }
 
   const braintrustExecuteTool = telemetry.executeTool;
@@ -3844,10 +3882,10 @@ function prepareAISDKChildTracing(
           }
 
           const metrics = extractTokenMetrics(output as AISDKResult);
-          if (
-            firstChunkTime !== undefined &&
-            !activeEntry.childTracingOptions.workflowAgent
-          ) {
+          // Durable replays reuse recorded step results instead of calling
+          // doStream again, so this local measurement is also valid for
+          // WorkflowAgent model calls.
+          if (firstChunkTime !== undefined) {
             metrics.time_to_first_token = Math.max(
               firstChunkTime - streamStartTime,
               1e-6,

@@ -403,6 +403,7 @@ span_tree:
     │     "completion_tokens": 344,
     │     "prompt_cached_tokens": 0,
     │     "prompt_tokens": 1148,
+    │     "time_to_first_token": 0,
     │     "tokens": 1492
     │   }
     ├── lookup_weather [tool]
@@ -813,5 +814,6 @@ span_tree:
           "completion_tokens": 146,
           "prompt_cached_tokens": 1024,
           "prompt_tokens": 1193,
+          "time_to_first_token": 0,
           "tokens": 1339
         }

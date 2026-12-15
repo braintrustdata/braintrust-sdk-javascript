@@ -304,6 +304,8 @@ describe("HarnessAgent instrumentation variants", () => {
               expect(bashSpans).toHaveLength(2);
               for (const bashSpan of bashSpans) {
                 expect(bashSpan.span.type).toBe("tool");
+                // A tool interrupted by suspendTurn() closes with its turn.
+                expect(bashSpan.span.ended).toBe(true);
                 expect(bashSpan.span.parentIds).toHaveLength(1);
                 expect(bashSpan.metadata).toMatchObject({
                   toolName: "bash",
@@ -371,6 +373,8 @@ describe("HarnessAgent instrumentation variants", () => {
                 for (const operation of operations) {
                   expect(operation.span.id).toEqual(expect.any(String));
                   expect(operation.span.parentIds).toEqual([turn?.span.id]);
+                  // Harness reports no end for the suspended operation.
+                  expect(operation.span.ended).toBe(true);
                 }
                 expect(
                   numericMetric(operations[0], "start"),
@@ -382,6 +386,9 @@ describe("HarnessAgent instrumentation variants", () => {
                     ),
                 );
                 expect(modelSpans).toHaveLength(2);
+                for (const modelSpan of modelSpans) {
+                  expect(modelSpan.span.ended).toBe(true);
+                }
                 for (const operation of operations) {
                   expect(
                     modelSpans.filter((span) =>

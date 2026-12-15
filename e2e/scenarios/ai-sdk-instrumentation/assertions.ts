@@ -784,6 +784,41 @@ export function defineAISDKInstrumentationAssertions(options: {
       ).toBe(true);
     });
 
+    if (
+      options.sdkMajorVersion >= 7 ||
+      (!options.autoHook && options.sdkMajorVersion >= 5)
+    ) {
+      test(
+        "logs one model span for a wrapped model in generateText()",
+        testConfig,
+        () => {
+          const operation = findLatestSpan(
+            events,
+            "ai-sdk-wrapped-model-generate-operation",
+          );
+          const parents = findChildSpans(
+            events,
+            "generateText",
+            operation?.span.id,
+          );
+          expect(parents).toHaveLength(1);
+          expect(
+            findChildSpans(events, "doGenerate", operation?.span.id),
+          ).toEqual([]);
+          const children = findChildSpans(
+            events,
+            "doGenerate",
+            parents[0]?.span.id,
+          );
+          expect(children).toHaveLength(1);
+          expect(children[0]?.metrics).toMatchObject({
+            completion_tokens: expect.any(Number),
+            prompt_tokens: expect.any(Number),
+          });
+        },
+      );
+    }
+
     if (options.supportsGenerateImage) {
       test("captures trace for generateImage()", testConfig, () => {
         const root = findLatestSpan(events, ROOT_NAME);
@@ -915,6 +950,9 @@ export function defineAISDKInstrumentationAssertions(options: {
       expectAISDKParentSpan(trace.parent);
       expectAISDKModelChildSpan(trace.child);
       expect(trace.parent?.metrics?.time_to_first_token).toEqual(
+        expect.any(Number),
+      );
+      expect(trace.child?.metrics?.time_to_first_token).toEqual(
         expect.any(Number),
       );
       expect(trace.child?.output).toBeDefined();
@@ -1550,6 +1588,9 @@ export function defineAISDKInstrumentationAssertions(options: {
         if (trace.child) {
           expectAISDKModelChildSpan(trace.child);
           expect(trace.child.output).toBeDefined();
+          expect(trace.child.metrics?.time_to_first_token).toEqual(
+            expect.any(Number),
+          );
         }
       });
     }
@@ -1739,6 +1780,13 @@ export function defineAISDKInstrumentationAssertions(options: {
             );
             expect(trace.modelChildren.length).toBeGreaterThanOrEqual(2);
             trace.modelChildren.forEach(expectAISDKModelChildSpan);
+            for (const child of trace.modelChildren) {
+              if (child.span.name === "doStream") {
+                expect(child.metrics?.time_to_first_token).toEqual(
+                  expect.any(Number),
+                );
+              }
+            }
             expect(trace.toolSpans).toHaveLength(1);
             expect(trace.toolSpans[0]?.input).toMatchObject({
               location: expect.any(String),

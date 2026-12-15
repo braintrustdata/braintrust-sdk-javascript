@@ -18,6 +18,7 @@ import {
   captureHarnessCreateSessionParent,
   harnessContinuationParent,
 } from "../../wrappers/ai-sdk/harness-agent-context";
+import { braintrustAISDKTelemetry } from "../../wrappers/ai-sdk/telemetry";
 import { workflowAgentWrapperSpanCountForTesting } from "../../wrappers/ai-sdk/workflow-agent-context";
 import { aiSDKChannels } from "./ai-sdk-interceptors";
 
@@ -660,6 +661,58 @@ describe("AI SDK streaming instrumentation", () => {
       expect(span.metadata.options).not.toHaveProperty("headers");
       expect(span.output).toBeDefined();
     }
+  });
+
+  test("WorkflowAgent.stream model spans record time to first token", async () => {
+    expect(await backgroundLogger.drain()).toHaveLength(0);
+
+    const model = {
+      specificationVersion: "v3",
+      provider: "mock-provider",
+      modelId: "mock-model",
+      supportedUrls: {},
+      doGenerate: async () => {
+        throw new Error("doGenerate should not be called");
+      },
+      doStream: async () => ({
+        stream: new ReadableStream({
+          async start(controller) {
+            await sleep(20);
+            controller.enqueue({ type: "text-delta", delta: "hello" });
+            controller.enqueue({
+              type: "finish",
+              finishReason: "stop",
+              usage: { inputTokens: 3, outputTokens: 1 },
+            });
+            controller.close();
+          },
+        }),
+        warnings: [],
+      }),
+    } as any;
+
+    class WorkflowAgent {
+      model = model;
+
+      async stream(params: any) {
+        const { stream } = await this.model.doStream(params);
+        let text = "";
+        for await (const chunk of stream) {
+          if (chunk.type === "text-delta") text += chunk.delta;
+        }
+        return { messages: params.messages, steps: [], text };
+      }
+    }
+
+    const agent = new (wrapAISDK({ WorkflowAgent }).WorkflowAgent)();
+    await agent.stream({ messages: [{ role: "user", content: "Hello" }] });
+
+    const spans = (await backgroundLogger.drain()) as any[];
+    const doStreamSpan = spans.find(
+      (span) => span.span_attributes?.name === "doStream",
+    );
+    expect(doStreamSpan?.output?.text).toBe("hello");
+    expect(doStreamSpan?.metrics?.time_to_first_token).toBeGreaterThan(0);
   });
 
   test("wrapAISDK unregisters WorkflowAgent spans when stream creation fails", async () => {
@@ -1415,6 +1468,78 @@ describe("AI SDK streaming instrumentation", () => {
         prompt_tokens: 7,
         tokens: 10,
       });
+    }
+  });
+
+  test("HarnessAgent turns close telemetry work left open by a suspension", async () => {
+    expect(await backgroundLogger.drain()).toHaveLength(0);
+
+    const telemetry = braintrustAISDKTelemetry();
+    const usage = { inputTokens: 1, outputTokens: 1, totalTokens: 2 };
+    // Harness reports no end events for work interrupted by suspendTurn().
+    const startSuspendedOperation = (callId: string) => {
+      const toolCall = {
+        toolCallId: `${callId}-bash`,
+        toolName: "bash",
+        input: { command: "sleep 5" },
+      };
+      telemetry.onStart({ callId, operationId: "ai.harness" });
+      telemetry.onLanguageModelCallStart({ callId });
+      telemetry.onToolExecutionStart({ callId, toolCall });
+    };
+
+    class HarnessAgent {
+      readonly settings = {};
+
+      async generate() {
+        startSuspendedOperation("suspended-generate");
+        return { text: "suspended output", usage };
+      }
+
+      async stream() {
+        startSuspendedOperation("suspended-stream");
+        return {
+          fullStream: new ReadableStream({
+            start(controller) {
+              controller.enqueue({ type: "finish", usage });
+              controller.close();
+            },
+          }),
+          text: Promise.resolve(""),
+          totalUsage: Promise.resolve(usage),
+        };
+      }
+    }
+
+    const agent = new (wrapAgentClass(HarnessAgent))();
+    await agent.generate({ prompt: "generate", session: { sessionId: "a" } });
+    const streamed = await agent.stream({
+      prompt: "stream",
+      session: { sessionId: "b" },
+    });
+    for await (const _chunk of streamed.fullStream) {
+      // Drain the stream so the turn settles.
+    }
+
+    const spans = (await backgroundLogger.drain()) as any[];
+    const turnSpans = spans.filter((span) =>
+      ["HarnessAgent.generate", "HarnessAgent.stream"].includes(
+        span.span_attributes?.name,
+      ),
+    );
+    expect(turnSpans).toHaveLength(2);
+    for (const turn of turnSpans) {
+      const children = spans.filter(
+        (span) =>
+          span.root_span_id === turn.root_span_id &&
+          span.span_id !== turn.span_id,
+      );
+      expect(children.map((span) => span.span_attributes?.name).sort()).toEqual(
+        ["bash", "doGenerate", "harness"],
+      );
+      for (const span of children) {
+        expect(span.metrics?.end).toEqual(expect.any(Number));
+      }
     }
   });
 

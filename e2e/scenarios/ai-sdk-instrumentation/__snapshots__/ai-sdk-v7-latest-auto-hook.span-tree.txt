@@ -118,336 +118,21 @@ span_tree:
     │     "operation": "wrapped-model-generate",
     │     "testRunId": "<run:1>"
     │   }
-    │   ├── generateText [function]
-    │   │   input: {
-    │   │     "maxOutputTokens": 24,
-    │   │     "maxRetries": 2,
-    │   │     "messages": [
-    │   │       {
-    │   │         "content": "Reply with the single token PARIS and no punctuation.",
-    │   │         "role": "user"
-    │   │       }
-    │   │     ],
-    │   │     "model": {
-    │   │       "modelId": "gpt-5.4-nano-2026-03-17",
-    │   │       "provider": "openai.responses"
-    │   │     },
-    │   │     "temperature": 0
-    │   │   }
-    │   │   output: {
-    │   │     "content": [
-    │   │       {
-    │   │         "providerMetadata": {
-    │   │           "openai": {
-    │   │             "itemId": "<itemId:2>",
-    │   │             "phase": "final_answer"
-    │   │           }
-    │   │         },
-    │   │         "text": "PARIS",
-    │   │         "type": "text"
-    │   │       }
-    │   │     ],
-    │   │     "finishReason": "stop",
-    │   │     "providerMetadata": {
-    │   │       "openai": {
-    │   │         "reasoningContext": "current_turn",
-    │   │         "responseId": "<responseId:3>",
-    │   │         "serviceTier": "default"
-    │   │       }
-    │   │     },
-    │   │     "response": {
-    │   │       "messages": [
-    │   │         {
-    │   │           "content": [
-    │   │             {
-    │   │               "providerOptions": {
-    │   │                 "openai": {
-    │   │                   "itemId": "<itemId:2>",
-    │   │                   "phase": "final_answer"
-    │   │                 }
-    │   │               },
-    │   │               "text": "PARIS",
-    │   │               "type": "text"
-    │   │             }
-    │   │           ],
-    │   │           "role": "assistant"
-    │   │         }
-    │   │       ],
-    │   │       "modelId": "gpt-5.4-nano-2026-03-17",
-    │   │       "timestamp": "<timestamp>"
-    │   │     },
-    │   │     "responseMessages": "<omitted>",
-    │   │     "steps": [
-    │   │       {
-    │   │         "callId": "<callId:1>",
-    │   │         "content": [
-    │   │           {
-    │   │             "providerMetadata": {
-    │   │               "openai": {
-    │   │                 "itemId": "<itemId:2>",
-    │   │                 "phase": "final_answer"
-    │   │               }
-    │   │             },
-    │   │             "text": "PARIS",
-    │   │             "type": "text"
-    │   │           }
-    │   │         ],
-    │   │         "finishReason": "stop",
-    │   │         "model": {
-    │   │           "modelId": "gpt-5.4-nano-2026-03-17",
-    │   │           "provider": "openai.responses"
-    │   │         },
-    │   │         "providerMetadata": {
-    │   │           "openai": {
-    │   │             "reasoningContext": "current_turn",
-    │   │             "responseId": "<responseId:3>",
-    │   │             "serviceTier": "default"
-    │   │           }
-    │   │         },
-    │   │         "response": {
-    │   │           "messages": [
-    │   │             {
-    │   │               "content": [
-    │   │                 {
-    │   │                   "providerOptions": {
-    │   │                     "openai": {
-    │   │                       "itemId": "<itemId:2>",
-    │   │                       "phase": "final_answer"
-    │   │                     }
-    │   │                   },
-    │   │                   "text": "PARIS",
-    │   │                   "type": "text"
-    │   │                 }
-    │   │               ],
-    │   │               "role": "assistant"
-    │   │             }
-    │   │           ],
-    │   │           "modelId": "gpt-5.4-nano-2026-03-17",
-    │   │           "timestamp": "<timestamp>"
-    │   │         },
-    │   │         "runtimeContext": {},
-    │   │         "stepNumber": 0,
-    │   │         "toolsContext": {},
-    │   │         "usage": {
-    │   │           "inputTokenDetails": {
-    │   │             "cacheReadTokens": 0,
-    │   │             "cacheWriteTokens": 0,
-    │   │             "noCacheTokens": 17
-    │   │           },
-    │   │           "inputTokens": 17,
-    │   │           "outputTokenDetails": {
-    │   │             "reasoningTokens": 0,
-    │   │             "textTokens": 6
-    │   │           },
-    │   │           "outputTokens": 6,
-    │   │           "raw": {
-    │   │             "input_tokens": 17,
-    │   │             "input_tokens_details": {
-    │   │               "cache_write_tokens": 0,
-    │   │               "cache_write_tokens_details": {
-    │   │                 "ttl_12h_tokens": 0,
-    │   │                 "ttl_30m_tokens": 0
-    │   │               },
-    │   │               "cached_tokens": 0
-    │   │             },
-    │   │             "output_tokens": 6,
-    │   │             "output_tokens_details": {
-    │   │               "reasoning_tokens": 0
-    │   │             },
-    │   │             "total_tokens": 23
-    │   │           },
-    │   │           "totalTokens": 23
-    │   │         },
-    │   │         "warnings": [
-    │   │           {
-    │   │             "details": "temperature is not supported for reasoning models",
-    │   │             "feature": "temperature",
-    │   │             "type": "unsupported"
-    │   │           }
-    │   │         ]
-    │   │       }
-    │   │     ],
-    │   │     "text": "PARIS",
-    │   │     "toolCalls": [],
-    │   │     "toolResults": [],
-    │   │     "totalUsage": {
-    │   │       "inputTokenDetails": {
-    │   │         "cacheReadTokens": 0,
-    │   │         "cacheWriteTokens": 0,
-    │   │         "noCacheTokens": 17
-    │   │       },
-    │   │       "inputTokens": 17,
-    │   │       "outputTokenDetails": {
-    │   │         "reasoningTokens": 0,
-    │   │         "textTokens": 6
-    │   │       },
-    │   │       "outputTokens": 6,
-    │   │       "raw": {
-    │   │         "input_tokens": 17,
-    │   │         "input_tokens_details": {
-    │   │           "cache_write_tokens": 0,
-    │   │           "cache_write_tokens_details": {
-    │   │             "ttl_12h_tokens": 0,
-    │   │             "ttl_30m_tokens": 0
-    │   │           },
-    │   │           "cached_tokens": 0
-    │   │         },
-    │   │         "output_tokens": 6,
-    │   │         "output_tokens_details": {
-    │   │           "reasoning_tokens": 0
-    │   │         },
-    │   │         "total_tokens": 23
-    │   │       },
-    │   │       "totalTokens": 23
-    │   │     },
-    │   │     "usage": {
-    │   │       "inputTokenDetails": {
-    │   │         "cacheReadTokens": 0,
-    │   │         "cacheWriteTokens": 0,
-    │   │         "noCacheTokens": 17
-    │   │       },
-    │   │       "inputTokens": 17,
-    │   │       "outputTokenDetails": {
-    │   │         "reasoningTokens": 0,
-    │   │         "textTokens": 6
-    │   │       },
-    │   │       "outputTokens": 6,
-    │   │       "raw": {
-    │   │         "input_tokens": 17,
-    │   │         "input_tokens_details": {
-    │   │           "cache_write_tokens": 0,
-    │   │           "cache_write_tokens_details": {
-    │   │             "ttl_12h_tokens": 0,
-    │   │             "ttl_30m_tokens": 0
-    │   │           },
-    │   │           "cached_tokens": 0
-    │   │         },
-    │   │         "output_tokens": 6,
-    │   │         "output_tokens_details": {
-    │   │           "reasoning_tokens": 0
-    │   │         },
-    │   │         "total_tokens": 23
-    │   │       },
-    │   │       "totalTokens": 23
-    │   │     },
-    │   │     "warnings": [
-    │   │       {
-    │   │         "details": "temperature is not supported for reasoning models",
-    │   │         "feature": "temperature",
-    │   │         "type": "unsupported"
-    │   │       }
-    │   │     ]
-    │   │   }
-    │   │   metadata: {
-    │   │     "braintrust": {
-    │   │       "integration_name": "ai-sdk",
-    │   │       "sdk_language": "typescript"
-    │   │     },
-    │   │     "model": "gpt-5.4-nano-2026-03-17",
-    │   │     "provider": "openai.responses"
-    │   │   }
-    │   │   └── doGenerate [llm]
-    │   │       input: {
-    │   │         "maxOutputTokens": 24,
-    │   │         "messages": [
-    │   │           {
-    │   │             "content": "Reply with the single token PARIS and no punctuation.",
-    │   │             "role": "user"
-    │   │           }
-    │   │         ],
-    │   │         "model": {
-    │   │           "modelId": "gpt-5.4-nano-2026-03-17",
-    │   │           "provider": "openai.responses"
-    │   │         },
-    │   │         "temperature": 0
-    │   │       }
-    │   │       output: {
-    │   │         "content": [
-    │   │           {
-    │   │             "providerMetadata": {
-    │   │               "openai": {
-    │   │                 "itemId": "<itemId:2>",
-    │   │                 "phase": "final_answer"
-    │   │               }
-    │   │             },
-    │   │             "text": "PARIS",
-    │   │             "type": "text"
-    │   │           }
-    │   │         ],
-    │   │         "finishReason": "stop",
-    │   │         "providerMetadata": {
-    │   │           "openai": {
-    │   │             "reasoningContext": "current_turn",
-    │   │             "responseId": "<responseId:1>",
-    │   │             "serviceTier": "default"
-    │   │           }
-    │   │         },
-    │   │         "response": {},
-    │   │         "usage": {
-    │   │           "inputTokenDetails": {
-    │   │             "cacheReadTokens": 0,
-    │   │             "cacheWriteTokens": 0,
-    │   │             "noCacheTokens": 17
-    │   │           },
-    │   │           "inputTokens": 17,
-    │   │           "outputTokenDetails": {
-    │   │             "reasoningTokens": 0,
-    │   │             "textTokens": 6
-    │   │           },
-    │   │           "outputTokens": 6,
-    │   │           "raw": {
-    │   │             "input_tokens": 17,
-    │   │             "input_tokens_details": {
-    │   │               "cache_write_tokens": 0,
-    │   │               "cache_write_tokens_details": {
-    │   │                 "ttl_12h_tokens": 0,
-    │   │                 "ttl_30m_tokens": 0
-    │   │               },
-    │   │               "cached_tokens": 0
-    │   │             },
-    │   │             "output_tokens": 6,
-    │   │             "output_tokens_details": {
-    │   │               "reasoning_tokens": 0
-    │   │             },
-    │   │             "total_tokens": 23
-    │   │           },
-    │   │           "totalTokens": 23
-    │   │         }
-    │   │       }
-    │   │       metadata: {
-    │   │         "braintrust": {
-    │   │           "integration_name": "ai-sdk",
-    │   │           "sdk_language": "typescript"
-    │   │         },
-    │   │         "model": "gpt-5.4-nano-2026-03-17",
-    │   │         "provider": "openai.responses",
-    │   │         "served_service_tier": "default"
-    │   │       }
-    │   │       metrics: {
-    │   │         "completion_tokens": 6,
-    │   │         "prompt_cache_creation_tokens": 0,
-    │   │         "prompt_cached_tokens": 0,
-    │   │         "prompt_tokens": 17,
-    │   │         "tokens": 23
-    │   │       }
-    │   └── doGenerate [llm]
+    │   └── generateText [function]
     │       input: {
     │         "maxOutputTokens": 24,
-    │         "prompt": [
+    │         "maxRetries": 2,
+    │         "messages": [
     │           {
-    │             "content": [
-    │               {
-    │                 "text": "Reply with the single token PARIS and no punctuation.",
-    │                 "type": "text"
-    │               }
-    │             ],
+    │             "content": "Reply with the single token PARIS and no punctuation.",
     │             "role": "user"
     │           }
     │         ],
-    │         "temperature": 0,
-    │         "toolChoice": {
-    │           "type": "auto"
-    │         }
+    │         "model": {
+    │           "modelId": "gpt-5.4-nano-2026-03-17",
+    │           "provider": "openai.responses"
+    │         },
+    │         "temperature": 0
     │       }
     │       output: {
     │         "content": [
@@ -462,33 +147,141 @@ span_tree:
     │             "type": "text"
     │           }
     │         ],
-    │         "finishReason": {
-    │           "unified": "stop"
-    │         },
+    │         "finishReason": "stop",
     │         "providerMetadata": {
     │           "openai": {
     │             "reasoningContext": "current_turn",
-    │             "responseId": "<responseId:1>",
+    │             "responseId": "<responseId:3>",
     │             "serviceTier": "default"
     │           }
     │         },
     │         "response": {
-    │           "body": "<omitted>",
+    │           "messages": [
+    │             {
+    │               "content": [
+    │                 {
+    │                   "providerOptions": {
+    │                     "openai": {
+    │                       "itemId": "<itemId:2>",
+    │                       "phase": "final_answer"
+    │                     }
+    │                   },
+    │                   "text": "PARIS",
+    │                   "type": "text"
+    │                 }
+    │               ],
+    │               "role": "assistant"
+    │             }
+    │           ],
     │           "modelId": "gpt-5.4-nano-2026-03-17",
     │           "timestamp": "<timestamp>"
     │         },
-    │         "usage": {
-    │           "inputTokens": {
-    │             "cacheRead": 0,
-    │             "cacheWrite": 0,
-    │             "noCache": 17,
-    │             "total": 17
+    │         "responseMessages": "<omitted>",
+    │         "steps": [
+    │           {
+    │             "callId": "<callId:1>",
+    │             "content": [
+    │               {
+    │                 "providerMetadata": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:2>",
+    │                     "phase": "final_answer"
+    │                   }
+    │                 },
+    │                 "text": "PARIS",
+    │                 "type": "text"
+    │               }
+    │             ],
+    │             "finishReason": "stop",
+    │             "model": {
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "provider": "openai.responses"
+    │             },
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "reasoningContext": "current_turn",
+    │                 "responseId": "<responseId:3>",
+    │                 "serviceTier": "default"
+    │               }
+    │             },
+    │             "response": {
+    │               "messages": [
+    │                 {
+    │                   "content": [
+    │                     {
+    │                       "providerOptions": {
+    │                         "openai": {
+    │                           "itemId": "<itemId:2>",
+    │                           "phase": "final_answer"
+    │                         }
+    │                       },
+    │                       "text": "PARIS",
+    │                       "type": "text"
+    │                     }
+    │                   ],
+    │                   "role": "assistant"
+    │                 }
+    │               ],
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "timestamp": "<timestamp>"
+    │             },
+    │             "runtimeContext": {},
+    │             "stepNumber": 0,
+    │             "toolsContext": {},
+    │             "usage": {
+    │               "inputTokenDetails": {
+    │                 "cacheReadTokens": 0,
+    │                 "cacheWriteTokens": 0,
+    │                 "noCacheTokens": 17
+    │               },
+    │               "inputTokens": 17,
+    │               "outputTokenDetails": {
+    │                 "reasoningTokens": 0,
+    │                 "textTokens": 6
+    │               },
+    │               "outputTokens": 6,
+    │               "raw": {
+    │                 "input_tokens": 17,
+    │                 "input_tokens_details": {
+    │                   "cache_write_tokens": 0,
+    │                   "cache_write_tokens_details": {
+    │                     "ttl_12h_tokens": 0,
+    │                     "ttl_30m_tokens": 0
+    │                   },
+    │                   "cached_tokens": 0
+    │                 },
+    │                 "output_tokens": 6,
+    │                 "output_tokens_details": {
+    │                   "reasoning_tokens": 0
+    │                 },
+    │                 "total_tokens": 23
+    │               },
+    │               "totalTokens": 23
+    │             },
+    │             "warnings": [
+    │               {
+    │                 "details": "temperature is not supported for reasoning models",
+    │                 "feature": "temperature",
+    │                 "type": "unsupported"
+    │               }
+    │             ]
+    │           }
+    │         ],
+    │         "text": "PARIS",
+    │         "toolCalls": [],
+    │         "toolResults": [],
+    │         "totalUsage": {
+    │           "inputTokenDetails": {
+    │             "cacheReadTokens": 0,
+    │             "cacheWriteTokens": 0,
+    │             "noCacheTokens": 17
     │           },
-    │           "outputTokens": {
-    │             "reasoning": 0,
-    │             "text": 6,
-    │             "total": 6
+    │           "inputTokens": 17,
+    │           "outputTokenDetails": {
+    │             "reasoningTokens": 0,
+    │             "textTokens": 6
     │           },
+    │           "outputTokens": 6,
     │           "raw": {
     │             "input_tokens": 17,
     │             "input_tokens_details": {
@@ -504,7 +297,38 @@ span_tree:
     │               "reasoning_tokens": 0
     │             },
     │             "total_tokens": 23
-    │           }
+    │           },
+    │           "totalTokens": 23
+    │         },
+    │         "usage": {
+    │           "inputTokenDetails": {
+    │             "cacheReadTokens": 0,
+    │             "cacheWriteTokens": 0,
+    │             "noCacheTokens": 17
+    │           },
+    │           "inputTokens": 17,
+    │           "outputTokenDetails": {
+    │             "reasoningTokens": 0,
+    │             "textTokens": 6
+    │           },
+    │           "outputTokens": 6,
+    │           "raw": {
+    │             "input_tokens": 17,
+    │             "input_tokens_details": {
+    │               "cache_write_tokens": 0,
+    │               "cache_write_tokens_details": {
+    │                 "ttl_12h_tokens": 0,
+    │                 "ttl_30m_tokens": 0
+    │               },
+    │               "cached_tokens": 0
+    │             },
+    │             "output_tokens": 6,
+    │             "output_tokens_details": {
+    │               "reasoning_tokens": 0
+    │             },
+    │             "total_tokens": 23
+    │           },
+    │           "totalTokens": 23
     │         },
     │         "warnings": [
     │           {
@@ -519,22 +343,93 @@ span_tree:
     │           "integration_name": "ai-sdk",
     │           "sdk_language": "typescript"
     │         },
-    │         "finish_reason": {
-    │           "unified": "stop"
-    │         },
     │         "model": "gpt-5.4-nano-2026-03-17",
-    │         "provider": "openai.responses",
-    │         "served_service_tier": "default"
+    │         "provider": "openai.responses"
     │       }
-    │       metrics: {
-    │         "completion_reasoning_tokens": 0,
-    │         "completion_tokens": 6,
-    │         "prompt_cache_creation_tokens": 0,
-    │         "prompt_cached_tokens": 0,
-    │         "prompt_tokens": 17,
-    │         "reasoning_tokens": 0,
-    │         "tokens": 23
-    │       }
+    │       └── doGenerate [llm]
+    │           input: {
+    │             "maxOutputTokens": 24,
+    │             "messages": [
+    │               {
+    │                 "content": "Reply with the single token PARIS and no punctuation.",
+    │                 "role": "user"
+    │               }
+    │             ],
+    │             "model": {
+    │               "modelId": "gpt-5.4-nano-2026-03-17",
+    │               "provider": "openai.responses"
+    │             },
+    │             "temperature": 0
+    │           }
+    │           output: {
+    │             "content": [
+    │               {
+    │                 "providerMetadata": {
+    │                   "openai": {
+    │                     "itemId": "<itemId:2>",
+    │                     "phase": "final_answer"
+    │                   }
+    │                 },
+    │                 "text": "PARIS",
+    │                 "type": "text"
+    │               }
+    │             ],
+    │             "finishReason": "stop",
+    │             "providerMetadata": {
+    │               "openai": {
+    │                 "reasoningContext": "current_turn",
+    │                 "responseId": "<responseId:1>",
+    │                 "serviceTier": "default"
+    │               }
+    │             },
+    │             "response": {},
+    │             "usage": {
+    │               "inputTokenDetails": {
+    │                 "cacheReadTokens": 0,
+    │                 "cacheWriteTokens": 0,
+    │                 "noCacheTokens": 17
+    │               },
+    │               "inputTokens": 17,
+    │               "outputTokenDetails": {
+    │                 "reasoningTokens": 0,
+    │                 "textTokens": 6
+    │               },
+    │               "outputTokens": 6,
+    │               "raw": {
+    │                 "input_tokens": 17,
+    │                 "input_tokens_details": {
+    │                   "cache_write_tokens": 0,
+    │                   "cache_write_tokens_details": {
+    │                     "ttl_12h_tokens": 0,
+    │                     "ttl_30m_tokens": 0
+    │                   },
+    │                   "cached_tokens": 0
+    │                 },
+    │                 "output_tokens": 6,
+    │                 "output_tokens_details": {
+    │                   "reasoning_tokens": 0
+    │                 },
+    │                 "total_tokens": 23
+    │               },
+    │               "totalTokens": 23
+    │             }
+    │           }
+    │           metadata: {
+    │             "braintrust": {
+    │               "integration_name": "ai-sdk",
+    │               "sdk_language": "typescript"
+    │             },
+    │             "model": "gpt-5.4-nano-2026-03-17",
+    │             "provider": "openai.responses",
+    │             "served_service_tier": "default"
+    │           }
+    │           metrics: {
+    │             "completion_tokens": 6,
+    │             "prompt_cache_creation_tokens": 0,
+    │             "prompt_cached_tokens": 0,
+    │             "prompt_tokens": 17,
+    │             "tokens": 23
+    │           }
     ├── ai-sdk-provider-tool-generateText-operation
     │   metadata: {
     │     "operation": "provider-tool-generateText",
@@ -2977,6 +2872,7 @@ span_tree:
     │       │     "prompt_cache_creation_tokens": 0,
     │       │     "prompt_cached_tokens": 3584,
     │       │     "prompt_tokens": 8439,
+    │       │     "time_to_first_token": 0,
     │       │     "tokens": 8483
     │       │   }
     │       └── web_search [tool]
@@ -3655,6 +3551,7 @@ span_tree:
     │       │     "prompt_cache_creation_tokens": 0,
     │       │     "prompt_cached_tokens": 0,
     │       │     "prompt_tokens": 23,
+    │       │     "time_to_first_token": 0,
     │       │     "tokens": 25
     │       │   }
     │       └── doStream [llm]
@@ -3796,6 +3693,7 @@ span_tree:
     │             "prompt_cache_creation_tokens": 0,
     │             "prompt_cached_tokens": 0,
     │             "prompt_tokens": 40,
+    │             "time_to_first_token": 0,
     │             "tokens": 42
     │           }
     ├── ai-sdk-generate-video-operation
@@ -5090,6 +4988,7 @@ span_tree:
     │             "prompt_cache_creation_tokens": 0,
     │             "prompt_cached_tokens": 0,
     │             "prompt_tokens": 21,
+    │             "time_to_first_token": 0,
     │             "tokens": 37
     │           }
     ├── ai-sdk-stream-image-file-operation
@@ -5448,6 +5347,7 @@ span_tree:
     │             "prompt_cache_creation_tokens": 0,
     │             "prompt_cached_tokens": 0,
     │             "prompt_tokens": 19,
+    │             "time_to_first_token": 0,
     │             "tokens": 24
     │           }
     ├── ai-sdk-embed-operation
@@ -8388,6 +8288,7 @@ span_tree:
     │       │     "prompt_cache_creation_tokens": 0,
     │       │     "prompt_cached_tokens": 0,
     │       │     "prompt_tokens": 56,
+    │       │     "time_to_first_token": 0,
     │       │     "tokens": 71
     │       │   }
     │       ├── lookup_signups [tool]
@@ -8533,6 +8434,7 @@ span_tree:
     │             "prompt_cache_creation_tokens": 0,
     │             "prompt_cached_tokens": 0,
     │             "prompt_tokens": 91,
+    │             "time_to_first_token": 0,
     │             "tokens": 96
     │           }
     ├── generateText [function]
@@ -9747,6 +9649,9 @@ span_tree:
     │         "model": "gpt-5.4-nano-2026-03-17",
     │         "provider": "openai.responses"
     │       }
+    │       metrics: {
+    │         "time_to_first_token": 0
+    │       }
     │       └── doStream [llm]
     │           input: {
     │             "prompt": [
@@ -9827,6 +9732,7 @@ span_tree:
     │             "prompt_cache_creation_tokens": 0,
     │             "prompt_cached_tokens": 0,
     │             "prompt_tokens": 36,
+    │             "time_to_first_token": 0,
     │             "tokens": 48
     │           }
     ├── ai-sdk-agent-generate-operation
@@ -10440,6 +10346,7 @@ span_tree:
     │             "prompt_cache_creation_tokens": 0,
     │             "prompt_cached_tokens": 0,
     │             "prompt_tokens": 26,
+    │             "time_to_first_token": 0,
     │             "tokens": 33
     │           }
     ├── ai-sdk-agent-tool-loop-operation
@@ -13129,6 +13036,7 @@ span_tree:
     │       │     "prompt_cached_tokens": 0,
     │       │     "prompt_tokens": 79,
     │       │     "reasoning_tokens": 0,
+    │       │     "time_to_first_token": 0,
     │       │     "tokens": 99
     │       │   }
     │       ├── get_weather [tool]
@@ -13281,6 +13189,7 @@ span_tree:
     │             "prompt_cached_tokens": 0,
     │             "prompt_tokens": 127,
     │             "reasoning_tokens": 0,
+    │             "time_to_first_token": 0,
     │             "tokens": 143
     │           }
     ├── ai-sdk-code-mode-auto-hook-sequential-operation

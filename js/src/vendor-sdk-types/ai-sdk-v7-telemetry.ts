@@ -263,6 +263,12 @@ export interface AISDKV7Telemetry {
   onEnd?: (event: AISDKV7OperationEvent) => void | PromiseLike<void>;
   onAbort?: (event: unknown) => void | PromiseLike<void>;
   onError?: (event: unknown) => void | PromiseLike<void>;
+  executeLanguageModelCall?: <T>(options: {
+    callId: string;
+    execute: () => PromiseLike<T>;
+    [BRAINTRUST_AI_SDK_V7_OPERATION_KEY]?: string;
+    [key: string]: unknown;
+  }) => PromiseLike<T>;
   executeTool?: <T>(options: {
     callId: string;
     toolCallId: string;
