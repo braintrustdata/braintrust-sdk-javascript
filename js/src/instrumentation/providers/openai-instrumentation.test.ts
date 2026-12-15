@@ -1917,24 +1917,38 @@ describe("responses.stream() instrumentation", () => {
     _exportsForTestingOnly.clearTestBackgroundLogger();
   });
 
-  it("does not trace the helper's internal responses.create() call again", async () => {
+  it("traces listener requests but skips the helper's internal responses.create()", async () => {
     const usage = { input_tokens: 21, output_tokens: 2, total_tokens: 23 };
     const response = { id: "resp_1", object: "response", output: [], usage };
     const params = { input: "What is 6 x 6?", model: "gpt-4o-mini" };
     const stream = new EventEmitter();
-    const finished = new Promise<void>((resolve) => stream.on("end", resolve));
+    const finished = new Promise<unknown>((resolve) => {
+      stream.on("end", () => {
+        resolve(
+          openAIChannels.responsesCreate.invoke(
+            async () => ({ ...response, id: "resp_followup" }),
+            undefined,
+            [params],
+            {},
+          ),
+        );
+      });
+    });
     // Like the OpenAI SDK's ResponseStream, the helper returns synchronously
     // and issues responses.create({ stream: true }) from a timer.
     openAIChannels.responsesStream.invoke(
       () => {
         setTimeout(async () => {
           const events = await openAIChannels.responsesCreate.invoke(
-            async () =>
+            async (_params: unknown, _options: unknown) =>
               (async function* () {
                 yield { type: "response.completed", response };
               })(),
             undefined,
-            [{ ...params, stream: true }],
+            [
+              { ...params, stream: true },
+              { __metadata: { helperMethod: "stream" } },
+            ],
             {},
           );
           for await (const event of events as AsyncIterable<unknown>) {
@@ -1952,7 +1966,11 @@ describe("responses.stream() instrumentation", () => {
 
     const rows = (await backgroundLogger.drain()) as any[];
     const llmSpans = rows.filter((row) => row.span_attributes?.type === "llm");
-    expect(llmSpans).toHaveLength(1);
+    expect(llmSpans).toHaveLength(2);
+    expect(llmSpans[1]).toMatchObject({
+      metadata: { id: "resp_followup" },
+      metrics: { tokens: 23 },
+    });
     expect(llmSpans[0]).toMatchObject({
       metadata: { id: "resp_1" },
       metrics: { prompt_tokens: 21, completion_tokens: 2, tokens: 23 },

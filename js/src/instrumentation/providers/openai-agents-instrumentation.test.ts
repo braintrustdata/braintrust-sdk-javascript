@@ -6,9 +6,10 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from "vite-plus/test";
 import { _exportsForTestingOnly } from "../../logger/testing";
-import { initLogger } from "../../logger/core";
+import { _internalGetGlobalState, initLogger } from "../../logger/core";
 import { configureNode } from "../../node/config";
 import type { LoggingEvent } from "../../../util/object";
 import type {
@@ -267,9 +268,14 @@ describe("registerOpenAIAgentsInstrumentation", () => {
     },
   );
 
-  it.each([false, true])(
-    "records usage once when the OpenAI client traced the same response (stream: %s)",
-    async (stream) => {
+  it.each([
+    { stream: false, traceClient: true },
+    { stream: true, traceClient: true },
+    { stream: false, traceClient: false },
+    { stream: true, traceClient: false },
+  ])(
+    "records usage once (stream: $stream, trace client: $traceClient)",
+    async ({ stream, traceClient }) => {
       const response = {
         id: "resp_shared",
         model: "gpt-4o-mini",
@@ -308,6 +314,8 @@ describe("registerOpenAIAgentsInstrumentation", () => {
       );
       // The Agents SDK model calls the instrumented OpenAI client inside its
       // Response span and stores the returned (or terminal streamed) response.
+      // The Agents span can have its own logger even when the client has none.
+      if (!traceClient) _internalGetGlobalState().currentLogger = undefined;
       const result = await openAIChannels.responsesCreate.invoke(
         async () =>
           stream
@@ -342,10 +350,9 @@ describe("registerOpenAIAgentsInstrumentation", () => {
       const llmSpans = spans.filter(
         (row) => row.span_attributes?.type === "llm",
       );
-      expect(llmSpans.map((row) => row.span_attributes.name).sort()).toEqual([
-        "Response",
-        "openai.responses.create",
-      ]);
+      expect(llmSpans.map((row) => row.span_attributes.name).sort()).toEqual(
+        traceClient ? ["Response", "openai.responses.create"] : ["Response"],
+      );
       expect(
         llmSpans.reduce((sum, row) => sum + (row.metrics?.tokens ?? 0), 0),
       ).toBe(12);
@@ -353,8 +360,26 @@ describe("registerOpenAIAgentsInstrumentation", () => {
         (row) => row.span_attributes.name === "Response",
       );
       expect(agentsResponse?.metadata).toMatchObject({ id: "resp_shared" });
-      expect(agentsResponse?.metrics?.prompt_tokens).toBeUndefined();
-      expect(agentsResponse?.metrics?.completion_tokens).toBeUndefined();
+      expect(agentsResponse?.metrics?.prompt_tokens).toBe(
+        traceClient ? undefined : 10,
+      );
+      expect(agentsResponse?.metrics?.completion_tokens).toBe(
+        traceClient ? undefined : 2,
+      );
     },
   );
+
+  it("shares recorded usage with a separately loaded Agents processor", async () => {
+    const response = { id: "resp_copy", usage: { total_tokens: 12 } };
+    await openAIChannels.responsesCreate.invoke(
+      async () => response,
+      undefined,
+      [{ input: "hi", model: "gpt-4o-mini" }],
+      {},
+    );
+    vi.resetModules();
+    const { openAIResponsesWithTracedUsage } =
+      await import("./openai-span-data");
+    expect(openAIResponsesWithTracedUsage.has(response)).toBe(true);
+  });
 });
