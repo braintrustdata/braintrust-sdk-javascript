@@ -271,6 +271,27 @@ export function defineCohereInstrumentationAssertions(options: {
       });
     });
 
+    test("records each Cohere call on one ended span", testConfig, () => {
+      const cohereEvents = events.filter((event) =>
+        event.span.name?.startsWith("cohere."),
+      );
+      const cohereSpanIds = new Set(cohereEvents.map((event) => event.span.id));
+
+      expect(cohereSpanIds.size).toBeGreaterThan(0);
+      for (const event of cohereEvents) {
+        expect(event.span.parentIds.some((id) => cohereSpanIds.has(id))).toBe(
+          false,
+        );
+      }
+      for (const spanId of cohereSpanIds) {
+        expect(
+          cohereEvents.some(
+            (event) => event.span.id === spanId && event.span.ended,
+          ),
+        ).toBe(true);
+      }
+    });
+
     test("matches span tree snapshot", testConfig, async ({ expect }) => {
       await matchSpanTreeSnapshot(events, spanSnapshotPath, {
         snapshotExpect: expect,
