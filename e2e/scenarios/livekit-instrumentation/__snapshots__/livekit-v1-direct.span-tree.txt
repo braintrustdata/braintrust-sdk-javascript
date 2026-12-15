@@ -782,13 +782,51 @@ span_tree:
     │   │         "prompt": "Your order DMO-1042 is scheduled for delivery on Friday."
     │   │       }
     │   │       output: {
-    │   │         "content": []
+    │   │         "content": [
+    │   │           {
+    │   │             "file": {
+    │   │               "byte_size": 42036,
+    │   │               "file_data": {
+    │   │                 "content_type": "audio/ogg",
+    │   │                 "filename": "speech-0.ogg",
+    │   │                 "key": "<uuid:1>",
+    │   │                 "type": "braintrust_attachment"
+    │   │               },
+    │   │               "filename": "speech-0.ogg"
+    │   │             },
+    │   │             "type": "file"
+    │   │           }
+    │   │         ]
     │   │       }
     │   │       metadata: {
+    │   │         "contrib.audio.encodings": [
+    │   │           {
+    │   │             "original": {
+    │   │               "content_type": "audio/pcm",
+    │   │               "filename": "speech-0.pcm"
+    │   │             },
+    │   │             "stored": {
+    │   │               "content_type": "audio/ogg",
+    │   │               "filename": "speech-0.ogg"
+    │   │             }
+    │   │           }
+    │   │         ],
+    │   │         "contrib.livekit.audio.segments": [
+    │   │           {
+    │   │             "byte_offset": 0,
+    │   │             "channel_count": 1,
+    │   │             "content_index": 0,
+    │   │             "sample_format": "s16le",
+    │   │             "sample_rate_hz": 24000
+    │   │           }
+    │   │         ],
     │   │         "model": "gpt-4o-mini-tts",
     │   │         "provider": "api.openai.com",
     │   │         "scenario": "livekit-instrumentation",
     │   │         "testRunId": "<run:1>"
+    │   │       }
+    │   │       metrics: {
+    │   │         "time_to_first_token": 0
     │   │       }
     │   │       context: {
     │   │         "caller_filename": "<node-internal>",
