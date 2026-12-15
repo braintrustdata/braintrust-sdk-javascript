@@ -9,6 +9,7 @@ import {
 } from "../../openai-utils";
 import { INSTRUMENTATION_NAMES } from "../../span-origin";
 import { getCurrentUnixTimestamp } from "../../util";
+import { runWithAutoInstrumentationSuppressed } from "../auto-instrumentation-suppression";
 import type {
   OpenAIChatChoice,
   OpenAIChatCompletionChunk,
@@ -38,6 +39,7 @@ import {
   extractOpenAIChatInput,
   extractOpenAIResponsesInput,
   extractOpenAIResponsesMetadata,
+  openAIResponsesWithTracedUsage,
   processImagesInOutput,
 } from "./openai-span-data";
 
@@ -361,6 +363,20 @@ export function registerOpenAIInstrumentation(): void {
             return metrics;
           },
           aggregateChunks: aggregateResponseStreamEvents,
+          onComplete: ({ chunks, result }) => {
+            const responses = chunks
+              ? chunks.map((chunk) =>
+                  TERMINAL_RESPONSE_EVENT_TYPES.has(chunk?.type)
+                    ? chunk.response
+                    : undefined,
+                )
+              : [result];
+            for (const response of responses) {
+              if (isObject(response) && isObject(response.usage)) {
+                openAIResponsesWithTracedUsage.add(response);
+              }
+            }
+          },
         },
       ),
   );
@@ -369,7 +385,13 @@ export function registerOpenAIInstrumentation(): void {
   openAIChannels.responsesStream.intercept(
     (target, receiver, args, additional) =>
       traceSyncStreamCall<typeof openAIChannels.responsesStream>(
-        () => Reflect.apply(target, receiver, args),
+        // The SDK helper issues its own responses.create() request. This span
+        // already records that response, so tracing the inner call would log
+        // the same response and usage twice.
+        () =>
+          runWithAutoInstrumentationSuppressed(() =>
+            Reflect.apply(target, receiver, args),
+          ),
         {
           ...additional,
           arguments: args,

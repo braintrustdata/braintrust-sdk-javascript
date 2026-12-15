@@ -107,6 +107,13 @@ export function extractOpenAIResponsesInput(params: Record<string, unknown>): {
   };
 }
 
+/**
+ * Responses API results whose usage was recorded on an `openai.responses.create`
+ * span. Frameworks that log the same response object (such as the OpenAI Agents
+ * trace processor) omit usage for these so tokens and cost are counted once.
+ */
+export const openAIResponsesWithTracedUsage = new WeakSet<object>();
+
 export function extractOpenAIResponsesMetadata(
   result: Record<string, unknown> | undefined,
 ): Record<string, unknown> | undefined {
