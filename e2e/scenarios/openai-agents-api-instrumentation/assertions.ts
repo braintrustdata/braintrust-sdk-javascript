@@ -87,6 +87,16 @@ export function defineOpenAIAgentsAPIInstrumentationAssertions(options: {
         provider: "openai",
         tool_type: "web_search_call",
       });
+      // Tool spans belong to the same trace as the turn that called them.
+      expect(turn?.span.rootId).toBe(scenarioRoot?.span.rootId);
+      expect(tool?.span.rootId).toBe(turn?.span.rootId);
+      // Start and end must come from the same clock, not the provider's
+      // completed_at, so durations never become negative.
+      for (const span of [turn, tool]) {
+        expect(span?.metrics?.end as number).toBeGreaterThanOrEqual(
+          span?.metrics?.start as number,
+        );
+      }
       expect(events.some((event) => event.span.type === "llm")).toBe(false);
     });
 

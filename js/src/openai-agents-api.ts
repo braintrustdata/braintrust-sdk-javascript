@@ -84,7 +84,16 @@ function createTraceState(): OpenAIAgentsTraceState | null {
   const spanId = useLegacyIds
     ? newId()
     : newId().replaceAll("-", "").slice(0, 16);
-  const rootSpanId = useLegacyIds ? spanId : newId().replaceAll("-", "");
+  // Child spans are parented to this exported root, so it must carry the
+  // active parent's trace id; the turn span itself inherits it from `parent`.
+  const rootSpanId =
+    parentComponents.data.row_id &&
+    parentComponents.data.span_id &&
+    parentComponents.data.root_span_id
+      ? parentComponents.data.root_span_id
+      : useLegacyIds
+        ? spanId
+        : newId().replaceAll("-", "");
   const root = new SpanComponentsV4({
     object_type: parentComponents.data.object_type,
     ...(parentComponents.data.object_id
