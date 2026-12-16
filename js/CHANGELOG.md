@@ -1,5 +1,29 @@
 # braintrust
 
+## 4.3.0
+
+### Minor Changes
+
+- feat: Bump support for cloudflare think (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2940)
+- feat: Bump support for livekit (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2939)
+- feat: Bump support for cloudflare agents (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2938)
+- feat: Add `review` and `viewer` props to custom trace and dataset views Thanks @tara-nagar! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2919)
+
+### Patch Changes
+
+- fix(sdk): Align audio metered duration for Mistral, OpenAI, and Deepgram Thanks @devin-ai-integration! (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2926)
+- fix(github-copilot): Capture missing model replies (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2944)
+- fix(cohere): Prevent duplicate spans in Cohere v7 (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2947)
+- fix(flue): Allow backend pricing when Flue reports zero cost (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2943)
+- fix(genkit): Resolve provider and model names for cost estimates (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2945)
+- fix(huggingface): Trace calls through ES module namespaces (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2946)
+- fix(openai-agents): Keep tool calls in the parent trace and fix span durations (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2948)
+- fix(google-genai): Record the provider on generation spans (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2949)
+- fix(sdk): Keep `Readonly` internal to init functions (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2928)
+- fix(livekit): Capture speech audio and time to first audio (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2953)
+- fix(sdk): Restore remote evals with `bt eval --dev` (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2956)
+- perf: skip the JSON reviver for ordinary span snapshots (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2942)
+
 ## 4.2.0
 
 ### Minor Changes
