@@ -694,7 +694,7 @@
                     "content": [
                       {
                         "file": {
-                          "byte_size": 42036,
+                          "byte_size": 42031,
                           "file_data": {
                             "content_type": "audio/ogg",
                             "filename": "speech-0.ogg",
