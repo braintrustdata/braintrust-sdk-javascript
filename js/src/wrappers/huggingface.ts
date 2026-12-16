@@ -1,7 +1,7 @@
 import { registerInstrumentation } from "../instrumentation/registrations/huggingface";
 import { huggingFaceChannels } from "../instrumentation/providers/huggingface-interceptors";
 import { debugLogger } from "../debug-logger";
-import { isObject } from "../../util";
+import { isRecord } from "../../util/type_util";
 
 import type {
   HuggingFaceChatCompletion,
@@ -69,7 +69,7 @@ function isHuggingFaceConstructorKey(
 
 function hasFunction(value: unknown, methodName: string): boolean {
   return (
-    isObject(value) &&
+    isRecord(value) &&
     methodName in value &&
     typeof value[methodName] === "function"
   );
@@ -78,7 +78,7 @@ function hasFunction(value: unknown, methodName: string): boolean {
 function isSupportedHuggingFaceModule(
   value: unknown,
 ): value is HuggingFaceModule {
-  if (!isObject(value)) {
+  if (!isRecord(value)) {
     return false;
   }
 

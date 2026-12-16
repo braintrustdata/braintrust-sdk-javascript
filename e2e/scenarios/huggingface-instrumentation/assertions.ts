@@ -375,6 +375,49 @@ export function defineHuggingFaceInstrumentationAssertions(options: {
     );
 
     test(
+      "captures a Hugging Face span for each operation",
+      { timeout: options.timeoutMs },
+      () => {
+        const operations = [
+          ["huggingface-chat-operation", "huggingface.chat_completion"],
+          [
+            "huggingface-chat-stream-operation",
+            "huggingface.chat_completion_stream",
+          ],
+          [
+            "huggingface-chat-stream-tool-call-operation",
+            "huggingface.chat_completion_stream",
+          ],
+          [
+            "huggingface-text-generation-operation",
+            "huggingface.text_generation",
+          ],
+          [
+            "huggingface-text-generation-stream-operation",
+            "huggingface.text_generation_stream",
+          ],
+          [
+            "huggingface-feature-extraction-operation",
+            "huggingface.feature_extraction",
+          ],
+        ] as const;
+        const ranOperations = operations.flatMap(
+          ([operationName, spanName]) => {
+            const operation = findLatestSpan(events, operationName);
+            return operation ? [{ operation, spanName }] : [];
+          },
+        );
+
+        expect(ranOperations.length).toBeGreaterThan(0);
+        for (const { operation, spanName } of ranOperations) {
+          expect(
+            findLatestChildSpan(events, spanName, operation.span.id),
+          ).toBeDefined();
+        }
+      },
+    );
+
+    test(
       "matches the span contract snapshot",
       { timeout: options.timeoutMs },
       async ({ expect }) => {
