@@ -830,7 +830,15 @@ for (const variant of variants) {
               expect(findAllSpans(events, "livekit.llm_response")).toHaveLength(
                 2,
               );
-              expect(findAllSpans(events, "livekit.tts")).toHaveLength(1);
+              const synthesis = findAllSpans(events, "livekit.tts");
+              expect(synthesis).toHaveLength(1);
+              // ChunkedStream replaces its queue per attempt; frames still reach the model span.
+              expect(
+                synthesis[0].metrics?.time_to_first_token,
+              ).toBeGreaterThanOrEqual(0);
+              expect(synthesis[0].row.output).toMatchObject({
+                content: [expect.objectContaining({ type: "file" })],
+              });
               expect(findAllSpans(events, "Chat Completion")).toHaveLength(0);
             }
             if (providerDisabled && !direct)

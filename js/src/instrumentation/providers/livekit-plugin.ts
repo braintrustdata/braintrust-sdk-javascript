@@ -1742,6 +1742,9 @@ class LiveKitTracing {
         if (model && typeof stream.run === "function") {
           this.modelWorkers.set(stream, <R>(call: () => R): R => {
             if (ended) return call();
+            // ChunkedStream installs a fresh queue for each attempt before run().
+            if (producerObserved)
+              runInstrumentation(() => wrapLiveKitModelQueue(stream));
             if (attempts++) {
               started = Date.now() / 1000;
               transcript = "";

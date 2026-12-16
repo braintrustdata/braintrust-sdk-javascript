@@ -4737,6 +4737,66 @@ describe("model streaming lifecycle", () => {
     },
   );
 
+  test("chunked synthesis observes the queue LiveKit installs for each attempt", async () => {
+    vi.stubEnv("BRAINTRUST_CAPTURE_AGENT_AUDIO_ATTACHMENTS", "true");
+    tracing = new LiveKitTracing(
+      DEFAULT_STREAMING_ATTACHMENT_BUFFER_BYTES,
+      undefined,
+      true,
+      { codec: { name: "pcm" } },
+    );
+    const root = start("agent_session");
+    const native = start("tts_node", root);
+    const queued: unknown[] = [];
+    const attemptQueue = () => ({
+      put(value: unknown) {
+        queued.push(value);
+      },
+    });
+    // Like ChunkedStream: the constructor's queue is replaced before run().
+    const stream = {
+      queue: attemptQueue(),
+      run() {},
+      async *[Symbol.asyncIterator]() {
+        yield* queued;
+      },
+    };
+    const remove = livekitChannels.modelEnqueue.intercept(
+      (target, self, args, { stream }) => {
+        const result = Reflect.apply(target, self, args);
+        tracing.modelEnqueue(stream, args[0]);
+        return result;
+      },
+    );
+    try {
+      const observed = tracing.scope(native, () =>
+        tracing.model(
+          () => stream,
+          { model: "custom" },
+          "tts",
+          "synthesize",
+          ["hello"],
+          { agentSession: { sessionSpan: root } },
+        ),
+      );
+      stream.queue = attemptQueue();
+      await tracing.modelRun(stream, async () => {
+        stream.queue.put({ frame: frame(480, 7) });
+      });
+      for await (const _ of observed) {
+        /* consume after the attempt */
+      }
+      const [synthesis] = (await rows()).named("livekit.tts");
+      expect(synthesis.metrics.time_to_first_token).toBeGreaterThanOrEqual(0);
+      expect(synthesis.output.content).toHaveLength(1);
+      expect(synthesis.output.content[0].file.byte_size).toBe(
+        frame().data.byteLength,
+      );
+    } finally {
+      remove();
+    }
+  });
+
   test("fallback usage preserves reasoning, cache details and the reported service tier", async () => {
     const root = start("agent_session");
     const native = start("llm_node", root);
