@@ -27,7 +27,14 @@ const lateUpdatePayloadsSnapshotPath = resolveFileSnapshotPath(
 
 test("trace-context-and-continuation supports reattachment and late span updates", async () => {
   await withScenarioHarness(
-    async ({ events, payloads, runScenarioDir, testRunEvents, testRunId }) => {
+    async ({
+      events,
+      payloads,
+      runNodeScenarioDir,
+      runScenarioDir,
+      testRunEvents,
+      testRunId,
+    }) => {
       const { stdout } = await runScenarioDir({ scenarioDir });
 
       const capturedEvents = testRunEvents();
@@ -88,6 +95,32 @@ test("trace-context-and-continuation supports reattachment and late span updates
       expect(score?.span.parentIds).toEqual([root?.span.id]);
       expect(child?.span.parentIds).toEqual([score?.span.id]);
       expect(child?.span.rootId).toBe(root?.span.rootId);
+
+      await runNodeScenarioDir({
+        scenarioDir,
+        entry: "invoke-eval.mjs",
+        env: {
+          BT_EVAL_DEV_REQUEST_JSON: JSON.stringify({
+            name: "remote-eval",
+            data: { data: [{ input: 2 }] },
+            parent: {
+              object_type: "project_logs",
+              object_id: root?.row.project_id,
+              row_ids: {
+                id: root?.row.id,
+                span_id: root?.span.id,
+                root_span_id: root?.span.rootId,
+              },
+              propagated_event: { metadata: { testRunId } },
+            },
+          }),
+        },
+      });
+      const evaluation = findLatestSpan(testRunEvents(), "eval");
+      expect(evaluation?.row.project_id).toBe(root?.row.project_id);
+      expect(evaluation?.span.parentIds).toEqual([root?.span.id]);
+      expect(evaluation?.span.rootId).toBe(root?.span.rootId);
+      expect(evaluation?.output).toBe(4);
     },
   );
 });

@@ -249,8 +249,9 @@ The following packages will no longer be published:
 
 - `braintrust/browser` has been removed.
   Import from `braintrust` with browser export conditions, or use `@braintrust/browser` for its context propagation integration.
-- `braintrust/dev` and `braintrust/util` have been removed.
+- `braintrust/dev` and the general-purpose `braintrust/util` exports have been removed.
   Use the public SDK APIs or application-owned utilities instead.
+  `require("braintrust/util")` only exposes `parseParent` for compatibility with `bt eval --dev`.
 - `braintrust/webpack-loader` has been removed as a public entrypoint.
   Use `braintrustWebpackPlugin` from `braintrust/webpack`, or `wrapNextjsConfigWithBraintrust` from `braintrust/next`.
 
