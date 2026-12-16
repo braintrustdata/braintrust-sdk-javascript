@@ -46,6 +46,7 @@
     "js": {
       "entry": [
         "src/node/index.ts",
+        "src/node/bt-eval.ts",
         "src/exports.ts",
         "src/auto.ts",
         "src/auto-instrumentations/{index.ts,hook.mts,loader/module-hooks.mts}",
