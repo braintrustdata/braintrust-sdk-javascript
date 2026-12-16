@@ -126,6 +126,22 @@ test.each([
   },
 );
 
+test.each([2399, 2400, 2401])(
+  "nonzero-start PCM matches the reference across the 100 ms boundary: %i frames",
+  async (frames) => {
+    const pcm = tones(frames + 17, 24000, 2).slice(17 * 2);
+    expect(pcm[0]).not.toBe(0);
+    expect(pcm[1]).not.toBe(0);
+    const { segment } = await encode(pcm, meta(24000, 2));
+    const expected = await reference(pcm, 24000, 2);
+    expect(segment.headers).toEqual([expected.head]);
+    expect(segment.packets.map((p) => p.data)).toEqual(expected.audio);
+    const decoded = segment.packets.reduce((sum, p) => sum + p.samples, 0);
+    expect(decoded - segment.delay - segment.padding).toBe(frames * 2);
+    expect(decoded - segment.padding).toBe(expected.granule);
+  },
+);
+
 test("PCM at an odd byte offset encodes like aligned PCM", async () => {
   const pcm = tones(4800, 24000, 2);
   const shifted = new Uint8Array(pcm.byteLength + 1);

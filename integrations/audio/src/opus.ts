@@ -43,7 +43,7 @@ export function opus(
     const channels = meta.channels.length;
     if (channels !== 1 && channels !== 2)
       throw new Error("opus supports 1 or 2 channels");
-    const { createOpusEncoder, toOpusRate, FRAME } = await (codec ??=
+    const { createOpusEncoder, createResampler, FRAME } = await (codec ??=
       import("@audio/encode-opus/core"));
     const encoder = await createOpusEncoder({
       channels,
@@ -55,6 +55,9 @@ export function opus(
     let delay: number;
     let padding: number;
     try {
+      if (meta.sampleRate !== 24000 && meta.sampleRate !== OPUS_RATE)
+        throw new Error("opus supports 24 or 48 kHz input");
+      const resampler = createResampler(meta.sampleRate, channels);
       delay = encoder.lookahead;
       const frame = new Float32Array(FRAME * channels);
       let filled = 0;
@@ -71,15 +74,15 @@ export function opus(
         bytes.byteOffset,
         bytes.byteLength / 2,
       );
-      for (const block of planarBlocks(
-        chunks(pcm, meta.sampleRate, channels),
+      for (const block of resampledBlocks(
+        pcm,
         meta.sampleRate,
         channels,
-        toOpusRate,
+        resampler,
       )) {
-        total += block[0].length;
-        for (let i = 0; i < block[0].length; i++) {
-          for (let c = 0; c < channels; c++) frame[filled++] = block[c][i];
+        total += block.length / channels;
+        for (const sample of block) {
+          frame[filled++] = sample;
           if (filled === frame.length) {
             encode();
             if (packets.length % FRAMES_PER_YIELD === 0)
@@ -147,70 +150,25 @@ export function warmOpus(): Promise<void> {
 const yieldToEventLoop = () =>
   new Promise<void>((resolve) => setImmediate(resolve));
 
-/** 100 ms blocks of interleaved PCM. */
-function* chunks(pcm: Int16Array, sampleRate: number, channels: number) {
-  const size = (sampleRate / 10) * channels;
-  for (let at = 0; at < pcm.length; at += size)
-    yield pcm.subarray(at, at + size);
-}
-
-/**
- * Resamples interleaved PCM blocks to planar 48 kHz, preserving the codec's
- * Lanczos filter across blocks with three samples of history and lookahead.
- * Only the start and end of the segment clamp the filter.
- */
-function* planarBlocks(
-  chunks: Iterable<Int16Array>,
+/** Resample exact-length 100 ms PCM planes, carrying filter state to the tail. */
+function* resampledBlocks(
+  pcm: Int16Array,
   sampleRate: number,
   channels: number,
-  toOpusRate: Codec["toOpusRate"],
+  resampler: ReturnType<Codec["createResampler"]>,
 ) {
-  if (sampleRate !== 24000 && sampleRate !== OPUS_RATE)
-    throw new Error("opus supports 24 or 48 kHz input");
-  const tail = Array.from({ length: channels }, () => new Float32Array(6));
-  let retained = 3;
-  let initialized = false;
-  let input: Float32Array[] = [];
-  let output: Float32Array[] = [];
-  function convert(length: number, end: number) {
-    const interleaved = toOpusRate(
-      input.map((c) => c.subarray(0, length)),
-      sampleRate,
+  const size = (sampleRate / 10) * channels;
+  for (let at = 0; at < pcm.length; at += size) {
+    const length = Math.min(size, pcm.length - at) / channels;
+    const planes = Array.from({ length: channels }, (_, c) =>
+      Float32Array.from(
+        { length },
+        (_, i) => pcm[at + i * channels + c] / 32768,
+      ),
     );
-    const ratio = OPUS_RATE / sampleRate;
-    const count = (end - 3) * ratio;
-    if (!output.length || output[0].length < count)
-      output = Array.from({ length: channels }, () => new Float32Array(count));
-    for (let i = 0; i < count; i++)
-      for (let c = 0; c < channels; c++)
-        output[c][i] = interleaved[(i + 3 * ratio) * channels + c];
-    return output.map((c) => c.subarray(0, count));
+    yield resampler.write(planes);
   }
-  for (const pcm of chunks) {
-    if (!pcm.length) continue;
-    const length = retained + pcm.length / channels;
-    if (!input.length || input[0].length < length)
-      input = Array.from({ length: channels }, () => new Float32Array(length));
-    if (!initialized) {
-      for (let c = 0; c < channels; c++) tail[c].fill(pcm[c] / 32768, 0, 3);
-      initialized = true;
-    }
-    for (let c = 0; c < channels; c++) {
-      input[c].set(tail[c].subarray(0, retained));
-      for (let i = 0; i < pcm.length / channels; i++)
-        input[c][retained + i] = pcm[i * channels + c] / 32768;
-    }
-    const end = Math.max(3, length - 3);
-    if (end > 3) yield convert(length, end);
-    retained = length - end + 3;
-    for (let c = 0; c < channels; c++)
-      tail[c].set(input[c].subarray(end - 3, length));
-  }
-  if (initialized) {
-    for (let c = 0; c < channels; c++)
-      input[c].set(tail[c].subarray(0, retained));
-    yield convert(retained, retained);
-  }
+  yield resampler.flush();
 }
 
 /** Opus identification header (RFC 7845 §5.1), channel mapping family 0. */
