@@ -1263,7 +1263,7 @@ span_tree:
     │   │         "content": [
     │   │           {
     │   │             "file": {
-    │   │               "byte_size": 44672,
+    │   │               "byte_size": 44665,
     │   │               "file_data": {
     │   │                 "content_type": "audio/ogg",
     │   │                 "filename": "speech.ogg",
