@@ -133,6 +133,7 @@ export default defineConfig({
               : "src/non-node/apply-auto-instrumentation-entry.ts",
           ...(runtime === "node"
             ? {
+                "bt-eval": "src/node/bt-eval.ts",
                 "vitest-evals-reporter":
                   "src/wrappers/vitest-evals/reporter.ts",
               }

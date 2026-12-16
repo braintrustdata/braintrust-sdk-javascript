@@ -23,6 +23,7 @@ describe("package exports", () => {
         "./node",
         "./package.json",
         "./rollup",
+        "./util",
         "./vite",
         "./vitest-evals-reporter",
         "./webpack",
@@ -31,9 +32,14 @@ describe("package exports", () => {
     );
   });
 
+  test("limits braintrust/util to the require path used by bt eval --dev", () => {
+    expect(packageJson.exports["./util"]).toEqual({
+      require: "./dist/node/bt-eval.js",
+    });
+  });
+
   test("does not publish legacy or implementation entrypoints", () => {
     expect(packageJson.exports).not.toHaveProperty("./browser");
-    expect(packageJson.exports).not.toHaveProperty("./util");
     expect(packageJson.exports).not.toHaveProperty("./webpack-loader");
     expect(packageJson.exports).not.toHaveProperty("./internal");
     expect(packageJson.exports).not.toHaveProperty("./internal/webpack-loader");

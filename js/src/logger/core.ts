@@ -5910,8 +5910,8 @@ function startSpanImpl(
     // the raw `parent` so it isn't re-normalized.
     const { parent: _ignoredParent, ...spanArgs } = args ?? {};
     return new SpanImpl({
-      state,
       ...spanArgs,
+      state,
       parentObjectType: parentObject.data.object_type,
       parentObjectId: new LazyValue(
         spanComponentsToObjectIdLambda(state, parentObject),

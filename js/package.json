@@ -78,6 +78,9 @@
       "node": "./dist/node/apply-auto-instrumentation.js",
       "default": "./dist/browser/apply-auto-instrumentation.js"
     },
+    "./util": {
+      "require": "./dist/node/bt-eval.js"
+    },
     "./vitest-evals-reporter": {
       "types": "./dist/node/vitest-evals-reporter.d.ts",
       "default": "./dist/node/vitest-evals-reporter.js"
