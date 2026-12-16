@@ -803,7 +803,7 @@ span_tree:
     │   │         "content": [
     │   │           {
     │   │             "file": {
-    │   │               "byte_size": 47133,
+    │   │               "byte_size": 47123,
     │   │               "file_data": {
     │   │                 "content_type": "audio/ogg",
     │   │                 "filename": "speech.ogg",
