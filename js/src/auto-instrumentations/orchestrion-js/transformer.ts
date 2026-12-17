@@ -66,7 +66,11 @@ export class Transformer {
     } catch {
       ast = parse(code, { ...options, module: !options.module });
     }
-    const aliases = moduleType === "esm" ? this.collectExportAliases(ast) : {};
+    // For ambiguous .js files we try script mode first. The module fallback
+    // handles ESM syntax while comments, strings and import() stay valid scripts.
+    const isModule =
+      moduleType === "unknown" ? ast.sourceType === "module" : options.module;
+    const aliases = isModule ? this.collectExportAliases(ast) : {};
     let injectionCount = 0;
 
     for (const config of this.configs) {
@@ -123,17 +127,10 @@ export class Transformer {
       // Bundlers need the consumers in the application, whereas Node hooks
       // register them in their preload. Insert into the AST to preserve both
       // directive prologues (especially CJS strict mode) and source mappings.
-      ast ??= parse(code, {
-        loc: true,
-        ranges: true,
-        raw: true,
-        module: moduleType === "esm",
-      });
-      const statement =
-        moduleType === "esm"
-          ? `import ${JSON.stringify(runtimeImport)};`
-          : `require(${JSON.stringify(runtimeImport)});`;
-      const initialization = parse(statement, { module: moduleType === "esm" });
+      const statement = isModule
+        ? `import ${JSON.stringify(runtimeImport)};`
+        : `require(${JSON.stringify(runtimeImport)});`;
+      const initialization = parse(statement, { module: isModule });
       let index = 0;
       while (
         ast.body[index]?.type === "ExpressionStatement" &&

@@ -30,14 +30,12 @@
  *     for the same job.
  */
 
+import type { ModuleType } from "../orchestrion-js";
 import {
   classifyMastraTarget,
   patchMastraSource,
-  type MastraModuleFormat,
 } from "./mastra-observability-patch.js";
 import { OPENAI_API_PROMISE_PATCH } from "./openai-api-promise-patch.js";
-
-type SpecialCaseFormat = MastraModuleFormat;
 
 interface SpecialCaseInput {
   packageName: string;
@@ -45,7 +43,7 @@ interface SpecialCaseInput {
   modulePath: string;
   /** Original module source as a string. */
   source: string;
-  format: SpecialCaseFormat;
+  format: ModuleType;
   /** Whether the transformed source will run in a browser-like environment. */
   browser?: boolean;
 }

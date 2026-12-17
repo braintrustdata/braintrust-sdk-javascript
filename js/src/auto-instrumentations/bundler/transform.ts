@@ -23,12 +23,12 @@ export function transformBundledModule(
   const packageName = packageInfo?.name ?? details.name;
   const modulePath = details.path.replace(/\\/g, "/");
   const ext = extname(filePath);
-  const isModule =
-    ext === ".mjs" ||
-    ext === ".ts" ||
-    ext === ".tsx" ||
-    (ext === ".js" && (code.includes("export ") || code.includes("import ")));
-  const format = isModule ? "esm" : "cjs";
+  const format =
+    ext === ".js"
+      ? "unknown"
+      : ext === ".mjs" || ext === ".ts" || ext === ".tsx"
+        ? "esm"
+        : "cjs";
 
   const patched = applySpecialCasePatch({
     packageName,
