@@ -9,15 +9,22 @@ import {
 } from "vite-plus/test";
 import { _exportsForTestingOnly } from "../../logger/testing";
 import {
+  _internalExportParentSynchronously,
   _internalGetGlobalState,
   Attachment,
   currentSpan,
   initLogger,
+  NOOP_SPAN,
   startSpan,
   withCurrent,
 } from "../../logger/core";
 import { configureNode } from "../../node/config";
+import { wrapAISDK } from "../../wrappers/ai-sdk";
 import { braintrustAISDKTelemetry } from "../../wrappers/ai-sdk/telemetry";
+import {
+  runWithHarnessTurnParent,
+  settleHarnessTurn,
+} from "../../wrappers/ai-sdk/harness-agent-context";
 import {
   registerWorkflowAgentWrapperSpan,
   unregisterWorkflowAgentWrapperSpan,
@@ -78,6 +85,105 @@ describe("braintrustAISDKTelemetry", () => {
       expect(await backgroundLogger.drain()).toHaveLength(1);
     },
   );
+
+  it.each(["generateText", "streamText"])(
+    "logs one model span when %s calls a wrapped model",
+    async (operation) => {
+      const telemetry = braintrustAISDKTelemetry();
+      const usage = { inputTokens: 3, outputTokens: 1, totalTokens: 4 };
+      const model = wrapAISDK({
+        specificationVersion: "v3",
+        provider: "openai.responses",
+        modelId: "test-model",
+        async doGenerate() {
+          return { content: [{ type: "text", text: "OK" }], usage };
+        },
+        async doStream() {
+          return { stream: new ReadableStream({ start: (c) => c.close() }) };
+        },
+      } as any);
+      const event = {
+        callId: `wrapped-model-${operation}`,
+        provider: "openai.responses",
+        modelId: "test-model",
+      };
+      telemetry.onStart({ ...event, operationId: `ai.${operation}` });
+      telemetry.onLanguageModelCallStart(event);
+      await telemetry.executeLanguageModelCall({
+        ...event,
+        execute: () =>
+          operation === "streamText"
+            ? model.doStream!({ prompt: [] } as any)
+            : model.doGenerate({ prompt: [] } as any),
+      });
+      telemetry.onLanguageModelCallEnd({ ...event, text: "OK", usage });
+      telemetry.onEnd({ ...event, operationId: `ai.${operation}`, usage });
+
+      const spans = (await backgroundLogger.drain()) as Array<
+        Record<string, any>
+      >;
+      const modelSpans = spans.filter(
+        (span) => span.span_attributes?.type === "llm",
+      );
+      expect(modelSpans).toHaveLength(1);
+      expect(modelSpans[0]).toMatchObject({
+        metrics: { prompt_tokens: 3, completion_tokens: 1 },
+        span_parents: [
+          spans.find((span) => span.span_attributes?.name === operation)
+            ?.span_id,
+        ],
+      });
+
+      // Outside an AI SDK model call, the wrapped model still logs its span.
+      await model.doGenerate({ prompt: [] } as any);
+      expect(await backgroundLogger.drain()).toMatchObject([
+        { span_attributes: { name: "doGenerate", type: "llm" } },
+      ]);
+    },
+  );
+
+  it("traces wrapped models after a telemetry model call ran without a logger", async () => {
+    const usage = { inputTokens: 3, outputTokens: 1, totalTokens: 4 };
+    const model = wrapAISDK({
+      specificationVersion: "v3",
+      provider: "openai.responses",
+      modelId: "test-model",
+      async doGenerate() {
+        return { content: [{ type: "text", text: "OK" }], usage };
+      },
+    } as any);
+    const event = {
+      callId: "before-init",
+      provider: "openai.responses",
+      modelId: "test-model",
+    };
+    const state = _internalGetGlobalState();
+    const logger = state.currentLogger;
+    state.currentLogger = undefined;
+    try {
+      // Without a logger, the telemetry model span is the shared no-op span.
+      const telemetry = braintrustAISDKTelemetry();
+      telemetry.onStart({ ...event, operationId: "ai.generateText" });
+      telemetry.onLanguageModelCallStart(event);
+      await telemetry.executeLanguageModelCall({
+        ...event,
+        execute: () => model.doGenerate({ prompt: [] } as any),
+      });
+      telemetry.onLanguageModelCallEnd({ ...event, text: "OK", usage });
+      telemetry.onEnd({ ...event, operationId: "ai.generateText", usage });
+    } finally {
+      state.currentLogger = logger;
+    }
+    expect(currentSpan()).toBe(NOOP_SPAN);
+
+    await model.doGenerate({ prompt: [] } as any);
+    expect(await backgroundLogger.drain()).toMatchObject([
+      {
+        span_attributes: { name: "doGenerate", type: "llm" },
+        metrics: { prompt_tokens: 3, completion_tokens: 1 },
+      },
+    ]);
+  });
 
   it("does not duplicate model and tool spans inside a wrapped stream", async () => {
     const telemetry = braintrustAISDKTelemetry();
@@ -594,6 +700,185 @@ describe("braintrustAISDKTelemetry", () => {
     });
   });
 
+  it("keeps a continuation's tool result after the suspended turn settles", async () => {
+    const telemetry = braintrustAISDKTelemetry();
+    const turn = startSpan({ name: "HarnessAgent.generate" });
+    const toolCall = {
+      toolCallId: "settled-tool",
+      toolName: "bash",
+      input: { command: "printf OK" },
+    };
+    runWithHarnessTurnParent(turn, () => {
+      telemetry.onStart({ callId: "suspended", operationId: "ai.harness" });
+      telemetry.onLanguageModelCallStart({ callId: "suspended" });
+      telemetry.onToolExecutionStart({ callId: "suspended", toolCall });
+      telemetry.onLanguageModelCallEnd({ callId: "suspended", content: [] });
+      telemetry.onEnd({ callId: "suspended", operationId: "ai.harness" });
+    });
+    settleHarnessTurn(turn);
+    telemetry.onStart({ callId: "continued", operationId: "ai.harness" });
+    telemetry.onToolExecutionEnd({
+      callId: "continued",
+      toolCall,
+      toolOutput: { ...toolCall, type: "tool-result", output: "OK" },
+    });
+    telemetry.onEnd({ callId: "continued", operationId: "ai.harness" });
+    turn.end();
+
+    const spans = (await backgroundLogger.drain()) as Array<
+      Record<string, any>
+    >;
+    expect(
+      spans.find((span) => span.span_attributes?.name === "bash"),
+    ).toMatchObject({
+      output: "OK",
+      metrics: { end: expect.any(Number) },
+    });
+  });
+
+  it("closes tools that suspended Harness turns never report as done", async () => {
+    const telemetry = braintrustAISDKTelemetry();
+    // Codex reuses tool call IDs across turns.
+    const toolCall = {
+      toolCallId: "item_1",
+      toolName: "bash",
+      input: { command: "sleep 5" },
+    };
+    const turns = ["generate", "stream"].map((name) => {
+      const turn = startSpan({ name: `HarnessAgent.${name}` });
+      runWithHarnessTurnParent(turn, () => {
+        telemetry.onStart({ callId: name, operationId: "ai.harness" });
+        telemetry.onLanguageModelCallStart({ callId: name });
+        telemetry.onToolExecutionStart({ callId: name, toolCall });
+        telemetry.onLanguageModelCallEnd({ callId: name, content: [] });
+      });
+      return turn;
+    });
+    for (const turn of turns) {
+      settleHarnessTurn(turn);
+      turn.end();
+    }
+
+    const spans = (await backgroundLogger.drain()) as Array<
+      Record<string, any>
+    >;
+    const bashSpans = spans.filter(
+      (span) => span.span_attributes?.name === "bash",
+    );
+    expect(bashSpans).toHaveLength(2);
+    for (const span of bashSpans) {
+      expect(span.metrics).toMatchObject({ end: expect.any(Number) });
+    }
+    expect(new Set(bashSpans.map((span) => span.span_parents?.[0]))).toEqual(
+      new Set(turns.map((turn) => turn.spanId)),
+    );
+  });
+
+  it("routes late results of overlapping Harness turns to their own tool span", async () => {
+    const telemetry = braintrustAISDKTelemetry();
+    const toolCall = (command: string) => ({
+      toolCallId: "item_1",
+      toolName: "bash",
+      input: { command },
+    });
+    const turns = ["a", "b"].map((name) => {
+      const turn = startSpan({ name: `HarnessAgent.${name}` });
+      runWithHarnessTurnParent(turn, () => {
+        telemetry.onStart({ callId: name, operationId: "ai.harness" });
+        telemetry.onLanguageModelCallStart({ callId: name });
+        telemetry.onToolExecutionStart({
+          callId: name,
+          toolCall: toolCall(name),
+        });
+        telemetry.onLanguageModelCallEnd({ callId: name, content: [] });
+      });
+      return turn;
+    });
+    for (const turn of turns) {
+      settleHarnessTurn(turn);
+    }
+    const finish = (callId: string, output: string) => {
+      telemetry.onStart({ callId, operationId: "ai.harness" });
+      telemetry.onToolExecutionEnd({
+        callId,
+        toolCall: toolCall(output),
+        toolOutput: { ...toolCall(output), type: "tool-result", output },
+      });
+      telemetry.onEnd({ callId, operationId: "ai.harness" });
+    };
+    // Without turn context, a result matching both turns is ambiguous.
+    finish("unscoped", "unscoped");
+    // Continuations refer to their turn by span or by exported parent.
+    runWithHarnessTurnParent(_internalExportParentSynchronously(turns[1]), () =>
+      finish("continued-b", "b-done"),
+    );
+    runWithHarnessTurnParent(turns[0], () => finish("continued-a", "a-done"));
+    for (const turn of turns) {
+      turn.end();
+    }
+
+    const spans = (await backgroundLogger.drain()) as Array<
+      Record<string, any>
+    >;
+    const bashSpans = spans.filter(
+      (span) => span.span_attributes?.name === "bash",
+    );
+    expect(bashSpans).toHaveLength(2);
+    for (const [index, name] of ["a", "b"].entries()) {
+      expect(
+        bashSpans.find((span) => span.input?.command === name),
+      ).toMatchObject({
+        output: `${name}-done`,
+        span_parents: [turns[index].spanId],
+        metrics: { end: expect.any(Number) },
+      });
+    }
+  });
+
+  it("bounds how many settled Harness tools wait for a continuation", async () => {
+    const telemetry = braintrustAISDKTelemetry();
+    const toolCall = {
+      toolCallId: "item_1",
+      toolName: "bash",
+      input: { command: "sleep 5" },
+    };
+    const turns = Array.from({ length: 101 }, (_, index) => {
+      const turn = startSpan({ name: "HarnessAgent.generate" });
+      runWithHarnessTurnParent(turn, () => {
+        telemetry.onStart({
+          callId: `turn-${index}`,
+          operationId: "ai.harness",
+        });
+        telemetry.onToolExecutionStart({ callId: `turn-${index}`, toolCall });
+      });
+      settleHarnessTurn(turn);
+      return turn;
+    });
+    for (const index of [0, 100]) {
+      runWithHarnessTurnParent(turns[index], () => {
+        telemetry.onStart({
+          callId: `late-${index}`,
+          operationId: "ai.harness",
+        });
+        telemetry.onToolExecutionEnd({
+          callId: `late-${index}`,
+          toolCall,
+          toolOutput: { ...toolCall, type: "tool-result", output: "OK" },
+        });
+      });
+    }
+
+    const spans = (await backgroundLogger.drain()) as Array<
+      Record<string, any>
+    >;
+    const outputs = spans
+      .filter((span) => span.span_attributes?.name === "bash")
+      .filter((span) => span.output !== undefined);
+    // The oldest settled tool was released; the newest still receives it.
+    expect(outputs).toHaveLength(1);
+    expect(outputs[0].span_parents).toEqual([turns[100].spanId]);
+  });
+
   it("correlates deferred provider results across overlapping operations", async () => {
     const telemetry = braintrustAISDKTelemetry();
     for (const key of ["first", "second"]) {
@@ -897,16 +1182,62 @@ describe("braintrustAISDKTelemetry", () => {
     ).toMatchObject({ output: [{ index: 0, relevance_score: 0.9 }] });
     expect(
       spans.find((span) => span.span_attributes?.name === "doStream"),
-    ).toMatchObject({ output: { text: "OK" } });
+    ).toMatchObject({
+      metrics: { time_to_first_token: 0.25 },
+      output: { text: "OK" },
+    });
     expect(
       spans.find((span) => span.span_attributes?.name === "doGenerate"),
     ).toMatchObject({ output: { text: '{"answer":"OK"}' } });
+    expect(
+      spans.find((span) => span.span_attributes?.name === "doGenerate")
+        ?.metrics,
+    ).not.toHaveProperty("time_to_first_token");
     expect(
       spans.find((span) => span.span_attributes?.name === "doEmbed"),
     ).toMatchObject({ output: { embedding_count: 1, embedding_length: 2 } });
     expect(
       spans.find((span) => span.span_attributes?.name === "doRerank"),
     ).toMatchObject({ output: [{ index: 0, relevance_score: 0.9 }] });
+  });
+
+  it("records streamObject first-chunk latency on the operation and model spans", async () => {
+    const telemetry = braintrustAISDKTelemetry();
+    const event = {
+      callId: "stream-object-ttft",
+      provider: "openai",
+      modelId: "gpt-4.1-mini",
+    };
+    telemetry.onStart({ ...event, operationId: "ai.streamObject" });
+    telemetry.onObjectStepStart({
+      ...event,
+      promptMessages: [{ role: "user", content: "Return JSON." }],
+    });
+    telemetry.onObjectStepEnd({
+      ...event,
+      msToFirstChunk: 150,
+      objectText: '{"answer":"OK"}',
+      usage: { inputTokens: 6, outputTokens: 4, totalTokens: 10 },
+    });
+    telemetry.onEnd({
+      ...event,
+      operationId: "ai.streamObject",
+      object: { answer: "OK" },
+    });
+
+    const spans = (await backgroundLogger.drain()) as Array<
+      Record<string, any>
+    >;
+    const operation = spans.find(
+      (span) => span.span_attributes?.name === "streamObject",
+    );
+    const model = spans.find(
+      (span) => span.span_attributes?.name === "doStream",
+    );
+    expect(model).toMatchObject({
+      metrics: { completion_tokens: 4, time_to_first_token: 0.15 },
+    });
+    expect(operation?.metrics?.time_to_first_token).toBeCloseTo(0.15);
   });
 
   it.each(["generateText", "streamText"])(

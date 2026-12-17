@@ -3,6 +3,7 @@ import { debugLogger } from "../../debug-logger";
 import {
   AI_SDK_TOOL_CALL_ID,
   AI_SDK_TOOL_CAPTURE,
+  runAISDKTelemetryModelCall,
   type AISDKToolSpan,
 } from "../../instrumentation/providers/ai-sdk-tool-tracing";
 import { isAutoInstrumentationSuppressed } from "../../instrumentation/auto-instrumentation-suppression";
@@ -81,6 +82,8 @@ import {
 } from "../../instrumentation/providers/cloudflare-think-context";
 import {
   currentHarnessTurnParent,
+  harnessTurnSpanId,
+  onHarnessTurnSettled,
   startHarnessTurnChildSpan,
 } from "./harness-agent-context";
 
@@ -119,6 +122,16 @@ type CallSpanState = {
   span: Span;
 };
 
+type ToolSpanState = CallSpanState & {
+  toolCallId: string;
+  ended?: boolean;
+  turnSpanId?: string;
+};
+
+// Tools closed because their Harness turn settled stay findable for a late
+// continuation result. Bound how many are retained when none arrives.
+const MAX_SETTLED_HARNESS_TOOLS = 100;
+
 type EmbedSpanState = CallSpanState & {
   values: unknown[];
 };
@@ -137,7 +150,65 @@ export function braintrustAISDKTelemetry(): any {
   const objectSpans = new Map<string, Span>();
   const embedSpans = new Map<string, EmbedSpanState>();
   const rerankSpans = new Map<string, Span>();
-  const toolSpans = new Map<string, CallSpanState>();
+  // Harness can reuse tool call IDs across turns (e.g. Codex `item_1`), so
+  // several spans may share an ID.
+  const toolSpans = new Map<string, ToolSpanState[]>();
+  const settledHarnessTools = new Set<ToolSpanState>();
+
+  const removeToolSpan = (toolState: ToolSpanState) => {
+    settledHarnessTools.delete(toolState);
+    const { toolCallId } = toolState;
+    const states = toolSpans.get(toolCallId)?.filter((s) => s !== toolState);
+    if (states?.length) {
+      toolSpans.set(toolCallId, states);
+    } else {
+      toolSpans.delete(toolCallId);
+    }
+  };
+
+  // Harness reports no end for a tool interrupted by suspendTurn(). Close it
+  // with its turn call, but keep it so a continuation can still report the
+  // result.
+  const settleHarnessTool = (toolState: ToolSpanState) => {
+    if (toolState.ended) {
+      return;
+    }
+    toolState.span.end();
+    toolState.ended = true;
+    settledHarnessTools.add(toolState);
+    if (settledHarnessTools.size > MAX_SETTLED_HARNESS_TOOLS) {
+      const [oldest] = settledHarnessTools;
+      removeToolSpan(oldest);
+    }
+  };
+
+  // Prefer the span started by the same operation. A suspended Harness tool
+  // can finish in a continuation operation of the same turn. Without turn
+  // context, only an unambiguous span from a finished operation qualifies.
+  const findToolSpan = (
+    toolCallId: string,
+    operationKey: string | undefined,
+  ): ToolSpanState | undefined => {
+    const states = toolSpans.get(toolCallId);
+    if (!states) {
+      return undefined;
+    }
+    const sameOperation = states.filter((s) => s.operationKey === operationKey);
+    if (sameOperation.length) {
+      return sameOperation[sameOperation.length - 1];
+    }
+    const turnSpanId = harnessTurnSpanId(
+      operationKey
+        ? operations.get(operationKey)?.harnessTurnParent
+        : undefined,
+    );
+    const candidates = states.filter((s) =>
+      turnSpanId
+        ? s.turnSpanId === turnSpanId
+        : !operations.has(s.operationKey),
+    );
+    return candidates.length === 1 ? candidates[0] : undefined;
+  };
   let workflowAgentOperationCounter = 0;
 
   // Calls that a Braintrust wrapper already traces run with auto-instrumentation
@@ -380,13 +451,23 @@ export function braintrustAISDKTelemetry(): any {
       rerankSpans.delete(operationKey);
     }
 
-    for (const [toolCallId, toolState] of toolSpans) {
-      if (toolState.operationKey === operationKey) {
+    for (const states of toolSpans.values()) {
+      for (const toolState of states) {
+        if (toolState.operationKey !== operationKey) {
+          continue;
+        }
+        if (error === undefined && toolState.turnSpanId) {
+          settleHarnessTool(toolState);
+          continue;
+        }
         if (error !== undefined) {
           logError(toolState.span, error);
         }
-        toolState.span.end();
-        toolSpans.delete(toolCallId);
+        if (!toolState.ended) {
+          toolState.span.end();
+          toolState.ended = true;
+        }
+        removeToolSpan(toolState);
       }
     }
   };
@@ -418,10 +499,25 @@ export function braintrustAISDKTelemetry(): any {
         return;
       }
 
+      // streamObject reports first-chunk latency from the model call start.
+      const msToFirstChunk = event.msToFirstChunk;
+      const state = operations.get(operationKey);
+      if (
+        state?.operationName === "streamObject" &&
+        state.firstChunkTime === undefined &&
+        typeof msToFirstChunk === "number"
+      ) {
+        state.firstChunkTime = state.startTime + msToFirstChunk / 1000;
+      }
+
       const result = {
         ...event,
         text: event.objectText,
       } as AISDKResult;
+      const metrics = extractTokenMetrics(result);
+      if (typeof msToFirstChunk === "number") {
+        metrics.time_to_first_token = msToFirstChunk / 1000;
+      }
       span.log({
         ...(shouldRecordOutputs(event)
           ? {
@@ -430,7 +526,7 @@ export function braintrustAISDKTelemetry(): any {
               ),
             }
           : {}),
-        metrics: extractTokenMetrics(result),
+        metrics,
         metadata: aiSDKServiceTierMetadata(event.providerMetadata, "served"),
       });
       span.end();
@@ -746,6 +842,19 @@ export function braintrustAISDKTelemetry(): any {
           return;
         }
 
+        if (harnessTurnParent) {
+          const state = operations.get(operationKey);
+          // Close work that a suspended Harness turn never reports as done.
+          onHarnessTurnSettled(harnessTurnParent, () => {
+            if (!state || operations.get(operationKey) !== state) {
+              return;
+            }
+            closeOpenChildSpans(operationKey);
+            span.end();
+            deleteOperation(operationKey);
+          });
+        }
+
         const replayStart = durableParent
           ? workflowEventTime(event)
           : undefined;
@@ -986,6 +1095,8 @@ export function braintrustAISDKTelemetry(): any {
           return;
         }
 
+        // Measured by the AI SDK from the start of this model call, so it
+        // stays accurate when durable workflows replay callbacks later.
         const timeToFirstOutputMs = safePerformance(event)?.timeToFirstOutputMs;
         if (
           state?.operationName === "streamText" &&
@@ -999,6 +1110,10 @@ export function braintrustAISDKTelemetry(): any {
           ...event,
           response: event.responseId ? { id: event.responseId } : undefined,
         } as AISDKResult;
+        const metrics = extractTokenMetrics(result);
+        if (typeof timeToFirstOutputMs === "number") {
+          metrics.time_to_first_token = timeToFirstOutputMs / 1000;
+        }
         span.log({
           ...(shouldRecordOutputs(event)
             ? {
@@ -1007,7 +1122,7 @@ export function braintrustAISDKTelemetry(): any {
                 ),
               }
             : {}),
-          metrics: extractTokenMetrics(result),
+          metrics,
           metadata: aiSDKServiceTierMetadata(event.providerMetadata, "served"),
         });
         span.end();
@@ -1180,19 +1295,35 @@ export function braintrustAISDKTelemetry(): any {
           recordInputs: shouldRecordInputs(event),
           recordOutputs: shouldRecordOutputs(event),
         };
-        toolSpans.set(toolCallId, { operationKey, span });
+        const toolState: ToolSpanState = {
+          operationKey,
+          span,
+          toolCallId,
+          turnSpanId: harnessTurnSpanId(state?.harnessTurnParent),
+        };
+        toolSpans.set(toolCallId, [
+          ...(toolSpans.get(toolCallId) ?? []),
+          toolState,
+        ]);
+        if (state?.harnessTurnParent) {
+          onHarnessTurnSettled(state.harnessTurnParent, () =>
+            settleHarnessTool(toolState),
+          );
+        }
       });
     },
 
     onToolExecutionEnd(event) {
       runSafely("onToolExecutionEnd", () => {
         const toolCallId = event.toolCall.toolCallId;
-        const state = toolCallId ? toolSpans.get(toolCallId) : undefined;
+        // A suspended Harness tool can finish in a continuation operation.
+        const operationKey = operationKeyFromEvent(event);
+        const state = toolCallId
+          ? findToolSpan(toolCallId, operationKey)
+          : undefined;
         if (!toolCallId || !state) {
           return;
         }
-        // A suspended Harness tool can finish in a continuation operation.
-        const operationKey = operationKeyFromEvent(event);
         const operation = operationKey
           ? operations.get(operationKey)
           : undefined;
@@ -1247,12 +1378,19 @@ export function braintrustAISDKTelemetry(): any {
             metrics,
           });
         }
-        state.span.end({
-          endTime: operation?.durableReplay
-            ? workflowEventTime(event)
-            : undefined,
-        });
-        toolSpans.delete(toolCallId);
+        if (state.ended) {
+          // Closed when its suspended turn settled. Span.end() keeps the first
+          // timestamp, so extend the end metric explicitly.
+          state.span.log({ metrics: { end: getCurrentUnixTimestamp() } });
+        } else {
+          state.span.end({
+            endTime: operation?.durableReplay
+              ? workflowEventTime(event)
+              : undefined,
+          });
+          state.ended = true;
+        }
+        removeToolSpan(state);
       });
     },
 
@@ -1333,8 +1471,17 @@ export function braintrustAISDKTelemetry(): any {
       });
     },
 
-    executeTool({ toolCallId, execute }) {
-      const state = toolSpans.get(toolCallId);
+    // Run the provider call inside its model span, so a Braintrust-wrapped
+    // model reuses that span instead of logging the same call again.
+    executeLanguageModelCall({ execute, ...event }) {
+      const operationKey = operationKeyFromEvent(event);
+      const spans = operationKey ? modelSpans.get(operationKey) : undefined;
+      const span = spans?.[spans.length - 1];
+      return span ? runAISDKTelemetryModelCall(span, execute) : execute();
+    },
+
+    executeTool({ toolCallId, execute, ...event }) {
+      const state = findToolSpan(toolCallId, operationKeyFromEvent(event));
       return state ? withCurrent(state.span, () => execute()) : execute();
     },
   } satisfies AISDKV7Telemetry & { [BRAINTRUST_AI_SDK_V7_TELEMETRY]: true };

@@ -381,106 +381,6 @@
                 "model": "gpt-5.4-nano-2026-03-17",
                 "provider": "openai.responses"
               }
-            },
-            {
-              "name": "doGenerate",
-              "type": "llm",
-              "children": [],
-              "input": {
-                "maxOutputTokens": 24,
-                "prompt": [
-                  {
-                    "content": [
-                      {
-                        "text": "Reply with the single token PARIS and no punctuation.",
-                        "type": "text"
-                      }
-                    ],
-                    "role": "user"
-                  }
-                ],
-                "temperature": 0,
-                "toolChoice": {
-                  "type": "auto"
-                }
-              },
-              "output": {
-                "content": [
-                  {
-                    "providerMetadata": {
-                      "openai": {
-                        "itemId": "<itemId:2>",
-                        "phase": "final_answer"
-                      }
-                    },
-                    "text": "PARIS",
-                    "type": "text"
-                  }
-                ],
-                "finishReason": {
-                  "unified": "stop"
-                },
-                "providerMetadata": {
-                  "openai": {
-                    "responseId": "<responseId:1>",
-                    "serviceTier": "default"
-                  }
-                },
-                "response": {
-                  "body": "<omitted>",
-                  "modelId": "gpt-5.4-nano-2026-03-17",
-                  "timestamp": "<timestamp>"
-                },
-                "usage": {
-                  "inputTokens": {
-                    "cacheRead": 0,
-                    "noCache": 17,
-                    "total": 17
-                  },
-                  "outputTokens": {
-                    "reasoning": 0,
-                    "text": 6,
-                    "total": 6
-                  },
-                  "raw": {
-                    "input_tokens": 17,
-                    "input_tokens_details": {
-                      "cached_tokens": 0
-                    },
-                    "output_tokens": 6,
-                    "output_tokens_details": {
-                      "reasoning_tokens": 0
-                    }
-                  }
-                },
-                "warnings": [
-                  {
-                    "details": "temperature is not supported for reasoning models",
-                    "feature": "temperature",
-                    "type": "unsupported"
-                  }
-                ]
-              },
-              "metadata": {
-                "braintrust": {
-                  "integration_name": "ai-sdk",
-                  "sdk_language": "typescript"
-                },
-                "finish_reason": {
-                  "unified": "stop"
-                },
-                "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses",
-                "served_service_tier": "default"
-              },
-              "metrics": {
-                "completion_reasoning_tokens": 0,
-                "completion_tokens": 6,
-                "prompt_cached_tokens": 0,
-                "prompt_tokens": 17,
-                "reasoning_tokens": 0,
-                "tokens": 23
-              }
             }
           ],
           "metadata": {
@@ -1611,6 +1511,7 @@
                     "completion_tokens": 45,
                     "prompt_cached_tokens": 3584,
                     "prompt_tokens": 8626,
+                    "time_to_first_token": 0,
                     "tokens": 8671
                   }
                 },
@@ -3473,6 +3374,7 @@
                     "completion_tokens": 16,
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 21,
+                    "time_to_first_token": 0,
                     "tokens": 37
                   }
                 }
@@ -3773,6 +3675,7 @@
                     "completion_tokens": 5,
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 19,
+                    "time_to_first_token": 0,
                     "tokens": 24
                   }
                 }
@@ -6516,6 +6419,7 @@
                     "completion_tokens": 15,
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 56,
+                    "time_to_first_token": 0,
                     "tokens": 71
                   }
                 },
@@ -6660,6 +6564,7 @@
                     "completion_tokens": 5,
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 91,
+                    "time_to_first_token": 0,
                     "tokens": 96
                   }
                 }
@@ -8202,6 +8107,7 @@
                     "completion_tokens": 12,
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 36,
+                    "time_to_first_token": 0,
                     "tokens": 48
                   }
                 }
@@ -8283,6 +8189,9 @@
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
                 "provider": "openai.responses"
+              },
+              "metrics": {
+                "time_to_first_token": 0
               }
             }
           ],
@@ -8640,6 +8549,7 @@
                     "completion_tokens": 7,
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 26,
+                    "time_to_first_token": 0,
                     "tokens": 33
                   }
                 }
@@ -10357,6 +10267,7 @@
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 80,
                     "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
                     "tokens": 100
                   }
                 },
@@ -10516,6 +10427,7 @@
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 128,
                     "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
                     "tokens": 148
                   }
                 },
@@ -10706,6 +10618,7 @@
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 176,
                     "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
                     "tokens": 196
                   }
                 },
@@ -10927,6 +10840,7 @@
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 224,
                     "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
                     "tokens": 244
                   }
                 },
@@ -11615,6 +11529,7 @@
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 66,
                     "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
                     "tokens": 86
                   }
                 },
@@ -11774,6 +11689,7 @@
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 114,
                     "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
                     "tokens": 134
                   }
                 },
@@ -11964,6 +11880,7 @@
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 162,
                     "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
                     "tokens": 182
                   }
                 },
@@ -12185,6 +12102,7 @@
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 210,
                     "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
                     "tokens": 230
                   }
                 },
@@ -13567,6 +13485,7 @@
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 79,
                     "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
                     "tokens": 99
                   }
                 },
@@ -13719,6 +13638,7 @@
                     "prompt_cached_tokens": 0,
                     "prompt_tokens": 127,
                     "reasoning_tokens": 0,
+                    "time_to_first_token": 0,
                     "tokens": 143
                   }
                 }

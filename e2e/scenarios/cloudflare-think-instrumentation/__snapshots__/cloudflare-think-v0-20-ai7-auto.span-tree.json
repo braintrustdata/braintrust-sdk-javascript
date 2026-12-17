@@ -322,6 +322,7 @@
             "completion_tokens": 281,
             "prompt_cached_tokens": 0,
             "prompt_tokens": 1042,
+            "time_to_first_token": 0,
             "tokens": 1323
           }
         },
@@ -691,6 +692,7 @@
             "completion_tokens": 146,
             "prompt_cached_tokens": 0,
             "prompt_tokens": 1087,
+            "time_to_first_token": 0,
             "tokens": 1233
           }
         }

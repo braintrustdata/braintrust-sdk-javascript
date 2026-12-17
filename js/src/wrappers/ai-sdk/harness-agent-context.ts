@@ -41,6 +41,10 @@ type HarnessTurnUpdate = Parameters<Span["log"]>[0];
 type LifecycleMethod = "detach" | "stop" | "suspendTurn";
 
 const sessionTurnParents = new WeakMap<object, HarnessTurnParent>();
+// Harness emits no telemetry end events for work interrupted by suspendTurn()
+// or by a pause for host input. Telemetry registers cleanup for operations it
+// starts in a turn, and the turn tracing runs it once the turn call settles.
+const turnSettledCallbacks = new Map<HarnessTurnParent, Set<() => void>>();
 const wrapperTurnParents = new WeakMap<Span, HarnessTurnParent>();
 const patchedLifecycleMethods = new WeakMap<object, Set<LifecycleMethod>>();
 let harnessTurnParentStore:
@@ -359,11 +363,48 @@ export function updateHarnessTurn(
   }
 }
 
+// A continuation can refer to its turn by the exported parent string while
+// the suspended work holds the live span, so compare turns by span ID.
+export function harnessTurnSpanId(
+  parent: HarnessTurnParent | undefined,
+): string | undefined {
+  const spanId =
+    typeof parent === "string"
+      ? SpanComponentsV4.fromStr(parent).data.span_id
+      : parent?.spanId;
+  return spanId || undefined;
+}
+
+export function onHarnessTurnSettled(
+  parent: HarnessTurnParent,
+  callback: () => void,
+): void {
+  const callbacks = turnSettledCallbacks.get(parent) ?? new Set();
+  callbacks.add(callback);
+  turnSettledCallbacks.set(parent, callbacks);
+}
+
+export function settleHarnessTurn(parent: HarnessTurnParent | undefined): void {
+  const callbacks = parent ? turnSettledCallbacks.get(parent) : undefined;
+  if (!parent || !callbacks) {
+    return;
+  }
+  turnSettledCallbacks.delete(parent);
+  for (const callback of callbacks) {
+    try {
+      callback();
+    } catch {
+      // Cleanup failures must not affect the agent call.
+    }
+  }
+}
+
 export function endHarnessTurn(parent: HarnessTurnParent | undefined): number {
   const endTime = getCurrentUnixTimestamp();
   if (!parent) {
     return endTime;
   }
+  settleHarnessTurn(parent);
 
   try {
     const event = { metrics: { end: endTime } };
