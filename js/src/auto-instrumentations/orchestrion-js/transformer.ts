@@ -66,8 +66,8 @@ export class Transformer {
     } catch {
       ast = parse(code, { ...options, module: !options.module });
     }
-    // For ambiguous .js files we try script mode first. The module fallback
-    // handles ESM syntax while comments, strings and import() stay valid scripts.
+    // Try script mode first for ambiguous .js files. Dynamic imports and
+    // import examples in comments or strings are valid in CommonJS.
     const isModule =
       moduleType === "unknown" ? ast.sourceType === "module" : options.module;
     const aliases = isModule ? this.collectExportAliases(ast) : {};
