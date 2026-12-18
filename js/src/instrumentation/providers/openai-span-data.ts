@@ -7,6 +7,7 @@ import {
 } from "../../logger/core";
 import { omitMediaData } from "../../wrappers/attachment-utils";
 import { isObject } from "../../../util/index";
+import { pickExtractionProperties } from "./extraction-properties";
 
 const OPENAI_METADATA_KEYS = [
   "model",
@@ -21,6 +22,36 @@ const OPENAI_METADATA_KEYS = [
   "tool_choice",
   "parallel_tool_calls",
   "max_tool_calls",
+] as const;
+
+// Chat Completions request settings. Omit the caller's free-form metadata map.
+const OPENAI_CHAT_METADATA_KEYS = [
+  ...OPENAI_METADATA_KEYS,
+  "audio",
+  "function_call",
+  "functions",
+  "logit_bias",
+  "logprobs",
+  "max_completion_tokens",
+  "modalities",
+  "moderation",
+  "n",
+  "prediction",
+  "prompt_cache_key",
+  "prompt_cache_options",
+  "prompt_cache_retention",
+  "reasoning_effort",
+  "safety_identifier",
+  "seed",
+  "service_tier",
+  "store",
+  "stream",
+  "stream_options",
+  "thinking", // DeepSeek's OpenAI-compatible Chat Completions API.
+  "top_logprobs",
+  "user",
+  "verbosity",
+  "web_search_options",
 ] as const;
 
 function batchMetadata(params: Record<string, unknown>) {
@@ -75,16 +106,16 @@ export function extractOpenAIChatInput(params: Record<string, unknown>): {
   input: unknown;
   metadata: Record<string, unknown>;
 } {
-  const { messages, ...metadata } = params;
+  const metadata = pickExtractionProperties(params, OPENAI_CHAT_METADATA_KEYS);
   return {
     input: processOpenAIInputAttachments(
-      messages,
+      params.messages,
       _internalCaptureAttachmentsEnabled(),
     ),
     metadata: {
       ...metadata,
       provider: "openai",
-      ...serviceTierMetadata({ requested: params.service_tier }),
+      ...serviceTierMetadata({ requested: metadata.service_tier }),
     },
   };
 }
