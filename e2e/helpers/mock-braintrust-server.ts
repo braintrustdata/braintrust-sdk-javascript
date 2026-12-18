@@ -442,6 +442,17 @@ export async function startMockBraintrustServer(
       }
     }
 
+    if (capturedRequest.path === "/logs3" && Array.isArray(jsonBody.rows)) {
+      // Ingest key rows have no project ID, because the data plane pins them
+      // to the key's project. Pin them to the forwarding project instead.
+      for (const row of jsonBody.rows) {
+        if (isRecord(row) && row.log_id === "g" && !("project_id" in row)) {
+          row.project_id = prodForwarding.projectId;
+          changed = true;
+        }
+      }
+    }
+
     if ("org_id" in jsonBody) {
       jsonBody.org_id = prodForwarding.orgId;
       changed = true;

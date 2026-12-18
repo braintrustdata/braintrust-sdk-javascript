@@ -1,0 +1,578 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from "vite-plus/test";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import iso from "#braintrust-platform";
+import {
+  Attachment,
+  BraintrustState,
+  initLogger,
+  type InitLoggerOptions,
+  _internalStartSpan,
+  extractTraceContextFromHeaders,
+  traced,
+} from "./logger/core";
+import { configureNode } from "./node/config";
+import { SpanComponentsV4, SpanObjectTypeV3 } from "../util";
+
+configureNode();
+
+const INGEST_KEY = "https://bt-ik-secret@api.ingest.test/logs3";
+// A valid 32x32 PNG.
+const PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKElEQVR4nO3NsQ0AAAzCMP5/un0CNkuZ41wybXsHAAAAAAAAAAAAxR4yw/wuPL6QkAAAAABJRU5ErkJggg==";
+
+type CapturedRequest = {
+  url: string;
+  method: string;
+  authorization: string | null;
+  body: any;
+};
+
+function createFetch(
+  respond: (request: CapturedRequest) => Response | Promise<Response> = () =>
+    Response.json({ ids: [] }),
+) {
+  const requests: CapturedRequest[] = [];
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = {
+      url: String(input),
+      method: init?.method ?? "GET",
+      authorization: new Headers(init?.headers).get("Authorization"),
+      body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
+    };
+    requests.push(request);
+    if (request.url.endsWith("/api/apikey/login")) {
+      return Response.json({
+        org_info: [
+          { id: "org-id", name: "org", api_url: "https://api.normal.test" },
+        ],
+      });
+    }
+    return respond(request);
+  });
+  return { fetch: fetch as unknown as typeof globalThis.fetch, requests };
+}
+
+function setup(
+  options: Omit<InitLoggerOptions, "state" | "fetch"> = {},
+  respond?: (request: CapturedRequest) => Response | Promise<Response>,
+) {
+  const { fetch, requests } = createFetch(respond);
+  const onFlushError = vi.fn();
+  const state = new BraintrustState({ fetch, noExitFlush: true, onFlushError });
+  state.httpLogger().numTries = 1;
+  const logger = initLogger({
+    ingestKey: INGEST_KEY,
+    ...options,
+    state,
+    fetch,
+  });
+  return { state, logger, requests, onFlushError };
+}
+
+function loggedRows(requests: CapturedRequest[]) {
+  return requests.flatMap((r) => (r.url.endsWith("/logs3") ? r.body.rows : []));
+}
+
+beforeEach(() => {
+  vi.stubEnv("BRAINTRUST_API_KEY", "");
+  vi.stubEnv("BRAINTRUST_INGEST_KEY", "");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe("configuration", () => {
+  test("ingestKey only sends POST /logs3 to the API URL from the key", async () => {
+    const { logger, requests } = setup();
+
+    logger.log({ input: "question", output: "answer" });
+    await logger.flush();
+
+    expect(requests.map((r) => `${r.method} ${r.url}`)).toEqual([
+      "POST https://api.ingest.test/logs3",
+    ]);
+    expect(requests[0].authorization).toBe("Bearer bt-ik-secret");
+    const [row] = loggedRows(requests);
+    expect(row).toMatchObject({
+      input: "question",
+      output: "answer",
+      log_id: "g",
+    });
+    expect(row).not.toHaveProperty("project_id");
+  });
+
+  test("apiKey accepts ingest keys and keeps the path prefix", async () => {
+    const { logger, requests } = setup({
+      apiKey: "https://bt-ik-secret@self-hosted.test/api/logs3",
+    });
+
+    logger.log({ input: "question" });
+    await logger.flush();
+
+    expect(requests.map((r) => r.url)).toEqual([
+      "https://self-hosted.test/api/logs3",
+    ]);
+  });
+
+  test("apiKey takes precedence over ingestKey", async () => {
+    const { logger, requests } = setup({ apiKey: "sk-normal" });
+
+    logger.log({ input: "question" });
+    await logger.flush();
+
+    expect(requests[0].url).toBe("https://www.braintrust.dev/api/apikey/login");
+    expect(requests[0].authorization).toBe("Bearer sk-normal");
+  });
+
+  test("the ingestKey option takes precedence over BRAINTRUST_API_KEY", async () => {
+    vi.stubEnv("BRAINTRUST_API_KEY", "sk-env");
+    const { logger, requests } = setup();
+
+    logger.log({ input: "question" });
+    await logger.flush();
+
+    expect(requests.map((r) => r.url)).toEqual([
+      "https://api.ingest.test/logs3",
+    ]);
+  });
+
+  test("BRAINTRUST_INGEST_KEY is used after BRAINTRUST_API_KEY", async () => {
+    vi.stubEnv("BRAINTRUST_INGEST_KEY", INGEST_KEY);
+    const withIngestKey = setup({ ingestKey: undefined });
+    withIngestKey.logger.log({ input: "question" });
+    await withIngestKey.logger.flush();
+    expect(withIngestKey.requests.map((r) => r.url)).toEqual([
+      "https://api.ingest.test/logs3",
+    ]);
+
+    vi.stubEnv("BRAINTRUST_API_KEY", "sk-env");
+    const withApiKey = setup({ ingestKey: undefined });
+    withApiKey.logger.log({ input: "question" });
+    await withApiKey.logger.flush();
+    expect(withApiKey.requests[0].authorization).toBe("Bearer sk-env");
+  });
+
+  test("detects ingest keys in .env.braintrust before the login", async () => {
+    const originalCwd = process.cwd();
+    const dir = await mkdtemp(path.join(tmpdir(), "bt-ingest-key-"));
+    try {
+      await writeFile(
+        path.join(dir, ".env.braintrust"),
+        `BRAINTRUST_API_KEY=${INGEST_KEY}\n`,
+      );
+      process.chdir(dir);
+      const { logger, requests, state } = setup({ ingestKey: undefined });
+
+      await traced(() => {}, {
+        state,
+        parent: extractTraceContextFromHeaders({
+          traceparent:
+            "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+        }),
+      });
+      await logger.flush();
+
+      expect(requests.map((r) => r.url)).toEqual([
+        "https://api.ingest.test/logs3",
+      ]);
+      expect(loggedRows(requests)[0].span_parents).toEqual([
+        "b7ad6b7169203331",
+      ]);
+    } finally {
+      process.chdir(originalCwd);
+      await rm(dir, { force: true, recursive: true });
+    }
+  });
+
+  test("later loggers reuse the login without reading key files", async () => {
+    const { logger, state, requests } = setup({ projectName: "ignored" });
+    logger.log({ input: "a" });
+    await logger.flush();
+    const getApiKeySync = vi.spyOn(iso, "getBraintrustApiKeySync");
+
+    const later = initLogger({ state, projectName: "ignored" });
+    const span = later.startSpan();
+    const exported = SpanComponentsV4.fromStr(await span.export());
+    span.end();
+    await later.flush();
+
+    expect(getApiKeySync).not.toHaveBeenCalled();
+    expect(exported.data.compute_object_metadata_args).toEqual({});
+    expect(span.inject()).not.toHaveProperty("baggage");
+    expect(requests.map((r) => r.url)).toEqual([
+      "https://api.ingest.test/logs3",
+      "https://api.ingest.test/logs3",
+    ]);
+  });
+
+  test.each([
+    ["a bare token", "bt-ik-secret", /full ingest key URL/],
+    ["a non-ingest URL", "https://api.ingest.test/logs3", /must be an ingest/],
+  ])("ingestKey rejects %s", async (_name, ingestKey, error) => {
+    const { logger, requests, onFlushError } = setup({ ingestKey });
+
+    logger.log({ input: "question" });
+    await logger.flush();
+
+    expect(requests).toEqual([]);
+    expect(onFlushError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringMatching(error) }),
+    );
+  });
+});
+
+describe("rows", () => {
+  test("strips blocked fields and fields that target other objects", async () => {
+    const { logger, requests, state } = setup();
+    const parent = new SpanComponentsV4({
+      object_type: SpanObjectTypeV3.EXPERIMENT,
+      object_id: "experiment-id",
+      row_id: "row-id",
+      span_id: "span-id",
+      root_span_id: "root-span-id",
+    }).toStr();
+    await state.login({ ingestKey: INGEST_KEY });
+
+    const span = _internalStartSpan({ state, parent, name: "child" });
+    span.log({ input: "question", user_id: "user" } as Record<string, unknown>);
+    span.end();
+    await logger.flush();
+
+    const [row] = loggedRows(requests);
+    expect(row).toMatchObject({ input: "question", log_id: "g" });
+    expect(row.root_span_id).toBe("root-span-id");
+    expect(row.span_parents).toEqual(["span-id"]);
+    expect(row).not.toHaveProperty("experiment_id");
+    expect(row).not.toHaveProperty("user_id");
+  });
+
+  test("typed media is replaced with references and not uploaded", async () => {
+    const { logger, requests } = setup({ autoCaptureAttachments: true });
+
+    logger.traced((span) =>
+      span.log({
+        input: {
+          state: [{ type: "file", mediaType: "image/png", data: PNG }],
+          questions: [],
+        },
+      }),
+    );
+    await logger.flush();
+
+    expect(requests.map((r) => r.url)).toEqual([
+      "https://api.ingest.test/logs3",
+    ]);
+    expect(loggedRows(requests)[0].input.state[0].data).toMatchObject({
+      type: "braintrust_attachment",
+      content_type: "image/png",
+    });
+  });
+
+  test("logFeedback does nothing, also before the login", async () => {
+    const { logger, requests } = setup();
+    const id = logger.log({ input: "question" });
+    // Not logged in yet, so the SDK doesn't know about the ingest key.
+    logger.logFeedback({ id, scores: { good: 1 }, comment: "nice" });
+    await logger.flush();
+
+    logger.logFeedback({ id, scores: { good: 1 }, comment: "nice" });
+    await logger.flush();
+
+    const rows = loggedRows(requests);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id, input: "question" });
+    expect(rows[0]).not.toHaveProperty("scores");
+  });
+});
+
+describe("propagation", () => {
+  test("continues a received trace before the login", async () => {
+    const { logger, requests, state } = setup();
+    const traceId = "0af7651916cd43dd8448eb211c80319c";
+    const parentSpanId = "b7ad6b7169203331";
+
+    await traced(() => {}, {
+      state,
+      name: "receiver",
+      parent: extractTraceContextFromHeaders({
+        traceparent: `00-${traceId}-${parentSpanId}-01`,
+      }),
+    });
+    await logger.flush();
+
+    const [row] = loggedRows(requests);
+    expect(row.root_span_id).toBe(traceId);
+    expect(row.span_parents).toEqual([parentSpanId]);
+    expect(row).not.toHaveProperty("project_id");
+  });
+
+  test("spans don't point to another project before the login", async () => {
+    const { logger, requests } = setup({ projectName: "other-project" });
+
+    const span = logger.startSpan({ name: "before-login" });
+    const headers = span.inject();
+    const exported = SpanComponentsV4.fromStr(await span.export());
+    span.end();
+    await logger.flush();
+
+    expect(headers).not.toHaveProperty("baggage");
+    expect(exported.data.compute_object_metadata_args).toEqual({});
+    expect(loggedRows(requests)[0]).not.toHaveProperty("project_id");
+  });
+
+  test("inject() doesn't forward a received destination", async () => {
+    const { logger, requests, state } = setup();
+
+    const headers = await traced((span) => span.inject(), {
+      state,
+      parent: extractTraceContextFromHeaders({
+        traceparent: "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+        baggage: "braintrust.parent=project_id:upstream-project",
+      }),
+    });
+    await logger.flush();
+
+    expect(headers.traceparent).toContain("0af7651916cd43dd8448eb211c80319c");
+    expect(headers).not.toHaveProperty("baggage");
+    expect(loggedRows(requests)[0]).not.toHaveProperty("project_id");
+  });
+
+  test("inject() only sends the trace context", async () => {
+    const { logger } = setup();
+    await logger.traced(() => {});
+    await logger.flush();
+
+    const headers = logger.startSpan().inject();
+    expect(headers.traceparent).toBeDefined();
+    expect(headers).not.toHaveProperty("baggage");
+  });
+
+  test("exported spans resolve to the ingest key's project", async () => {
+    const { logger, requests, state } = setup();
+    const span = logger.startSpan({ name: "parent" });
+    span.end();
+    await logger.flush();
+
+    const child = _internalStartSpan({ state, parent: await span.export() });
+    child.end();
+    await logger.flush();
+
+    const rows = loggedRows(requests);
+    expect(rows).toHaveLength(2);
+    expect(rows[1].span_parents).toEqual([span.spanId]);
+    expect(rows[1]).not.toHaveProperty("project_id");
+  });
+
+  test("links report that ingest keys can't generate them", async () => {
+    const { logger } = setup();
+    const span = logger.startSpan();
+    span.end();
+    await logger.flush();
+
+    expect(span.link()).toContain("links-not-supported-with-ingest-keys");
+    await expect(span.permalink()).resolves.toContain(
+      "links-not-supported-with-ingest-keys",
+    );
+  });
+});
+
+describe("errors", () => {
+  test("413 responses split the batch until each request fits", async () => {
+    const { logger, requests, onFlushError } = setup({}, (request) =>
+      request.body.rows.some((row: any) => row.input === "big") ||
+      request.body.rows.length > 1
+        ? Response.json({ reason: "too_many_rows" }, { status: 413 })
+        : Response.json({ ids: [] }),
+    );
+
+    logger.log({ input: "a" });
+    logger.log({ input: "big" });
+    logger.log({ input: "b" });
+    await logger.flush();
+
+    const accepted = requests.filter(
+      (r) => r.body.rows.length === 1 && r.body.rows[0].input !== "big",
+    );
+    expect(accepted.map((r) => r.body.rows[0].input).sort()).toEqual([
+      "a",
+      "b",
+    ]);
+    expect(onFlushError).toHaveBeenCalledTimes(1);
+  });
+
+  test("split requests don't exceed the request limit", async () => {
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const { logger, state } = setup({}, async (request) => {
+      maxInFlight = Math.max(maxInFlight, ++inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      inFlight--;
+      return request.body.rows.length > 1
+        ? Response.json({ reason: "too_many_rows" }, { status: 413 })
+        : Response.json({ ids: [] });
+    });
+    state.httpLogger().numTries = 1;
+
+    for (let i = 0; i < 8; i++) {
+      logger.log({ input: i });
+    }
+    await logger.flush();
+
+    expect(maxInFlight).toBe(1);
+  });
+
+  test("invalid ingest keys pause sending for 60 seconds", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const { logger, requests, onFlushError, state } = setup(
+        {},
+        () => new Response("Invalid ingest key", { status: 401 }),
+      );
+      state.httpLogger().numTries = 3;
+
+      logger.log({ input: "a" });
+      await logger.flush();
+      expect(requests).toHaveLength(1);
+
+      logger.log({ input: "b" });
+      await logger.flush();
+      expect(requests).toHaveLength(1);
+      expect(onFlushError).toHaveBeenCalledTimes(2);
+
+      vi.advanceTimersByTime(60_000);
+      logger.log({ input: "c" });
+      await logger.flush();
+      expect(requests).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("a new ingest key is not paused", async () => {
+    const { logger, requests, state } = setup({}, (request) =>
+      request.authorization === "Bearer bt-ik-secret"
+        ? new Response("Invalid ingest key", { status: 401 })
+        : Response.json({ ids: [] }),
+    );
+
+    logger.log({ input: "a" });
+    await logger.flush();
+    await state.login({
+      ingestKey: "https://bt-ik-replacement@api.ingest.test/logs3",
+      forceLogin: true,
+    });
+    logger.log({ input: "b" });
+    await logger.flush();
+
+    expect(requests.map((r) => r.authorization)).toEqual([
+      "Bearer bt-ik-secret",
+      "Bearer bt-ik-replacement",
+    ]);
+  });
+
+  test("rate limits wait for Retry-After", async () => {
+    let calls = 0;
+    const { logger, requests, onFlushError, state } = setup({}, () =>
+      calls++ === 0
+        ? Response.json(
+            { reason: "request_rate" },
+            { status: 429, headers: { "Retry-After": "0" } },
+          )
+        : Response.json({ ids: [] }),
+    );
+    state.httpLogger().numTries = 2;
+
+    logger.log({ input: "a" });
+    await logger.flush();
+
+    expect(requests).toHaveLength(2);
+    expect(onFlushError).not.toHaveBeenCalled();
+  });
+
+  test("Retry-After also accepts HTTP dates", async () => {
+    let calls = 0;
+    const { logger, requests, onFlushError, state } = setup({}, () =>
+      calls++ === 0
+        ? Response.json(
+            { reason: "request_rate" },
+            {
+              status: 429,
+              headers: { "Retry-After": new Date(0).toUTCString() },
+            },
+          )
+        : Response.json({ ids: [] }),
+    );
+    state.httpLogger().numTries = 2;
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+
+    logger.log({ input: "a" });
+    await logger.flush();
+
+    expect(requests).toHaveLength(2);
+    expect(onFlushError).not.toHaveBeenCalled();
+    expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 0);
+  });
+});
+
+describe("attachments", () => {
+  test("typed media is not uploaded when the login fails", async () => {
+    vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+    const { fetch, requests } = createFetch();
+    const onFlushError = vi.fn();
+    const state = new BraintrustState({
+      fetch,
+      noExitFlush: true,
+      onFlushError,
+    });
+    state.httpLogger().numTries = 1;
+    const upload = vi.spyOn(Attachment.prototype, "upload");
+    const parent = new SpanComponentsV4({
+      object_type: SpanObjectTypeV3.PROJECT_LOGS,
+      object_id: "project-id",
+      row_id: "row-id",
+      span_id: "span-id",
+      root_span_id: "root-span-id",
+    }).toStr();
+
+    const span = _internalStartSpan({ state, parent });
+    span.log({
+      input: {
+        state: [{ type: "file", mediaType: "image/png", data: PNG }],
+        questions: [],
+      },
+    });
+    span.end();
+    await state.httpLogger().flush();
+
+    expect(upload).not.toHaveBeenCalled();
+    expect(requests).toEqual([]);
+    expect(onFlushError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringMatching(/api key/) }),
+    );
+  });
+});
+
+describe("unsupported APIs", () => {
+  test("the logger's project is not available", async () => {
+    const { logger, state } = setup();
+    logger.log({ input: "a" });
+    await logger.flush();
+
+    await expect(logger.project).rejects.toThrow(/not supported with ingest/);
+    expect(() => state.appConn()).toThrow(/not supported with ingest/);
+    await expect(state.apiConn().get_json("version")).rejects.toThrow(
+      /not supported with ingest/,
+    );
+  });
+});
