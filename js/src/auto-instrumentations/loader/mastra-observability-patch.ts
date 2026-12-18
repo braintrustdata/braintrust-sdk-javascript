@@ -1,3 +1,5 @@
+import type { ModuleType } from "../orchestrion-js";
+
 /**
  * Runtime patches that auto-install the Braintrust observability exporter for
  * Mastra users.
@@ -83,7 +85,6 @@ const MASTRA_OBSERVABILITY_ENTRY_PATHS = new Set([
 ]);
 
 type MastraTargetKind = "core" | "observability";
-export type MastraModuleFormat = "esm" | "cjs";
 
 export function classifyMastraTarget(
   packageName: string,
@@ -113,18 +114,23 @@ export function classifyMastraTarget(
 // emits the original source unchanged so user code keeps working.
 function extractMastraExport(
   source: string,
-): { chunkPath: string; exportName: string } | null {
+): { chunkPath: string; exportName: string; format: "esm" | "cjs" } | null {
   const esmMatch = source.match(
     /export\s*\{\s*(?:Mastra|([\w$]+)\s+as\s+Mastra)\s*\}\s*from\s*['"]([^'"]+)['"]/,
   );
   if (esmMatch) {
-    return { chunkPath: esmMatch[2], exportName: esmMatch[1] ?? "Mastra" };
+    return {
+      chunkPath: esmMatch[2],
+      exportName: esmMatch[1] ?? "Mastra",
+      format: "esm",
+    };
   }
 
   const cjsMatch = source.match(
     /require\s*\(\s*['"]([^'"]+(?:chunk|mastra)-[^'"]+)['"]\s*\)/,
   );
-  if (cjsMatch) return { chunkPath: cjsMatch[1], exportName: "Mastra" };
+  if (cjsMatch)
+    return { chunkPath: cjsMatch[1], exportName: "Mastra", format: "cjs" };
 
   return null;
 }
@@ -282,12 +288,14 @@ const OBSERVABILITY_APPEND_BODY = `
 export function patchMastraSource(
   source: string,
   target: MastraTargetKind,
-  format: MastraModuleFormat,
+  format: ModuleType,
 ): string {
   if (target === "core") {
     const mastraExport = extractMastraExport(source);
     if (!mastraExport) return source;
-    return format === "esm"
+    // Bundlers patch .js entries before the transformer parses them.
+    const wrapperFormat = format === "unknown" ? mastraExport.format : format;
+    return wrapperFormat === "esm"
       ? buildMastraEsmWrapper(mastraExport.chunkPath, mastraExport.exportName)
       : buildMastraCjsWrapper(mastraExport.chunkPath);
   }

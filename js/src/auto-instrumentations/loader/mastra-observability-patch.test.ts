@@ -87,6 +87,16 @@ describe("patchMastraSource — @mastra/core ESM entry", () => {
 });
 
 describe("patchMastraSource — @mastra/core CJS entry", () => {
+  it("uses the CommonJS wrapper for a .js entry with an import example", () => {
+    const source = `// import { Mastra } from "@mastra/core";
+      const chunk = require("./chunk-XYZ.cjs");
+      exports.Mastra = chunk.Mastra;`;
+    const patched = patchMastraSource(source, "core", "unknown");
+    expect(patched).toContain(
+      'const __braintrustChunk = require("./chunk-XYZ.cjs")',
+    );
+  });
+
   it("wraps the named chunk exported by Mastra 1.81", () => {
     const original = `Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 const require_mastra = require("./mastra-HWojjf5a.cjs");
