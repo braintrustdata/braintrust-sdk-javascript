@@ -3998,9 +3998,14 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       return;
     }
 
-    const [unwrappedItems, attachments, usesIngestKey] =
+    const [unwrappedItems, attachments, conn] =
       await this.unwrapLazyValues(wrappedItems);
     let allItems = unwrappedItems;
+    const usesIngestKey = conn instanceof IngestKeyHTTPConnection;
+    // Ingest keys can't upload attachments. The data plane replaces the
+    // references with a placeholder. Without a connection, the rows can't be
+    // sent, so don't upload their attachments either.
+    const uploadAttachments = !!conn && !usesIngestKey;
     if (usesIngestKey && attachments.length) {
       warnIngestKeyOnce(
         "Attachments are not supported with ingest keys. Braintrust replaces them with a placeholder.",
@@ -4015,7 +4020,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
           group[i] = await this.typedAttachments.process(
             group[i],
             Reflect.get(group[i], CAPTURE_ATTACHMENTS),
-            !usesIngestKey,
+            uploadAttachments,
           );
         }
       }
@@ -4034,9 +4039,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       return true;
     });
     try {
-      // Ingest keys can't upload attachments. The data plane replaces the
-      // references with a placeholder.
-      for (const attachment of usesIngestKey ? [] : automatic) {
+      for (const attachment of uploadAttachments ? automatic : []) {
         const status = await attachment.upload();
         if (status.upload_status === "error")
           throw new Error("Automatic attachment upload failed");
@@ -4139,7 +4142,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
 
     const attachmentErrors: unknown[] = [];
     // For now, upload attachments serially.
-    for (const attachment of usesIngestKey ? [] : attachments) {
+    for (const attachment of uploadAttachments ? attachments : []) {
       if (automaticAttachmentOriginals.has(attachment)) continue;
       try {
         const result = await attachment.upload();
@@ -4162,17 +4165,16 @@ class HTTPBackgroundLogger implements BackgroundLogger {
 
   private async unwrapLazyValues(
     wrappedItems: LazyValue<BackgroundLogEvent>[],
-  ): Promise<[BackgroundLogEvent[][], Attachment[], boolean]> {
+  ): Promise<
+    [BackgroundLogEvent[][], Attachment[], HTTPConnection | undefined]
+  > {
     for (let i = 0; i < this.numTries; ++i) {
       try {
         let items = await Promise.all(wrappedItems.map((x) => x.get()));
         // Resolving the records logs in, so the connection now reflects the
         // credential. Login errors surface when sending the request.
-        const usesIngestKey = await this.apiConn.get().then(
-          (conn) => conn instanceof IngestKeyHTTPConnection,
-          () => false,
-        );
-        if (usesIngestKey) {
+        const conn = await this.apiConn.get().catch(() => undefined);
+        if (conn instanceof IngestKeyHTTPConnection) {
           // Only logFeedback() sets these fields. Drop its rows before they
           // merge into spans, because they can be logged before the login
           // reveals the ingest key.
@@ -4226,7 +4228,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
           );
         }
 
-        return [mergedItems, attachments, usesIngestKey];
+        return [mergedItems, attachments, conn];
       } catch (e) {
         let errmsg = "Encountered error when constructing records to flush";
         const isRetrying = i + 1 < this.numTries;

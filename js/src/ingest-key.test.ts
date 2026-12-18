@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import iso from "#braintrust-platform";
 import {
+  Attachment,
   BraintrustState,
   initLogger,
   type InitLoggerOptions,
@@ -24,6 +25,9 @@ import { SpanComponentsV4, SpanObjectTypeV3 } from "../util";
 configureNode();
 
 const INGEST_KEY = "https://bt-ik-secret@api.ingest.test/logs3";
+// A valid 32x32 PNG.
+const PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKElEQVR4nO3NsQ0AAAzCMP5/un0CNkuZ41wybXsHAAAAAAAAAAAAxR4yw/wuPL6QkAAAAABJRU5ErkJggg==";
 
 type CapturedRequest = {
   url: string;
@@ -255,13 +259,11 @@ describe("rows", () => {
 
   test("typed media is replaced with references and not uploaded", async () => {
     const { logger, requests } = setup({ autoCaptureAttachments: true });
-    const png =
-      "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKElEQVR4nO3NsQ0AAAzCMP5/un0CNkuZ41wybXsHAAAAAAAAAAAAxR4yw/wuPL6QkAAAAABJRU5ErkJggg==";
 
     logger.traced((span) =>
       span.log({
         input: {
-          state: [{ type: "file", mediaType: "image/png", data: png }],
+          state: [{ type: "file", mediaType: "image/png", data: PNG }],
           questions: [],
         },
       }),
@@ -520,6 +522,44 @@ describe("errors", () => {
     expect(requests).toHaveLength(2);
     expect(onFlushError).not.toHaveBeenCalled();
     expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 0);
+  });
+});
+
+describe("attachments", () => {
+  test("typed media is not uploaded when the login fails", async () => {
+    vi.stubEnv("BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS", "true");
+    const { fetch, requests } = createFetch();
+    const onFlushError = vi.fn();
+    const state = new BraintrustState({
+      fetch,
+      noExitFlush: true,
+      onFlushError,
+    });
+    state.httpLogger().numTries = 1;
+    const upload = vi.spyOn(Attachment.prototype, "upload");
+    const parent = new SpanComponentsV4({
+      object_type: SpanObjectTypeV3.PROJECT_LOGS,
+      object_id: "project-id",
+      row_id: "row-id",
+      span_id: "span-id",
+      root_span_id: "root-span-id",
+    }).toStr();
+
+    const span = _internalStartSpan({ state, parent });
+    span.log({
+      input: {
+        state: [{ type: "file", mediaType: "image/png", data: PNG }],
+        questions: [],
+      },
+    });
+    span.end();
+    await state.httpLogger().flush();
+
+    expect(upload).not.toHaveBeenCalled();
+    expect(requests).toEqual([]);
+    expect(onFlushError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringMatching(/api key/) }),
+    );
   });
 });
 
