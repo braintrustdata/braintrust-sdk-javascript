@@ -6,6 +6,9 @@ import {
   test,
   vi,
 } from "vite-plus/test";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import {
   BraintrustState,
   initLogger,
@@ -29,7 +32,7 @@ type CapturedRequest = {
 };
 
 function createFetch(
-  respond: (request: CapturedRequest) => Response = () =>
+  respond: (request: CapturedRequest) => Response | Promise<Response> = () =>
     Response.json({ ids: [] }),
 ) {
   const requests: CapturedRequest[] = [];
@@ -55,7 +58,7 @@ function createFetch(
 
 function setup(
   options: Omit<InitLoggerOptions, "state" | "fetch"> = {},
-  respond?: (request: CapturedRequest) => Response,
+  respond?: (request: CapturedRequest) => Response | Promise<Response>,
 ) {
   const { fetch, requests } = createFetch(respond);
   const onFlushError = vi.fn();
@@ -154,6 +157,38 @@ describe("configuration", () => {
     expect(withApiKey.requests[0].authorization).toBe("Bearer sk-env");
   });
 
+  test("detects ingest keys in .env.braintrust before the login", async () => {
+    const originalCwd = process.cwd();
+    const dir = await mkdtemp(path.join(tmpdir(), "bt-ingest-key-"));
+    try {
+      await writeFile(
+        path.join(dir, ".env.braintrust"),
+        `BRAINTRUST_API_KEY=${INGEST_KEY}\n`,
+      );
+      process.chdir(dir);
+      const { logger, requests, state } = setup({ ingestKey: undefined });
+
+      await traced(() => {}, {
+        state,
+        parent: extractTraceContextFromHeaders({
+          traceparent:
+            "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+        }),
+      });
+      await logger.flush();
+
+      expect(requests.map((r) => r.url)).toEqual([
+        "https://api.ingest.test/logs3",
+      ]);
+      expect(loggedRows(requests)[0].span_parents).toEqual([
+        "b7ad6b7169203331",
+      ]);
+    } finally {
+      process.chdir(originalCwd);
+      await rm(dir, { force: true, recursive: true });
+    }
+  });
+
   test.each([
     ["a bare token", "bt-ik-secret", /full ingest key URL/],
     ["a non-ingest URL", "https://api.ingest.test/logs3", /must be an ingest/],
@@ -193,6 +228,30 @@ describe("rows", () => {
     expect(row.span_parents).toEqual(["span-id"]);
     expect(row).not.toHaveProperty("experiment_id");
     expect(row).not.toHaveProperty("user_id");
+  });
+
+  test("typed media is replaced with references and not uploaded", async () => {
+    const { logger, requests } = setup({ autoCaptureAttachments: true });
+    const png =
+      "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKElEQVR4nO3NsQ0AAAzCMP5/un0CNkuZ41wybXsHAAAAAAAAAAAAxR4yw/wuPL6QkAAAAABJRU5ErkJggg==";
+
+    logger.traced((span) =>
+      span.log({
+        input: {
+          state: [{ type: "file", mediaType: "image/png", data: png }],
+          questions: [],
+        },
+      }),
+    );
+    await logger.flush();
+
+    expect(requests.map((r) => r.url)).toEqual([
+      "https://api.ingest.test/logs3",
+    ]);
+    expect(loggedRows(requests)[0].input.state[0].data).toMatchObject({
+      type: "braintrust_attachment",
+      content_type: "image/png",
+    });
   });
 
   test("logFeedback does nothing, also before the login", async () => {
@@ -244,6 +303,23 @@ describe("propagation", () => {
 
     expect(headers).not.toHaveProperty("baggage");
     expect(exported.data.compute_object_metadata_args).toEqual({});
+    expect(loggedRows(requests)[0]).not.toHaveProperty("project_id");
+  });
+
+  test("inject() doesn't forward a received destination", async () => {
+    const { logger, requests, state } = setup();
+
+    const headers = await traced((span) => span.inject(), {
+      state,
+      parent: extractTraceContextFromHeaders({
+        traceparent: "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+        baggage: "braintrust.parent=project_id:upstream-project",
+      }),
+    });
+    await logger.flush();
+
+    expect(headers.traceparent).toContain("0af7651916cd43dd8448eb211c80319c");
+    expect(headers).not.toHaveProperty("baggage");
     expect(loggedRows(requests)[0]).not.toHaveProperty("project_id");
   });
 
@@ -310,6 +386,27 @@ describe("errors", () => {
     expect(onFlushError).toHaveBeenCalledTimes(1);
   });
 
+  test("split requests don't exceed the request limit", async () => {
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const { logger, state } = setup({}, async (request) => {
+      maxInFlight = Math.max(maxInFlight, ++inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      inFlight--;
+      return request.body.rows.length > 1
+        ? Response.json({ reason: "too_many_rows" }, { status: 413 })
+        : Response.json({ ids: [] });
+    });
+    state.httpLogger().numTries = 1;
+
+    for (let i = 0; i < 8; i++) {
+      logger.log({ input: i });
+    }
+    await logger.flush();
+
+    expect(maxInFlight).toBe(1);
+  });
+
   test("invalid ingest keys pause sending for 60 seconds", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
@@ -337,6 +434,28 @@ describe("errors", () => {
     }
   });
 
+  test("a new ingest key is not paused", async () => {
+    const { logger, requests, state } = setup({}, (request) =>
+      request.authorization === "Bearer bt-ik-secret"
+        ? new Response("Invalid ingest key", { status: 401 })
+        : Response.json({ ids: [] }),
+    );
+
+    logger.log({ input: "a" });
+    await logger.flush();
+    await state.login({
+      ingestKey: "https://bt-ik-replacement@api.ingest.test/logs3",
+      forceLogin: true,
+    });
+    logger.log({ input: "b" });
+    await logger.flush();
+
+    expect(requests.map((r) => r.authorization)).toEqual([
+      "Bearer bt-ik-secret",
+      "Bearer bt-ik-replacement",
+    ]);
+  });
+
   test("rate limits wait for Retry-After", async () => {
     let calls = 0;
     const { logger, requests, onFlushError, state } = setup({}, () =>
@@ -354,6 +473,30 @@ describe("errors", () => {
 
     expect(requests).toHaveLength(2);
     expect(onFlushError).not.toHaveBeenCalled();
+  });
+
+  test("Retry-After also accepts HTTP dates", async () => {
+    let calls = 0;
+    const { logger, requests, onFlushError, state } = setup({}, () =>
+      calls++ === 0
+        ? Response.json(
+            { reason: "request_rate" },
+            {
+              status: 429,
+              headers: { "Retry-After": new Date(0).toUTCString() },
+            },
+          )
+        : Response.json({ ids: [] }),
+    );
+    state.httpLogger().numTries = 2;
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+
+    logger.log({ input: "a" });
+    await logger.flush();
+
+    expect(requests).toHaveLength(2);
+    expect(onFlushError).not.toHaveBeenCalled();
+    expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 0);
   });
 });
 

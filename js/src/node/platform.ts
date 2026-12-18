@@ -36,6 +36,9 @@ export function createNodeIsomorph(): Common {
     }
     return value;
   };
+  iso.getBraintrustApiKeySync = () =>
+    iso.getEnv("BRAINTRUST_API_KEY") ??
+    getNearestBraintrustEnvValue("BRAINTRUST_API_KEY");
   iso.getBraintrustApiKey = async () => {
     const value = process.env.BRAINTRUST_API_KEY;
     if (value?.trim()) {

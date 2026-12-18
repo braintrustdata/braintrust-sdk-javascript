@@ -3754,7 +3754,9 @@ class HTTPBackgroundLogger implements BackgroundLogger {
   private _flushBackpressureBytes: number = DEFAULT_FLUSH_BACKPRESSURE_BYTES;
 
   private _pendingBytes: number = 0;
-  private ingestKeyPausedUntil = 0;
+  // Pauses sends with an ingest key that the data plane rejected. A new
+  // login creates a new connection, which is not paused.
+  private ingestKeyPause: { conn: HTTPConnection; until: number } | undefined;
 
   private _disabled = false;
 
@@ -4013,6 +4015,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
           group[i] = await this.typedAttachments.process(
             group[i],
             Reflect.get(group[i], CAPTURE_ATTACHMENTS),
+            !usesIngestKey,
           );
         }
       }
@@ -4297,7 +4300,10 @@ class HTTPBackgroundLogger implements BackgroundLogger {
   ): Promise<void> {
     const conn = await this.apiConn.get();
     const usesIngestKey = conn instanceof IngestKeyHTTPConnection;
-    if (usesIngestKey && Date.now() < this.ingestKeyPausedUntil) {
+    if (
+      conn === this.ingestKeyPause?.conn &&
+      Date.now() < this.ingestKeyPause.until
+    ) {
       throw new Error(
         `Dropping ${items.length} rows, because the data plane rejected the ingest key as invalid. Sending resumes ${INGEST_KEY_INVALID_PAUSE_MS / 1000} seconds after the rejection.`,
       );
@@ -4362,15 +4368,18 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       if (finalIngestKeyError?.status === 413 && items.length > 1) {
         // The data plane limits request size, row count, and row size per
         // key. Split until each request fits, so only oversized rows get dropped.
+        // Send the halves one after the other, because this request already
+        // holds its slot in the request limiter.
         const half = Math.ceil(items.length / 2);
         const limits = { maxRequestSize, canUseOverflow };
-        const results = await Promise.allSettled([
-          this.submitLogsRequest(items.slice(0, half), limits),
-          this.submitLogsRequest(items.slice(half), limits),
-        ]);
-        const errors = results.flatMap((r) =>
-          r.status === "rejected" ? [r.reason] : [],
-        );
+        const errors: unknown[] = [];
+        for (const chunk of [items.slice(0, half), items.slice(half)]) {
+          try {
+            await this.submitLogsRequest(chunk, limits);
+          } catch (e) {
+            errors.push(e);
+          }
+        }
         if (errors.length === 1) {
           throw errors[0];
         } else if (errors.length > 1) {
@@ -4384,7 +4393,10 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       // Data planes return 401 only for invalid ingest keys, with or without
       // the `invalid_ingest_key` reason.
       if (finalIngestKeyError?.status === 401) {
-        this.ingestKeyPausedUntil = Date.now() + INGEST_KEY_INVALID_PAUSE_MS;
+        this.ingestKeyPause = {
+          conn,
+          until: Date.now() + INGEST_KEY_INVALID_PAUSE_MS,
+        };
       }
 
       const isRetrying = !finalIngestKeyError && i + 1 < this.numTries;
@@ -4420,10 +4432,16 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       } else {
         debugLogger.warn(errMsg);
         if (isRetrying) {
-          const retryAfterS =
+          // `Retry-After` is either a number of seconds or an HTTP date.
+          const retryAfter =
             usesIngestKey && error instanceof FailedHTTPResponse
-              ? Number(error.headers?.get("retry-after") ?? NaN)
-              : NaN;
+              ? error.headers?.get("retry-after")
+              : null;
+          const retryAfterS = !retryAfter
+            ? NaN
+            : /^\d+$/.test(retryAfter.trim())
+              ? Number(retryAfter)
+              : Math.max(0, (Date.parse(retryAfter) - Date.now()) / 1000);
           const sleepTimeS =
             retryAfterS >= 0
               ? retryAfterS
@@ -4801,7 +4819,8 @@ export function initLogger(options: Readonly<InitLoggerOptions> = {}): Logger {
   const syncCredential =
     apiKey ??
     ingestKey ??
-    (iso.getEnv("BRAINTRUST_API_KEY") || iso.getEnv("BRAINTRUST_INGEST_KEY"));
+    ((iso.getBraintrustApiKeySync?.() ?? iso.getEnv("BRAINTRUST_API_KEY")) ||
+      iso.getEnv("BRAINTRUST_INGEST_KEY"));
   let usesIngestKey = false;
   try {
     usesIngestKey = !!syncCredential && !!parseIngestKey(syncCredential);
@@ -7339,8 +7358,11 @@ export class SpanImpl implements Span {
   ): T | Record<string, string> {
     const resolvedCarrier = carrier ?? {};
     try {
-      const braintrustParent =
-        this._getOtelParent() ?? this._propagatedState?.braintrustParent;
+      // Ingest key spans don't forward a received destination either. The
+      // receiver logs to its own project.
+      const braintrustParent = this._state.usesIngestKey
+        ? undefined
+        : (this._getOtelParent() ?? this._propagatedState?.braintrustParent);
       if (!braintrustParent && !this._state.usesIngestKey) {
         // Symmetric with the receive-side warning in resolveW3cParent:
         // surface this in the process that caused it, rather than leaving the
