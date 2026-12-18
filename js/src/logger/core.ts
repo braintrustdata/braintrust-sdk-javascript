@@ -4164,9 +4164,11 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       try {
         let items = await Promise.all(wrappedItems.map((x) => x.get()));
         // Resolving the records logs in, so the connection now reflects the
-        // credential.
-        const usesIngestKey =
-          (await this.apiConn.get()) instanceof IngestKeyHTTPConnection;
+        // credential. Login errors surface when sending the request.
+        const usesIngestKey = await this.apiConn.get().then(
+          (conn) => conn instanceof IngestKeyHTTPConnection,
+          () => false,
+        );
         if (usesIngestKey) {
           // Only logFeedback() sets these fields. Drop its rows before they
           // merge into spans, because they can be logged before the login
