@@ -4813,19 +4813,25 @@ export function initLogger(options: Readonly<InitLoggerOptions> = {}): Logger {
     state: stateArg,
   } = options || {};
 
+  const state = stateArg ?? _internalGetGlobalState();
+
   // Spans can be exported, injected, or continued from a received trace
   // before the login, so detect ingest keys now. Otherwise spans would point
-  // to a project that the ingest key doesn't write to.
-  const syncCredential =
-    apiKey ??
-    ingestKey ??
-    ((iso.getBraintrustApiKeySync?.() ?? iso.getEnv("BRAINTRUST_API_KEY")) ||
-      iso.getEnv("BRAINTRUST_INGEST_KEY"));
-  let usesIngestKey = false;
-  try {
-    usesIngestKey = !!syncCredential && !!parseIngestKey(syncCredential);
-  } catch {
-    // The login reports invalid ingest keys.
+  // to a project that the ingest key doesn't write to. Without `forceLogin`,
+  // an existing login is reused, so its credential applies.
+  let usesIngestKey = state.usesIngestKey;
+  if (!state.apiUrl || forceLogin) {
+    const syncCredential =
+      apiKey ??
+      ingestKey ??
+      ((iso.getBraintrustApiKeySync?.() ?? iso.getEnv("BRAINTRUST_API_KEY")) ||
+        iso.getEnv("BRAINTRUST_INGEST_KEY"));
+    try {
+      usesIngestKey = !!syncCredential && !!parseIngestKey(syncCredential);
+    } catch {
+      // The login reports invalid ingest keys.
+      usesIngestKey = false;
+    }
   }
   if (usesIngestKey && (projectName || projectId || _createInProjectGroup)) {
     warnIngestKeyOnce(IGNORED_PROJECT_WARNING);
@@ -4843,7 +4849,6 @@ export function initLogger(options: Readonly<InitLoggerOptions> = {}): Logger {
     app_url: appUrl,
   };
 
-  const state = stateArg ?? _internalGetGlobalState();
   if (usesIngestKey && !state.loggedIn) {
     state.usesIngestKey = true;
   }

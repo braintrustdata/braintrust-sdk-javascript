@@ -9,6 +9,7 @@ import {
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import iso from "#braintrust-platform";
 import {
   BraintrustState,
   initLogger,
@@ -84,6 +85,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
 });
 
 describe("configuration", () => {
@@ -187,6 +189,27 @@ describe("configuration", () => {
       process.chdir(originalCwd);
       await rm(dir, { force: true, recursive: true });
     }
+  });
+
+  test("later loggers reuse the login without reading key files", async () => {
+    const { logger, state, requests } = setup({ projectName: "ignored" });
+    logger.log({ input: "a" });
+    await logger.flush();
+    const getApiKeySync = vi.spyOn(iso, "getBraintrustApiKeySync");
+
+    const later = initLogger({ state, projectName: "ignored" });
+    const span = later.startSpan();
+    const exported = SpanComponentsV4.fromStr(await span.export());
+    span.end();
+    await later.flush();
+
+    expect(getApiKeySync).not.toHaveBeenCalled();
+    expect(exported.data.compute_object_metadata_args).toEqual({});
+    expect(span.inject()).not.toHaveProperty("baggage");
+    expect(requests.map((r) => r.url)).toEqual([
+      "https://api.ingest.test/logs3",
+      "https://api.ingest.test/logs3",
+    ]);
   });
 
   test.each([
