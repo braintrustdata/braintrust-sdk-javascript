@@ -5,6 +5,7 @@
     "module": "esnext",
     "target": "es2022",
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "strict": true,
     "noUnusedLocals": true,
     "esModuleInterop": true,

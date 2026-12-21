@@ -1,3 +1,4 @@
+import braintrustPackage from "braintrust/package.json" with { type: "json" };
 import { registerOtelFlush } from "braintrust/instrumentation";
 import { customizeOtelSpans, isCustomizedOtelSpan } from "./span-customizer";
 
@@ -104,6 +105,7 @@ interface SpanOptions<S extends ReadableSpan> {
 export function braintrustOtlpConfig(options: BraintrustOtlpOptions = {}): {
   url: string;
   headers: Record<string, string>;
+  userAgent?: string;
 } {
   const apiKey = options.apiKey ?? getEnv("BRAINTRUST_API_KEY");
   if (!apiKey?.trim()) {
@@ -121,19 +123,31 @@ export function braintrustOtlpConfig(options: BraintrustOtlpOptions = {}): {
     options.apiUrl ??
     getEnv("BRAINTRUST_API_URL") ??
     "https://api.braintrust.dev";
+  const entries = Object.entries(options.headers ?? {});
+  const userAgent =
+    entries.find(([name]) => name.toLowerCase() === "user-agent")?.[1] ??
+    ("window" in globalThis || "importScripts" in globalThis
+      ? undefined
+      : `braintrust-sdk-javascript/${braintrustPackage.version}`);
   return {
     url: new URL("otel/v1/traces", apiUrl.endsWith("/") ? apiUrl : `${apiUrl}/`)
       .href,
     headers: {
       ...Object.fromEntries(
-        Object.entries(options.headers ?? {}).filter(
+        entries.filter(
           ([name]) =>
-            !["authorization", "x-bt-parent"].includes(name.toLowerCase()),
+            !["authorization", "x-bt-parent", "user-agent"].includes(
+              name.toLowerCase(),
+            ),
         ),
       ),
       Authorization: `Bearer ${apiKey}`,
       "x-bt-parent": parent,
+      ...(userAgent === undefined ? {} : { "User-Agent": userAgent }),
     },
+    // Newer Node exporters use this option to prepend a product token to
+    // their own identifier. Older exporters read the header directly.
+    ...(userAgent === undefined ? {} : { userAgent }),
   };
 }
 

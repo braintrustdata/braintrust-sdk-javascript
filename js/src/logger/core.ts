@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+import { SDK_VERSION } from "../sdk-version";
 import { encodeAudioAttachments } from "../audio-attachments";
 import {
   currentInstrumentationContentPolicy,
@@ -1565,6 +1566,24 @@ async function checkResponse(resp: Response) {
   throw new FailedHTTPResponse(resp.status, resp.statusText, data);
 }
 
+function braintrustRequestHeaders(
+  defaults: Record<string, string>,
+  overrides?: HeadersInit,
+): Headers {
+  const headers = new Headers(defaults);
+  if (overrides) {
+    new Headers(overrides).forEach((value, name) => headers.set(name, value));
+  }
+  // Browsers control User-Agent and may require CORS permission to override it.
+  if (
+    !headers.has("User-Agent") &&
+    !("window" in globalThis || "importScripts" in globalThis)
+  ) {
+    headers.set("User-Agent", `braintrust-sdk-javascript/${SDK_VERSION}`);
+  }
+  return headers;
+}
+
 export class HTTPConnection {
   base_url: string;
   token: string | null;
@@ -1651,11 +1670,10 @@ export class HTTPConnection {
     try {
       // Using toString() here makes it work with isomorphic fetch
       response = await this_fetch(url.toString(), {
-        headers: {
-          Accept: "application/json",
-          ...this_headers,
-          ...headers,
-        },
+        headers: braintrustRequestHeaders(
+          { Accept: "application/json", ...this_headers },
+          headers,
+        ),
         keepalive: true,
         ...rest,
       });
@@ -1688,12 +1706,14 @@ export class HTTPConnection {
         try {
           response = await this_fetch(_urljoin(this_base_url, path), {
             method: "POST",
-            headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json",
-              ...this_headers,
-              ...headers,
-            },
+            headers: braintrustRequestHeaders(
+              {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+                ...this_headers,
+              },
+              headers,
+            ),
             body:
               typeof params === "string"
                 ? params
@@ -4714,10 +4734,10 @@ async function loginToLoaderRequestState({
     try {
       loginResponse = await fetch(_urljoin(appUrl, `/api/apikey/login`), {
         method: "POST",
-        headers: {
+        headers: braintrustRequestHeaders({
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
-        },
+        }),
       });
     } catch (error) {
       throw new HTTPTransportError(error);
@@ -4799,10 +4819,10 @@ export async function loginToState(
         (async () => {
           const response = await fetch(_urljoin(appUrl, `/api/apikey/login`), {
             method: "POST",
-            headers: {
+            headers: braintrustRequestHeaders({
               "Content-Type": "application/json",
               Authorization: `Bearer ${apiKey}`,
-            },
+            }),
             signal: controller.signal,
           });
           return readJSONResponse(await checkResponse(response));

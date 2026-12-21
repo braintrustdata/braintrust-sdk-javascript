@@ -1,3 +1,4 @@
+import braintrustPackage from "braintrust/package.json" with { type: "json" };
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { context, ROOT_CONTEXT, trace } from "@opentelemetry/api";
 import {
@@ -32,6 +33,18 @@ afterEach(() => {
 });
 
 describe("OTLP configuration", () => {
+  const sdkUserAgent = `braintrust-sdk-javascript/${braintrustPackage.version}`;
+
+  test("preserves a case-insensitive User-Agent override", () => {
+    const config = braintrustOtlpConfig({
+      apiKey: "test-key",
+      parent: "project_name:test",
+      headers: { "uSeR-aGeNt": "caller-agent" },
+    });
+    expect(config.headers["User-Agent"]).toBe("caller-agent");
+    expect(config.userAgent).toBe("caller-agent");
+  });
+
   test("returns protocol configuration without choosing SDK classes or content type", () => {
     expect(
       braintrustOtlpConfig({
@@ -46,7 +59,9 @@ describe("OTLP configuration", () => {
       }),
     ).toEqual({
       url: "https://example.test/prefix/otel/v1/traces",
+      userAgent: sdkUserAgent,
       headers: {
+        "User-Agent": sdkUserAgent,
         Authorization: "Bearer test-key",
         "x-bt-parent": "project_name:test",
         "x-custom": "value",

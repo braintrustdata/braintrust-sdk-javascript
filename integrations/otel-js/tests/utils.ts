@@ -152,6 +152,7 @@ export function createOtelAliases(cwd: string): Record<string, string> {
       repositoryRoot,
       "js/src/instrumentation/index.ts",
     ),
+    "braintrust/package.json": path.resolve(repositoryRoot, "js/package.json"),
     braintrust: path.resolve(repositoryRoot, "js/src/node/index.ts"),
     "@opentelemetry/api": path.resolve(cwd, "node_modules/@opentelemetry/api"),
     "@opentelemetry/core": path.resolve(
