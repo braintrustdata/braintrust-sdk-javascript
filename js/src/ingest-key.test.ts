@@ -493,6 +493,49 @@ describe("errors", () => {
       vi.useRealTimers();
     }
   });
+
+  test("a shorter Retry-After doesn't end a longer pause", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+    try {
+      const { logger, requests, state } = setup({}, async (request) => {
+        const input = request.body.rows[0].input;
+        if (input === "c") {
+          return Response.json({ ids: [] });
+        }
+        // The longer deadline arrives first.
+        await new Promise((resolve) =>
+          setTimeout(resolve, input === "a" ? 5 : 20),
+        );
+        return Response.json(
+          { reason: "request_rate" },
+          {
+            status: 429,
+            headers: { "Retry-After": input === "a" ? "60" : "10" },
+          },
+        );
+      });
+      logger.log({ input: "a" });
+      logger.log({ input: "b" });
+      // Send both rows at the same time.
+      state.httpLogger().defaultBatchSize = 1;
+      await logger.flush();
+      state.httpLogger().defaultBatchSize = 100;
+      expect(requests).toHaveLength(2);
+
+      vi.advanceTimersByTime(30_000);
+      logger.log({ input: "c" });
+      await logger.flush();
+      expect(requests).toHaveLength(2);
+
+      vi.advanceTimersByTime(30_000);
+      logger.log({ input: "c" });
+      await logger.flush();
+      expect(requests).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("attachments", () => {

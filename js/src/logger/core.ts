@@ -4371,8 +4371,14 @@ class HTTPBackgroundLogger implements BackgroundLogger {
           : error.status === 401
             ? INGEST_KEY_INVALID_PAUSE_MS
             : 0;
-        if (pauseMs > 0) {
-          this.ingestKeyPause = { conn, until: Date.now() + pauseMs };
+        // Concurrent requests can get different deadlines. Keep the latest.
+        const until = Date.now() + pauseMs;
+        if (
+          pauseMs > 0 &&
+          (conn !== this.ingestKeyPause?.conn ||
+            until > this.ingestKeyPause.until)
+        ) {
+          this.ingestKeyPause = { conn, until };
         }
       }
 
