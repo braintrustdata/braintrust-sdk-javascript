@@ -14339,7 +14339,7 @@
         }
       ],
       "metadata": {
-        "aiSdkVersion": "7.1.0",
+        "aiSdkVersion": "7.1.14",
         "scenario": "ai-sdk-instrumentation",
         "testRunId": "<run:1>",
         "workflowV2Version": "2.0.123"

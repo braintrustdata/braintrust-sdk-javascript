@@ -44,7 +44,7 @@ span_tree:
           "contrib.ai-sdk.response_status": "completed"
         }
         context: {
-          "caller_filename": "<repo>/e2e/.bt-tmp/scenario-deps/ai-sdk-audio-instrumentation-locked-<hash>/node_modules/.pnpm/ai@7.1.0_zod@3.25.76/node_modules/ai/dist/index.js",
+          "caller_filename": "<repo>/e2e/.bt-tmp/scenario-deps/ai-sdk-audio-instrumentation-locked-<hash>/node_modules/.pnpm/ai@7.1.14_zod@3.25.76/node_modules/ai/dist/realtime-DFG49oVT.js",
           "caller_functionname": "RealtimeSession.notifyEvent",
           "caller_lineno": 0
         }
