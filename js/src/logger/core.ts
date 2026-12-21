@@ -3754,8 +3754,8 @@ class HTTPBackgroundLogger implements BackgroundLogger {
   private _flushBackpressureBytes: number = DEFAULT_FLUSH_BACKPRESSURE_BYTES;
 
   private _pendingBytes: number = 0;
-  // Pauses sends with an ingest key that the data plane rejected. A new
-  // login creates a new connection, which is not paused.
+  // Pauses sends with an ingest key while the data plane asks clients to
+  // wait. A new login creates a new connection, which is not paused.
   private ingestKeyPause: { conn: HTTPConnection; until: number } | undefined;
 
   private _disabled = false;
@@ -4307,7 +4307,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       Date.now() < this.ingestKeyPause.until
     ) {
       throw new Error(
-        `Dropping ${items.length} rows, because the data plane rejected the ingest key as invalid. Sending resumes ${INGEST_KEY_INVALID_PAUSE_MS / 1000} seconds after the rejection.`,
+        `Dropping ${items.length} rows, because the data plane asked to pause sending until ${new Date(this.ingestKeyPause.until).toISOString()}.`,
       );
     }
     const dataStr = constructLogs3Data(items);
@@ -4325,7 +4325,10 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       ? items.map((item) => item.overflowMeta)
       : null;
 
-    for (let i = 0; i < this.numTries; i++) {
+    // Ingest keys run on many client devices, so retries could pile up on
+    // the data plane. Failed batches are dropped instead.
+    const numTries = usesIngestKey ? 1 : this.numTries;
+    for (let i = 0; i < numTries; i++) {
       const startTime = now();
       let error: unknown = undefined;
       try {
@@ -4356,52 +4359,24 @@ class HTTPBackgroundLogger implements BackgroundLogger {
         return;
       }
 
-      // With ingest keys, client errors other than timeouts and rate limits
-      // won't succeed on retry.
-      const finalIngestKeyError =
-        usesIngestKey &&
-        error instanceof FailedHTTPResponse &&
-        error.status >= 400 &&
-        error.status < 500 &&
-        error.status !== 408 &&
-        error.status !== 429
-          ? error
-          : undefined;
-      if (finalIngestKeyError?.status === 413 && items.length > 1) {
-        // The data plane limits request size, row count, and row size per
-        // key. Split until each request fits, so only oversized rows get dropped.
-        // Send the halves one after the other, because this request already
-        // holds its slot in the request limiter.
-        const half = Math.ceil(items.length / 2);
-        const limits = { maxRequestSize, canUseOverflow };
-        const errors: unknown[] = [];
-        for (const chunk of [items.slice(0, half), items.slice(half)]) {
-          try {
-            await this.submitLogsRequest(chunk, limits);
-          } catch (e) {
-            errors.push(e);
-          }
+      if (usesIngestKey && error instanceof FailedHTTPResponse) {
+        // Drop new batches while the data plane asks clients to wait.
+        // `Retry-After` is either a number of seconds or an HTTP date. Data
+        // planes return 401 only for invalid ingest keys.
+        const retryAfter = error.headers?.get("retry-after")?.trim();
+        const pauseMs = retryAfter
+          ? /^\d+$/.test(retryAfter)
+            ? Number(retryAfter) * 1000
+            : Date.parse(retryAfter) - Date.now()
+          : error.status === 401
+            ? INGEST_KEY_INVALID_PAUSE_MS
+            : 0;
+        if (pauseMs > 0) {
+          this.ingestKeyPause = { conn, until: Date.now() + pauseMs };
         }
-        if (errors.length === 1) {
-          throw errors[0];
-        } else if (errors.length > 1) {
-          throw new AggregateError(
-            errors,
-            "Encountered the following errors while logging:",
-          );
-        }
-        return;
-      }
-      // Data planes return 401 only for invalid ingest keys, with or without
-      // the `invalid_ingest_key` reason.
-      if (finalIngestKeyError?.status === 401) {
-        this.ingestKeyPause = {
-          conn,
-          until: Date.now() + INGEST_KEY_INVALID_PAUSE_MS,
-        };
       }
 
-      const isRetrying = !finalIngestKeyError && i + 1 < this.numTries;
+      const isRetrying = i + 1 < numTries;
       const retryingText = isRetrying ? "" : " Retrying";
       const errorText = (() => {
         if (error instanceof FailedHTTPResponse) {
@@ -4426,28 +4401,15 @@ class HTTPBackgroundLogger implements BackgroundLogger {
 
       if (!isRetrying) {
         debugLogger.warn(
-          finalIngestKeyError
-            ? "log request was rejected. Dropping batch"
+          usesIngestKey
+            ? "log request failed. Dropping batch"
             : `log request failed after ${this.numTries} retries. Dropping batch`,
         );
         throw new Error(errMsg);
       } else {
         debugLogger.warn(errMsg);
         if (isRetrying) {
-          // `Retry-After` is either a number of seconds or an HTTP date.
-          const retryAfter =
-            usesIngestKey && error instanceof FailedHTTPResponse
-              ? error.headers?.get("retry-after")
-              : null;
-          const retryAfterS = !retryAfter
-            ? NaN
-            : /^\d+$/.test(retryAfter.trim())
-              ? Number(retryAfter)
-              : Math.max(0, (Date.parse(retryAfter) - Date.now()) / 1000);
-          const sleepTimeS =
-            retryAfterS >= 0
-              ? retryAfterS
-              : BACKGROUND_LOGGER_BASE_SLEEP_TIME_S * 2 ** i;
+          const sleepTimeS = BACKGROUND_LOGGER_BASE_SLEEP_TIME_S * 2 ** i;
           debugLogger.info(`Sleeping for ${sleepTimeS}s`);
           await new Promise((resolve) =>
             setTimeout(resolve, sleepTimeS * 1000),

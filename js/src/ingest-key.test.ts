@@ -388,49 +388,28 @@ describe("propagation", () => {
 });
 
 describe("errors", () => {
-  test("413 responses split the batch until each request fits", async () => {
-    const { logger, requests, onFlushError } = setup({}, (request) =>
-      request.body.rows.some((row: any) => row.input === "big") ||
-      request.body.rows.length > 1
-        ? Response.json({ reason: "too_many_rows" }, { status: 413 })
-        : Response.json({ ids: [] }),
-    );
+  test.each([413, 429, 500])(
+    "%s responses aren't retried and don't pause sending",
+    async (status) => {
+      const { logger, requests, onFlushError, state } = setup({}, () =>
+        requests.length === 1
+          ? Response.json({ reason: "error" }, { status })
+          : Response.json({ ids: [] }),
+      );
+      state.httpLogger().numTries = 3;
 
-    logger.log({ input: "a" });
-    logger.log({ input: "big" });
-    logger.log({ input: "b" });
-    await logger.flush();
+      logger.log({ input: "a" });
+      logger.log({ input: "b" });
+      await logger.flush();
+      logger.log({ input: "c" });
+      await logger.flush();
 
-    const accepted = requests.filter(
-      (r) => r.body.rows.length === 1 && r.body.rows[0].input !== "big",
-    );
-    expect(accepted.map((r) => r.body.rows[0].input).sort()).toEqual([
-      "a",
-      "b",
-    ]);
-    expect(onFlushError).toHaveBeenCalledTimes(1);
-  });
-
-  test("split requests don't exceed the request limit", async () => {
-    let inFlight = 0;
-    let maxInFlight = 0;
-    const { logger, state } = setup({}, async (request) => {
-      maxInFlight = Math.max(maxInFlight, ++inFlight);
-      await new Promise((resolve) => setTimeout(resolve, 5));
-      inFlight--;
-      return request.body.rows.length > 1
-        ? Response.json({ reason: "too_many_rows" }, { status: 413 })
-        : Response.json({ ids: [] });
-    });
-    state.httpLogger().numTries = 1;
-
-    for (let i = 0; i < 8; i++) {
-      logger.log({ input: i });
-    }
-    await logger.flush();
-
-    expect(maxInFlight).toBe(1);
-  });
+      expect(
+        requests.map((r) => r.body.rows.map((row: any) => row.input).sort()),
+      ).toEqual([["a", "b"], ["c"]]);
+      expect(onFlushError).toHaveBeenCalledTimes(1);
+    },
+  );
 
   test("invalid ingest keys pause sending for 60 seconds", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -481,47 +460,38 @@ describe("errors", () => {
     ]);
   });
 
-  test("rate limits wait for Retry-After", async () => {
-    let calls = 0;
-    const { logger, requests, onFlushError, state } = setup({}, () =>
-      calls++ === 0
-        ? Response.json(
-            { reason: "request_rate" },
-            { status: 429, headers: { "Retry-After": "0" } },
-          )
-        : Response.json({ ids: [] }),
-    );
-    state.httpLogger().numTries = 2;
+  test.each([
+    ["seconds", () => "30"],
+    ["an HTTP date", () => new Date(Date.now() + 30_000).toUTCString()],
+  ])("Retry-After in %s pauses sending", async (_name, retryAfter) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+    try {
+      const { logger, requests, onFlushError, state } = setup({}, () =>
+        requests.length === 1
+          ? Response.json(
+              { reason: "request_rate" },
+              { status: 429, headers: { "Retry-After": retryAfter() } },
+            )
+          : Response.json({ ids: [] }),
+      );
+      state.httpLogger().numTries = 3;
 
-    logger.log({ input: "a" });
-    await logger.flush();
+      logger.log({ input: "a" });
+      await logger.flush();
+      vi.advanceTimersByTime(29_000);
+      logger.log({ input: "b" });
+      await logger.flush();
+      expect(requests).toHaveLength(1);
+      expect(onFlushError).toHaveBeenCalledTimes(2);
 
-    expect(requests).toHaveLength(2);
-    expect(onFlushError).not.toHaveBeenCalled();
-  });
-
-  test("Retry-After also accepts HTTP dates", async () => {
-    let calls = 0;
-    const { logger, requests, onFlushError, state } = setup({}, () =>
-      calls++ === 0
-        ? Response.json(
-            { reason: "request_rate" },
-            {
-              status: 429,
-              headers: { "Retry-After": new Date(0).toUTCString() },
-            },
-          )
-        : Response.json({ ids: [] }),
-    );
-    state.httpLogger().numTries = 2;
-    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
-
-    logger.log({ input: "a" });
-    await logger.flush();
-
-    expect(requests).toHaveLength(2);
-    expect(onFlushError).not.toHaveBeenCalled();
-    expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 0);
+      vi.advanceTimersByTime(1_000);
+      logger.log({ input: "c" });
+      await logger.flush();
+      expect(requests.map((r) => r.body.rows[0].input)).toEqual(["a", "c"]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
