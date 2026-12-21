@@ -35,16 +35,6 @@ afterEach(() => {
 describe("OTLP configuration", () => {
   const sdkUserAgent = `braintrust-sdk-javascript/${braintrustPackage.version}`;
 
-  test("preserves a case-insensitive User-Agent override", () => {
-    const config = braintrustOtlpConfig({
-      apiKey: "test-key",
-      parent: "project_name:test",
-      headers: { "uSeR-aGeNt": "caller-agent" },
-    });
-    expect(config.headers["User-Agent"]).toBe("caller-agent");
-    expect(config.userAgent).toBe("caller-agent");
-  });
-
   test("returns protocol configuration without choosing SDK classes or content type", () => {
     expect(
       braintrustOtlpConfig({
@@ -55,13 +45,15 @@ describe("OTLP configuration", () => {
           "x-custom": "value",
           authorization: "ignored",
           "X-BT-Parent": "ignored",
+          "x-bt-USER-agent": "ignored",
+          "uSeR-aGeNt": "caller-agent",
         },
       }),
     ).toEqual({
       url: "https://example.test/prefix/otel/v1/traces",
-      userAgent: sdkUserAgent,
       headers: {
-        "User-Agent": sdkUserAgent,
+        "X-BT-User-Agent": sdkUserAgent,
+        "uSeR-aGeNt": "caller-agent",
         Authorization: "Bearer test-key",
         "x-bt-parent": "project_name:test",
         "x-custom": "value",

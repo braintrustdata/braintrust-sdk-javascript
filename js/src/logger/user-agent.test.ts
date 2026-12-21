@@ -1,4 +1,4 @@
-import { createServer } from "node:http";
+import { createServer, type IncomingHttpHeaders } from "node:http";
 import { expect, test, vi } from "vite-plus/test";
 import { SDK_VERSION } from "../sdk-version";
 import {
@@ -8,10 +8,10 @@ import {
 } from "./core";
 
 test("identifies Braintrust requests on the wire and preserves caller headers", async () => {
-  const requests = new Map<string, string | undefined>();
+  const requests = new Map<string, IncomingHttpHeaders>();
   const server = createServer((request, response) => {
     const path = new URL(request.url!, "http://localhost").pathname;
-    requests.set(path, request.headers["user-agent"]);
+    requests.set(path, request.headers);
     request.resume();
     response.setHeader("Content-Type", "application/json");
     if (path === "/api/apikey/login") {
@@ -38,21 +38,28 @@ test("identifies Braintrust requests on the wire and preserves caller headers", 
     const state = new BraintrustState(options);
     await state.login({});
     const expected = `braintrust-sdk-javascript/${SDK_VERSION}`;
-    expect(requests.get("/api/apikey/login")).toBe(expected);
+    expect(requests.get("/api/apikey/login")?.["x-bt-user-agent"]).toBe(
+      expected,
+    );
 
     requests.delete("/api/apikey/login");
     const loader = new BraintrustState(options);
     const loaderState = await loader._internalGetLoaderState(
       await loader._internalResolveLoaderLoginOptions({}),
     );
-    expect(requests.get("/api/apikey/login")).toBe(expected);
+    expect(requests.get("/api/apikey/login")?.["x-bt-user-agent"]).toBe(
+      expected,
+    );
     await loaderState.apiConn().get("loader");
-    expect(requests.get("/loader")).toBe(expected);
+    expect(requests.get("/loader")?.["x-bt-user-agent"]).toBe(expected);
 
     await state.apiConn().get("rest");
-    expect(requests.get("/rest")).toBe(expected);
+    expect(requests.get("/rest")?.["x-bt-user-agent"]).toBe(expected);
     await state.apiConn().get("custom-get", undefined, {
-      headers: new Headers({ "uSeR-aGeNt": "caller-get" }),
+      headers: new Headers({
+        "uSeR-aGeNt": "caller-get",
+        "x-bt-USER-agent": "incorrect-sdk",
+      }),
     });
     await state.apiConn().post(
       "custom-post",
@@ -61,8 +68,14 @@ test("identifies Braintrust requests on the wire and preserves caller headers", 
         headers: [["USER-AGENT", "caller-post"]],
       },
     );
-    expect(requests.get("/custom-get")).toBe("caller-get");
-    expect(requests.get("/custom-post")).toBe("caller-post");
+    expect(requests.get("/custom-get")).toMatchObject({
+      "user-agent": "caller-get",
+      "x-bt-user-agent": expected,
+    });
+    expect(requests.get("/custom-post")).toMatchObject({
+      "user-agent": "caller-post",
+      "x-bt-user-agent": expected,
+    });
 
     const logger = initLogger({
       state,
@@ -71,16 +84,14 @@ test("identifies Braintrust requests on the wire and preserves caller headers", 
     });
     logger.log({ input: "hello" });
     await logger.flush();
-    expect(requests.get("/logs3")).toBe(expected);
+    expect(requests.get("/logs3")?.["x-bt-user-agent"]).toBe(expected);
 
     await uploadLogs3OverflowPayload(
       { method: "PUT", signedUrl: `${url}/storage`, key: "test" },
       "{}",
     );
     expect(requests.has("/storage")).toBe(true);
-    expect(requests.get("/storage")).not.toContain(
-      "braintrust-sdk-javascript/",
-    );
+    expect(requests.get("/storage")?.["x-bt-user-agent"]).toBeUndefined();
   } finally {
     vi.unstubAllEnvs();
     await new Promise<void>((resolve) => server.close(() => resolve()));

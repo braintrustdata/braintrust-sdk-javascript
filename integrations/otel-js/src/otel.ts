@@ -105,7 +105,6 @@ interface SpanOptions<S extends ReadableSpan> {
 export function braintrustOtlpConfig(options: BraintrustOtlpOptions = {}): {
   url: string;
   headers: Record<string, string>;
-  userAgent?: string;
 } {
   const apiKey = options.apiKey ?? getEnv("BRAINTRUST_API_KEY");
   if (!apiKey?.trim()) {
@@ -123,31 +122,22 @@ export function braintrustOtlpConfig(options: BraintrustOtlpOptions = {}): {
     options.apiUrl ??
     getEnv("BRAINTRUST_API_URL") ??
     "https://api.braintrust.dev";
-  const entries = Object.entries(options.headers ?? {});
-  const userAgent =
-    entries.find(([name]) => name.toLowerCase() === "user-agent")?.[1] ??
-    ("window" in globalThis || "importScripts" in globalThis
-      ? undefined
-      : `braintrust-sdk-javascript/${braintrustPackage.version}`);
   return {
     url: new URL("otel/v1/traces", apiUrl.endsWith("/") ? apiUrl : `${apiUrl}/`)
       .href,
     headers: {
       ...Object.fromEntries(
-        entries.filter(
+        Object.entries(options.headers ?? {}).filter(
           ([name]) =>
-            !["authorization", "x-bt-parent", "user-agent"].includes(
+            !["authorization", "x-bt-parent", "x-bt-user-agent"].includes(
               name.toLowerCase(),
             ),
         ),
       ),
       Authorization: `Bearer ${apiKey}`,
       "x-bt-parent": parent,
-      ...(userAgent === undefined ? {} : { "User-Agent": userAgent }),
+      "X-BT-User-Agent": `braintrust-sdk-javascript/${braintrustPackage.version}`,
     },
-    // Newer Node exporters use this option to prepend a product token to
-    // their own identifier. Older exporters read the header directly.
-    ...(userAgent === undefined ? {} : { userAgent }),
   };
 }
 

@@ -1571,33 +1571,23 @@ function braintrustRequestHeaders(
   overrides?: HeadersInit,
 ): Record<string, string> {
   // Keep passing plain header records to caller-provided fetch implementations.
-  let headers = defaults;
-  if (overrides) {
-    const entries = Object.entries(defaults);
-    if (Array.isArray(overrides) || overrides instanceof Headers) {
-      new Headers(overrides).forEach((value, name) =>
-        entries.push([name, value]),
-      );
-    } else {
-      entries.push(...Object.entries(overrides));
-    }
-    const byName = new Map<string, [string, string]>();
-    for (const entry of entries) {
-      byName.set(entry[0].toLowerCase(), entry);
-    }
-    headers = Object.fromEntries(byName.values());
+  const entries = Object.entries(defaults);
+  if (Array.isArray(overrides) || overrides instanceof Headers) {
+    new Headers(overrides).forEach((value, name) =>
+      entries.push([name, value]),
+    );
+  } else if (overrides) {
+    entries.push(...Object.entries(overrides));
   }
-  // Browsers control User-Agent and may require CORS permission to override it.
-  if (
-    !("window" in globalThis || "importScripts" in globalThis) &&
-    getHeader(headers, "User-Agent") === undefined
-  ) {
-    return {
-      ...headers,
-      "User-Agent": `braintrust-sdk-javascript/${SDK_VERSION}`,
-    };
+  const byName = new Map<string, [string, string]>();
+  for (const entry of entries) {
+    byName.set(entry[0].toLowerCase(), entry);
   }
-  return headers;
+  byName.set("x-bt-user-agent", [
+    "X-BT-User-Agent",
+    `braintrust-sdk-javascript/${SDK_VERSION}`,
+  ]);
+  return Object.fromEntries(byName.values());
 }
 
 export class HTTPConnection {

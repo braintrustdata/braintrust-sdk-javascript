@@ -175,10 +175,9 @@ See the [Migrate from v1.x to v2.x guide](https://docs.braintrust.dev/sdks/types
 
 The `braintrust` package is compatible with Node.js versions 20.12.0, 22.13.0, for the respective major Node.js release lines and above.
 
-### HTTP User-Agent
+### SDK identification header
 
-On server runtimes, Braintrust API requests carry
-`User-Agent: braintrust-sdk-javascript/<sdk-version>`. The SDK leaves the
-default User-Agent to the browser in pages and Web Workers, where browsers
-can restrict script-set values and cross-origin requests can require CORS
-permission.
+The SDK sends `X-BT-User-Agent: braintrust-sdk-javascript/<sdk-version>` on
+requests to Braintrust. The standard HTTP `User-Agent` retains its transport
+or caller-configured value. For cross-origin browser requests, the receiving
+endpoint must allow `X-BT-User-Agent` in `Access-Control-Allow-Headers`.
