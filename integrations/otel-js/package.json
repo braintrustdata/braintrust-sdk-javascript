@@ -26,7 +26,7 @@
   "author": "Braintrust Data Inc.",
   "license": "MIT",
   "devDependencies": {
-    "@opentelemetry/context-async-hooks": "2.6.1",
+    "@opentelemetry/context-async-hooks": "2.12.2",
     "@types/node": "^22.15.21",
     "braintrust": "workspace:*",
     "typescript": "5.5.4",
