@@ -10,7 +10,10 @@ import {
   withCurrent,
 } from "../../logger/core";
 import { processInputAttachments } from "../../wrappers/attachment-utils";
-import { processImagesInOutput } from "./openai-span-data";
+import {
+  openAIResponsesWithTracedUsage,
+  processImagesInOutput,
+} from "./openai-span-data";
 import {
   INSTRUMENTATION_NAMES,
   withSpanInstrumentationName,
@@ -443,7 +446,13 @@ export class OpenAIAgentsTraceProcessor {
   ): Record<string, unknown> {
     const response = spanData._response;
     const output = isObject(response) ? response.output : undefined;
-    const usage = isObject(response) ? response.usage : undefined;
+    // When the OpenAI client instrumentation already recorded this response's
+    // usage on its `openai.responses.create` span, logging it again here would
+    // double the trace's tokens and estimated cost.
+    const usage =
+      isObject(response) && !openAIResponsesWithTracedUsage.has(response)
+        ? response.usage
+        : undefined;
     const metrics = {
       ...this.extractTimingMetrics(span),
       ...parseUsageMetrics(usage),
