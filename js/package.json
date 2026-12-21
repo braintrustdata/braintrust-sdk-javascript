@@ -156,7 +156,7 @@
     "openai": "6.25.0",
     "rollup": "^4.60.3",
     "tar": "^7.5.22",
-    "tinybench": "^4.0.1",
+    "tinybench": "^4.1.0",
     "ts-declaration-location": "^1.0.7",
     "tsx": "^4.21.0",
     "typedoc": "^0.25.13",
