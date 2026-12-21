@@ -175,8 +175,11 @@ async function runHttpSession(mcp, decorateServer) {
   await client.connect(
     withTraceContext(
       new mcp.StreamableHTTPClientTransport(new URL("http://mcp.test/mcp"), {
-        fetch: (url, init) =>
-          serverTransport.handleRequest(new Request(url, init)),
+        fetch: (url, init) => {
+          const request = new Request(url, init);
+          request.headers.set("User-Agent", "BraintrustMCPTest/1.0");
+          return serverTransport.handleRequest(request);
+        },
       }),
     ),
   );
