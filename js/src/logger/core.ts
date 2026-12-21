@@ -1569,19 +1569,32 @@ async function checkResponse(resp: Response) {
 function braintrustRequestHeaders(
   defaults: Record<string, string>,
   overrides?: HeadersInit,
-): Headers {
-  const headers = new Headers(defaults);
-  if (overrides) {
-    new Headers(overrides).forEach((value, name) => headers.set(name, value));
+): Record<string, string> {
+  // Keep passing plain header records to caller-provided fetch implementations.
+  const entries = new Map<string, [string, string]>();
+  for (const [name, value] of Object.entries(defaults)) {
+    entries.set(name.toLowerCase(), [name, value]);
+  }
+  if (Array.isArray(overrides) || overrides instanceof Headers) {
+    new Headers(overrides).forEach((value, name) => {
+      entries.set(name, [name, value]);
+    });
+  } else if (overrides) {
+    for (const [name, value] of Object.entries(overrides)) {
+      entries.set(name.toLowerCase(), [name, value]);
+    }
   }
   // Browsers control User-Agent and may require CORS permission to override it.
   if (
-    !headers.has("User-Agent") &&
+    !entries.has("user-agent") &&
     !("window" in globalThis || "importScripts" in globalThis)
   ) {
-    headers.set("User-Agent", `braintrust-sdk-javascript/${SDK_VERSION}`);
+    entries.set("user-agent", [
+      "User-Agent",
+      `braintrust-sdk-javascript/${SDK_VERSION}`,
+    ]);
   }
-  return headers;
+  return Object.fromEntries(entries.values());
 }
 
 export class HTTPConnection {
