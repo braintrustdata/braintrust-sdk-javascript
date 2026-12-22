@@ -1,6 +1,6 @@
 import iso from "#braintrust-platform";
 
-declare const __BRAINTRUST_SDK_VERSION__: string;
+import { SDK_VERSION } from "./sdk-version";
 
 export type SpanOriginEnvironment = {
   type?: string;
@@ -72,11 +72,6 @@ export const INTERNAL_SPAN_INSTRUMENTATION_NAME: unique symbol = Symbol.for(
 type InternalSpanInstrumentationName = {
   [INTERNAL_SPAN_INSTRUMENTATION_NAME]?: SpanInstrumentationName;
 };
-
-const SDK_VERSION =
-  typeof __BRAINTRUST_SDK_VERSION__ !== "undefined"
-    ? __BRAINTRUST_SDK_VERSION__
-    : "0.0.0";
 
 export function withSpanInstrumentationName<T extends object>(
   args: T,
