@@ -1,5 +1,6 @@
 import { automaticAttachmentOriginals } from "../../automatic-attachments";
 import { SpanTypeAttribute, isObject } from "../../../util/index";
+import { isRecord } from "../../../util/type_util";
 import iso, { type IsoAsyncLocalStorage } from "#braintrust-platform";
 import {
   Attachment,
@@ -193,6 +194,19 @@ export function traceMCPHttpRequest<T>(
     "network.protocol.name": "http",
   };
   if (isObject(request)) {
+    const headers = request.headers;
+    let userAgent: unknown;
+    if (typeof Headers !== "undefined" && headers instanceof Headers) {
+      userAgent = headers.get("user-agent");
+    } else if (
+      isRecord(headers) &&
+      Object.prototype.hasOwnProperty.call(headers, "user-agent")
+    ) {
+      userAgent = headers["user-agent"];
+    }
+    if (typeof userAgent === "string") {
+      metadata["user_agent.original"] = userAgent;
+    }
     if (typeof request.httpVersion === "string") {
       metadata["network.protocol.version"] = request.httpVersion;
       metadata["network.transport"] = request.httpVersion.startsWith("3")
@@ -337,8 +351,8 @@ export function traceMCPMessage<T>(
         ? cachedSession
         : undefined;
     const http = httpContext?.getStore();
-    // Only known SDK transports identify a transport here. HTTP details exposed
-    // by Node are collected separately around handleRequest, never from headers.
+    // Only known SDK transports identify a transport here. Per-request HTTP
+    // details are collected separately around handleRequest.
     const transportName = transport.constructor.name;
     const metadata = {
       "mcp.method.name": method,

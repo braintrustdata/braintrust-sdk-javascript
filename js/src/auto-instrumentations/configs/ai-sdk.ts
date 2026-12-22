@@ -6,6 +6,20 @@ import {
   workflowAgentChannels,
 } from "../../instrumentation/providers/ai-sdk-interceptors";
 
+// Starting in 7.1.14, the entrypoint re-exports core and realtime APIs
+// from separate chunks with content hashes in their filenames.
+const coreModule = {
+  name: "ai",
+  versionRange: ">=7.1.14 <8.0.0",
+  filePath: "dist/core-*.js",
+};
+
+const v71EntryModule = {
+  name: "ai",
+  versionRange: ">=7.1.0 <7.1.14",
+  filePath: "dist/index.js",
+};
+
 /**
  * Instrumentation configurations for the Vercel AI SDK.
  *
@@ -28,15 +42,13 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
         aiSDKChannels.streamSpeechTranslation.channelName,
       ],
     ] as const
-  ).map(([functionName, channelName]) => ({
-    channelName,
-    module: {
-      name: "ai",
-      versionRange: ">=7.1.0 <8.0.0",
-      filePath: "dist/index.js",
-    },
-    functionQuery: { functionName },
-  })),
+  ).flatMap(([functionName, channelName]) =>
+    [v71EntryModule, coreModule].map((module) => ({
+      channelName,
+      module,
+      functionQuery: { functionName },
+    })),
+  ),
   ...(["generate", "stream"] as const).map((methodName) => ({
     channelName: workflowAgentChannels[methodName].channelName,
     module: {
@@ -51,39 +63,36 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
       ["connect", aiSDKChannels.realtimeConnect.channelName],
       ["disconnect", aiSDKChannels.realtimeDisconnect.channelName],
     ] as const
-  ).map(([methodName, channelName]) => ({
-    channelName,
-    module: {
-      name: "ai",
-      versionRange: ">=7.1.0 <8.0.0",
-      filePath: "dist/index.js",
-    },
-    functionQuery: {
-      className: "AbstractRealtimeSession",
-      methodName,
-      index: 0,
-    },
-  })),
-  ...(["steer", "queue"] as const).map((methodName) => ({
-    channelName: aiSDKChannels[methodName].channelName,
-    module: {
-      name: "ai",
-      versionRange: ">=7.1.0 <8.0.0",
-      filePath: "dist/index.js",
-    },
-    functionQuery: { className: "DefaultSteering", methodName, index: 0 },
-  })),
+  ).flatMap(([methodName, channelName]) =>
+    [v71EntryModule, { ...coreModule, filePath: "dist/realtime-*.js" }].map(
+      (module) => ({
+        channelName,
+        module,
+        functionQuery: {
+          className: "AbstractRealtimeSession",
+          methodName,
+          index: 0,
+        },
+      }),
+    ),
+  ),
+  ...(["steer", "queue"] as const).flatMap((methodName) =>
+    [v71EntryModule, coreModule].map((module) => ({
+      channelName: aiSDKChannels[methodName].channelName,
+      module,
+      functionQuery: { className: "DefaultSteering", methodName, index: 0 },
+    })),
+  ),
   // Think needs the synchronous invocation boundary to keep its task open
   // until v7's asynchronous telemetry callbacks take over.
-  {
+  ...[
+    { name: "ai", versionRange: ">=7.0.0 <7.1.14", filePath: "dist/index.js" },
+    coreModule,
+  ].map((module) => ({
     channelName: aiSDKChannels.streamTextV7.channelName,
-    module: {
-      name: "ai",
-      versionRange: ">=7.0.0 <8.0.0",
-      filePath: "dist/index.js",
-    },
+    module,
     functionQuery: { functionName: "streamText" },
-  },
+  })),
   {
     channelName: codeModeChannels.run.channelName,
     module: {
@@ -165,40 +174,36 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
   ),
 
   // Public bindings are shared by the experimental and stable export names.
-  ...(["generateSpeech", "transcribe"] as const).flatMap((functionName) =>
-    ["dist/index.mjs", "dist/index.js"].map((filePath) => ({
+  ...(
+    [
+      ["generateSpeech", "4.3.6"],
+      ["transcribe", "4.3.6"],
+      ["generateImage", "6.0.0"],
+    ] as const
+  ).flatMap(([functionName, minVersion]) =>
+    [
+      ...["dist/index.mjs", "dist/index.js"].map((filePath) => ({
+        name: "ai",
+        versionRange: `>=${minVersion} <7.1.14`,
+        filePath,
+      })),
+      coreModule,
+    ].map((module) => ({
       channelName: aiSDKChannels[functionName].channelName,
-      module: { name: "ai", versionRange: ">=4.3.6 <8.0.0", filePath },
+      module,
       functionQuery: { functionName },
     })),
   ),
 
-  // generateImage - stable in v6+, experimental alias in v5
-  ...[
-    {
-      functionName: "generateImage",
-      versionRange: ">=6.0.0 <8.0.0",
-      isExportAlias: false,
-    },
-    {
+  // In v5, image generation was only exposed via the experimental alias.
+  ...["dist/index.mjs", "dist/index.js"].map((filePath) => ({
+    channelName: aiSDKChannels.generateImage.channelName,
+    module: { name: "ai", versionRange: ">=5.0.0 <6.0.0", filePath },
+    functionQuery: {
       functionName: "experimental_generateImage",
-      versionRange: ">=5.0.0 <6.0.0",
       isExportAlias: true,
     },
-  ].flatMap(({ functionName, versionRange, isExportAlias }) =>
-    ["dist/index.mjs", "dist/index.js"].map((filePath) => ({
-      channelName: aiSDKChannels.generateImage.channelName,
-      module: {
-        name: "ai",
-        versionRange,
-        filePath,
-      },
-      functionQuery: {
-        functionName,
-        ...(isExportAlias ? { isExportAlias } : {}),
-      },
-    })),
-  ),
+  })),
 
   // Streaming functions are synchronous starting in AI SDK v4.
   ...[
@@ -257,20 +262,17 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
     },
   })),
 
-  // Both entrypoints import the same dispatcher. AI SDK 7.1.14 moved it
-  // from the default-stop-condition chunk to the core chunk.
+  // Starting in 7.0.178, both entrypoints import the same dispatcher.
   ...[
     {
+      name: "ai",
       versionRange: ">=7.0.178 <7.1.14",
       filePath: "dist/default-stop-condition-*.js",
     },
-    {
-      versionRange: ">=7.1.14 <8.0.0",
-      filePath: "dist/core-*.js",
-    },
-  ].map(({ versionRange, filePath }) => ({
+    coreModule,
+  ].map((module) => ({
     channelName: aiSDKChannels.v7CreateTelemetryDispatcher.channelName,
-    module: { name: "ai", versionRange, filePath },
+    module,
     functionQuery: {
       functionName: "createTelemetryDispatcher",
     },
