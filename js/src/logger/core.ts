@@ -1572,7 +1572,8 @@ function braintrustRequestHeaders(
 ): Record<string, string> {
   // Keep passing plain header records to caller-provided fetch implementations.
   const entries = Object.entries(defaults);
-  if (Array.isArray(overrides) || overrides instanceof Headers) {
+  // Header tuples and Headers objects from any realm are iterable.
+  if (overrides && Symbol.iterator in overrides) {
     new Headers(overrides).forEach((value, name) =>
       entries.push([name, value]),
     );
