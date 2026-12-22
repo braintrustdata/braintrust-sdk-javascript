@@ -134,7 +134,7 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
     channelName,
     module: {
       name: "@ai-sdk/harness",
-      versionRange: ">=1.0.0 <2.0.0",
+      versionRange: ">=1.0.0 <3.0.0",
       filePath: "dist/agent/index.js",
     },
     functionQuery: {
@@ -257,18 +257,24 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
     },
   })),
 
-  // Starting in 7.0.178, both entrypoints import the same dispatcher.
-  {
-    channelName: aiSDKChannels.v7CreateTelemetryDispatcher.channelName,
-    module: {
-      name: "ai",
-      versionRange: ">=7.0.178 <8.0.0",
+  // Both entrypoints import the same dispatcher. AI SDK 7.1.14 moved it
+  // from the default-stop-condition chunk to the core chunk.
+  ...[
+    {
+      versionRange: ">=7.0.178 <7.1.14",
       filePath: "dist/default-stop-condition-*.js",
     },
+    {
+      versionRange: ">=7.1.14 <8.0.0",
+      filePath: "dist/core-*.js",
+    },
+  ].map(({ versionRange, filePath }) => ({
+    channelName: aiSDKChannels.v7CreateTelemetryDispatcher.channelName,
+    module: { name: "ai", versionRange, filePath },
     functionQuery: {
       functionName: "createTelemetryDispatcher",
     },
-  },
+  })),
 
   // Agent.generate - async method (v5 only)
   // The compiled AI SDK bundle emits this as an anonymous class method, so we

@@ -26,27 +26,42 @@ function numericMetric(
   expect(value, `expected numeric ${name} metric`).toEqual(expect.any(Number));
   return value as number;
 }
-// The 1.0.0 Codex adapter supports suspended-turn replay against both Harness
-// baselines; newer adapter releases abort the active turn during suspension.
-const scenarios = await Promise.all(
-  [
-    {
-      codexDependencyName: "ai-sdk-harness-codex-v1",
-      dependencyName: "ai-sdk-harness-v1",
-      variantKey: "ai-sdk-harness-v1",
-    },
-    {
-      codexDependencyName: "ai-sdk-harness-codex-v1",
-      dependencyName: "ai-sdk-harness-v1-latest",
-      variantKey: "ai-sdk-harness-v1-latest",
-    },
-  ].map(async (scenario) => ({
-    ...scenario,
-    version: await readInstalledPackageVersion(
-      scenarioDir,
-      scenario.dependencyName,
-    ),
+
+// Both major versions use the same Codex CLI and request sequence.
+const sharedScenarios = [
+  "ai-sdk-harness-v1-latest",
+  "ai-sdk-harness-v2",
+  "ai-sdk-harness-v2-latest",
+];
+
+const turnScenarios = await Promise.all(
+  ["ai-sdk-harness-v1", ...sharedScenarios].map(async (dependencyName) => ({
+    dependencyName,
+    variantKey: dependencyName,
+    cassetteKey:
+      dependencyName === "ai-sdk-harness-v1"
+        ? dependencyName
+        : "ai-sdk-harness-v1-latest",
+    version: await readInstalledPackageVersion(scenarioDir, dependencyName),
   })),
+);
+
+// HarnessAgent.experimental_steer was added in @ai-sdk/harness 1.0.78.
+const steerScenarios = await Promise.all(
+  ["ai-sdk-harness-v1-steer", ...sharedScenarios].map(
+    async (dependencyName) => ({
+      dependencyName,
+      variantKey:
+        dependencyName === "ai-sdk-harness-v1-steer"
+          ? dependencyName
+          : `${dependencyName}-steer`,
+      cassetteKey:
+        dependencyName === "ai-sdk-harness-v1-steer"
+          ? dependencyName
+          : "ai-sdk-harness-v1-latest-steer",
+      version: await readInstalledPackageVersion(scenarioDir, dependencyName),
+    }),
+  ),
 );
 
 type HarnessScenarioHarness = Parameters<
@@ -56,18 +71,19 @@ type HarnessScenarioHarness = Parameters<
 async function runHarnessScenario(
   harness: HarnessScenarioHarness,
   mode: "wrapped" | "auto-hook",
-  scenario: {
-    codexDependencyName: string;
-    dependencyName: string;
-    variantKey: string;
-  },
+  scenario: (typeof turnScenarios)[number],
   extraEnv: Record<string, string> = {},
 ) {
-  const runContext = { variantKey: scenario.variantKey, originalScenarioDir };
+  const runContext = {
+    variantKey: scenario.variantKey,
+    originalScenarioDir,
+    cassette: { variantKey: scenario.cassetteKey },
+  };
   const env = {
     // An ambient gateway key must not bypass the OpenAI cassette.
     AI_GATEWAY_API_KEY: "unused-harness-e2e-gateway-key",
-    AI_SDK_HARNESS_CODEX_PACKAGE_NAME: scenario.codexDependencyName,
+    // Newer Codex adapters abort the active turn during suspension.
+    AI_SDK_HARNESS_CODEX_PACKAGE_NAME: "ai-sdk-harness-codex-v1",
     AI_SDK_HARNESS_PACKAGE_NAME: scenario.dependencyName,
     ...extraEnv,
   };
@@ -101,28 +117,6 @@ const omittedKeys = [
   "toolCalls",
   "toolResults",
 ];
-
-// HarnessAgent.experimental_steer was added in @ai-sdk/harness 1.0.78.
-const steerScenarios = await Promise.all(
-  [
-    {
-      codexDependencyName: "ai-sdk-harness-codex-v1",
-      dependencyName: "ai-sdk-harness-v1-steer",
-      variantKey: "ai-sdk-harness-v1-steer",
-    },
-    {
-      codexDependencyName: "ai-sdk-harness-codex-v1",
-      dependencyName: "ai-sdk-harness-v1-latest",
-      variantKey: "ai-sdk-harness-v1-latest-steer",
-    },
-  ].map(async (scenario) => ({
-    ...scenario,
-    version: await readInstalledPackageVersion(
-      scenarioDir,
-      scenario.dependencyName,
-    ),
-  })),
-);
 
 describe("HarnessAgent instrumentation variants", () => {
   test(
@@ -228,7 +222,7 @@ describe("HarnessAgent instrumentation variants", () => {
     },
   );
 
-  for (const scenario of scenarios) {
+  for (const scenario of turnScenarios) {
     describe(
       `@ai-sdk/harness ${scenario.version}`,
       { concurrent: false },
