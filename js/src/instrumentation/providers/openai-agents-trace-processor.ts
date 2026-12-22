@@ -505,12 +505,19 @@ export class OpenAIAgentsTraceProcessor {
     spanData: OpenAIAgentsGenerationSpanData,
     span: OpenAIAgentsSpan,
   ): Record<string, unknown> {
+    const provider = spanData.model_config?.provider;
     return {
       input: processInputAttachments(spanData.input),
       output: processInputAttachments(processImagesInOutput(spanData.output)),
       metadata: {
         model: spanData.model,
         model_config: spanData.model_config,
+        provider:
+          provider === "google.generative-ai"
+            ? "google"
+            : typeof provider === "string"
+              ? provider
+              : undefined,
       },
       metrics: {
         ...this.extractTimingMetrics(span),
