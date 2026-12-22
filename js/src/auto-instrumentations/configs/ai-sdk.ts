@@ -143,7 +143,7 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
     channelName,
     module: {
       name: "@ai-sdk/harness",
-      versionRange: ">=1.0.0 <2.0.0",
+      versionRange: ">=1.0.0 <3.0.0",
       filePath: "dist/agent/index.js",
     },
     functionQuery: {
