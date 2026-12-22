@@ -177,7 +177,7 @@ The `braintrust` package is compatible with Node.js versions 20.12.0, 22.13.0, f
 
 ### SDK identification header
 
-The SDK sends `X-BT-User-Agent: braintrust-sdk-javascript/<sdk-version>` on
+The SDK sends `x-bt-user-agent: braintrust-sdk-javascript/<sdk-version>` on
 requests to Braintrust. The standard HTTP `User-Agent` retains its transport
 or caller-configured value. For cross-origin browser requests, the receiving
-endpoint must allow `X-BT-User-Agent` in `Access-Control-Allow-Headers`.
+endpoint must allow `x-bt-user-agent` in `Access-Control-Allow-Headers`.

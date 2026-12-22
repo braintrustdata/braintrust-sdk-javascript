@@ -1585,7 +1585,7 @@ function braintrustRequestHeaders(
     byName.set(entry[0].toLowerCase(), entry);
   }
   byName.set("x-bt-user-agent", [
-    "X-BT-User-Agent",
+    "x-bt-user-agent",
     `braintrust-sdk-javascript/${SDK_VERSION}`,
   ]);
   return Object.fromEntries(byName.values());

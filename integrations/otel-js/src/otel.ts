@@ -136,7 +136,7 @@ export function braintrustOtlpConfig(options: BraintrustOtlpOptions = {}): {
       ),
       Authorization: `Bearer ${apiKey}`,
       "x-bt-parent": parent,
-      "X-BT-User-Agent": `braintrust-sdk-javascript/${braintrustPackage.version}`,
+      "x-bt-user-agent": `braintrust-sdk-javascript/${braintrustPackage.version}`,
     },
   };
 }

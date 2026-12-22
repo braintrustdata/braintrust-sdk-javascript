@@ -52,7 +52,7 @@ describe("OTLP configuration", () => {
     ).toEqual({
       url: "https://example.test/prefix/otel/v1/traces",
       headers: {
-        "X-BT-User-Agent": sdkUserAgent,
+        "x-bt-user-agent": sdkUserAgent,
         "uSeR-aGeNt": "caller-agent",
         Authorization: "Bearer test-key",
         "x-bt-parent": "project_name:test",

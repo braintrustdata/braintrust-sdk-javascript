@@ -30,7 +30,9 @@ test("identifies Braintrust requests on the wire and preserves caller headers", 
   const url = `http://127.0.0.1:${address.port}`;
   vi.stubEnv("BRAINTRUST_API_URL", url);
   try {
+    const fetch = vi.fn(globalThis.fetch);
     const options = {
+      fetch,
       apiKey: "test-credential",
       appUrl: url,
       noExitFlush: true,
@@ -38,6 +40,10 @@ test("identifies Braintrust requests on the wire and preserves caller headers", 
     const state = new BraintrustState(options);
     await state.login({});
     const expected = `braintrust-sdk-javascript/${SDK_VERSION}`;
+    expect(fetch.mock.calls[0][1]?.headers).toHaveProperty(
+      "x-bt-user-agent",
+      expected,
+    );
     expect(requests.get("/api/apikey/login")?.["x-bt-user-agent"]).toBe(
       expected,
     );
