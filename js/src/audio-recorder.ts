@@ -5,6 +5,7 @@ import {
   type AudioResult,
   type AudioSegmentMeta,
 } from "./audio-middleware";
+import { inTurns } from "./audio-turns";
 import { PcmBuffer, pcmBytesToMs } from "./pcm-buffer";
 
 type AudioRecorderOptions = {
@@ -13,7 +14,10 @@ type AudioRecorderOptions = {
   sources: readonly string[];
   /** Target size of each segment entering the middleware. */
   segmentBytes: number;
-  /** Bound on buffered and reserved audio; one in-flight segment is extra. */
+  /**
+   * Bound on buffered and reserved audio. The segment in flight is extra, and
+   * takes twice its size while its channels are mixed.
+   */
   maxBufferBytes?: number;
   maxDurationMs?: number;
   middleware?: AudioMiddlewareStack;
@@ -197,18 +201,21 @@ export class AudioRecorder {
       encoding: "pcm",
       attributes: PCM_ATTRIBUTES,
     };
-    this.job = this.process(cut.data, meta).finally(() => {
+    this.job = this.process(cut.read(), meta).finally(() => {
       this.job = undefined;
       this.pump();
     });
   }
 
-  private async process(segment: Uint8Array, meta: AudioSegmentMeta) {
+  private async process(
+    mixing: Generator<undefined, Uint8Array>,
+    meta: AudioSegmentMeta,
+  ) {
     let result: AudioResult;
     try {
       result = await runMiddleware(
         this.options.middleware ?? [],
-        segment,
+        await inTurns(mixing),
         meta,
       );
     } catch (error) {
