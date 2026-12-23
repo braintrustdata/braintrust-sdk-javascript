@@ -133,6 +133,8 @@ export class PcmBuffer {
       1,
       Math.floor(options.maxBytes / (this.channels * 2)),
     );
+    // Nothing can be cut or skipped yet, so don't scan the buffer on every frame.
+    if (!options.partial && end < this.start + frames) return;
     const first = this.chunks.reduce((min, c) => Math.min(min, c.start), end);
     // Skip empty chunks without allocating silence or emitting attachments.
     this.start += Math.floor((first - this.start) / frames) * frames;
