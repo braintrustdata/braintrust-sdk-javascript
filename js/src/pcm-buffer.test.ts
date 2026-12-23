@@ -5,7 +5,10 @@ const MAX = Number.MAX_SAFE_INTEGER;
 // Without a chunk-sized limit, a partial flush consumes everything through the cut.
 const all = { maxBytes: MAX, partial: true };
 function bytes(result: ReturnType<PcmBuffer["flush"]>) {
-  return Buffer.from(result!.data);
+  const mixing = result!.read();
+  let mix = mixing.next();
+  while (!mix.done) mix = mixing.next();
+  return Buffer.from(mix.value);
 }
 const samples = (data: Buffer) =>
   Array.from({ length: data.length / 2 }, (_, i) => data.readInt16LE(i * 2));
@@ -86,6 +89,16 @@ test("bounds storage and output allocation without consuming data on failure", (
   expect(() => audio.flush(all)).toThrow("capture_byte_limit");
   expect(audio.flush({ ...all, endOffsetMs: 1000000 })).toBeUndefined();
   expect(samples(bytes(audio.flush(all)))).toEqual([7]);
+});
+
+test("a cut allocates its output only when it is mixed", () => {
+  const audio = new PcmBuffer({ sampleRate: 1000, channels: 1 });
+  const MiB = 1024 * 1024;
+  audio.write(new Int16Array(4 * MiB), mono(1000));
+  const before = process.memoryUsage().arrayBuffers;
+  const cut = audio.flush(all);
+  expect(process.memoryUsage().arrayBuffers - before).toBeLessThan(MiB);
+  expect(bytes(cut)).toHaveLength(8 * MiB);
 });
 
 test("rejects invalid formats, incomplete frames, cuts and byte limits", () => {

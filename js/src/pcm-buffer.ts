@@ -1,5 +1,8 @@
 const MAX_CHUNKS = 100_000;
 
+/** Samples mixed per step of a cut: a second of two channels at 24 kHz. */
+const SAMPLES_PER_STEP = 48_000;
+
 type Chunk = { samples: Int16Array; start: number; channel: number };
 
 /**
@@ -114,7 +117,8 @@ export class PcmBuffer {
     partial?: boolean;
   }):
     | {
-        data: Uint8Array;
+        /** Mixes the interleaved bytes, one short step at a time. Read once. */
+        read(): Generator<undefined, Uint8Array>;
         startOffsetMs: number;
         endOffsetMs: number;
         /** Output channels that received samples. */
@@ -150,17 +154,6 @@ export class PcmBuffer {
     }
     const size = (end - start) * this.channels * 2;
     if (size > this.maxBufferBytes) throw new Error("capture_byte_limit");
-    const bytes = new Uint8Array(size);
-    const view = new DataView(bytes.buffer);
-    for (const chunk of included) {
-      const count = Math.min(end - chunk.start, chunk.samples.length);
-      for (let i = 0; i < count; i++)
-        view.setInt16(
-          ((chunk.start - start + i) * this.channels + chunk.channel) * 2,
-          chunk.samples[i],
-          true,
-        );
-    }
     const channels = [...new Set(included.map((c) => c.channel))].sort(
       (a, b) => a - b,
     );
@@ -175,12 +168,42 @@ export class PcmBuffer {
     });
     this.start = end;
     return {
-      data: bytes,
+      read: () => mix(included, start, end, this.channels),
       startOffsetMs: samplesToMs(start, this.sampleRate),
       endOffsetMs: samplesToMs(end, this.sampleRate),
       channels,
     };
   }
+}
+
+/** Interleaves chunks from `start` to `end`, allocating once mixing starts. */
+function* mix(
+  chunks: Chunk[],
+  start: number,
+  end: number,
+  channels: number,
+): Generator<undefined, Uint8Array> {
+  const bytes = new Uint8Array((end - start) * channels * 2);
+  const view = new DataView(bytes.buffer);
+  let mixed = 0;
+  for (const chunk of chunks) {
+    const count = Math.min(end - chunk.start, chunk.samples.length);
+    for (let i = 0; i < count; i++) {
+      if (mixed === SAMPLES_PER_STEP) {
+        yield;
+        mixed = 0;
+      }
+      mixed++;
+      view.setInt16(
+        ((chunk.start - start + i) * channels + chunk.channel) * 2,
+        chunk.samples[i],
+        true,
+      );
+    }
+  }
+  // The cut can be held long after it is mixed, such as while it uploads.
+  chunks.length = 0;
+  return bytes;
 }
 
 export function msToSamples(milliseconds: number, sampleRate = 24000) {

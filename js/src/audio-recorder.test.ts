@@ -1,4 +1,6 @@
-import { expect, test, vi } from "vite-plus/test";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
+import { expect, onTestFinished, test, vi } from "vite-plus/test";
 import type { AudioMiddleware, AudioSegmentMeta } from "./audio-middleware";
 import { AudioRecorder } from "./audio-recorder";
 
@@ -295,4 +297,229 @@ test("concurrent recorders with shared middleware keep their segments separate",
     [0, "tagged-50"],
     [1, "tagged-60"],
   ]);
+});
+
+const realSetImmediate = setImmediate;
+
+/**
+ * Reports each sample written while segments are mixed, with the event loop
+ * turn it was written in. `onTurn` runs once in every turn.
+ */
+function watchMixing(onSample: (turn: number) => void, onTurn = () => {}) {
+  const { setInt16 } = DataView.prototype;
+  let turn = 0;
+  let ticker = setImmediate(function tick() {
+    turn++;
+    onTurn();
+    ticker = setImmediate(tick);
+  });
+  DataView.prototype.setInt16 = function (...args) {
+    onSample(turn);
+    return setInt16.apply(this, args);
+  };
+  onTestFinished(() => {
+    clearImmediate(ticker);
+    DataView.prototype.setInt16 = setInt16;
+  });
+}
+
+/** Two minutes at 1 kHz, a segment long enough to be mixed in several pieces. */
+const LONG = 120_000;
+const long = { segmentBytes: LONG * 4 };
+const stereo = (left: Int16Array, right: Int16Array) =>
+  Array.from(left).flatMap((value, i) => [value, right[i]]);
+
+test.each([
+  { recordings: 1, turnMs: 0 },
+  { recordings: 2, turnMs: 0 },
+  { recordings: 8, turnMs: 0 },
+  { recordings: 8, turnMs: 5 },
+  { recordings: 8, turnMs: 1000 },
+])(
+  "$recordings segments cut together are mixed 4 ms at a time when other work takes $turnMs ms",
+  async ({ recordings, turnMs }) => {
+    // Mixing a second of two 24 kHz channels, one step, takes 1 ms on this clock.
+    const STEP = 48_000;
+    let written = 0;
+    let elsewhere = 0;
+    vi.spyOn(performance, "now").mockImplementation(
+      () => written / STEP + elsewhere,
+    );
+    onTestFinished(() => void vi.restoreAllMocks());
+    const perTurn = new Map<number, number>();
+    const left = ramp(LONG);
+    const right = left.map((v) => -v);
+    const recorders = Array.from({ length: recordings }, () => recorder(long));
+    for (const { r } of recorders) {
+      r.record("a", left, mono(0));
+      r.record("b", right, mono(0));
+    }
+    watchMixing(
+      (turn) => {
+        written++;
+        perTurn.set(turn, (perTurn.get(turn) ?? 0) + 1);
+      },
+      () => (elsewhere += turnMs),
+    );
+    for (const { r } of recorders) r.advance(LONG);
+    await Promise.all(recorders.map(({ r }) => r.finish()));
+    expect(written).toBe(LONG * 2 * recordings);
+    expect(Math.max(...perTurn.values())).toBe(STEP * 4);
+    const expected = Buffer.from(Int16Array.from(stereo(left, right)).buffer);
+    for (const { flushed } of recorders)
+      expect(expected.equals(flushed[0].segment)).toBe(true);
+  },
+);
+
+/** Records a short call. False if it never finishes, however long it is given. */
+async function finishes(Recorder = AudioRecorder) {
+  const flushed: Uint8Array[] = [];
+  const r = new Recorder({
+    sampleRate: 1000,
+    sources: ["a"],
+    segmentBytes: 20,
+    onFlush: (segment) => void flushed.push(segment),
+    onError: (_meta, _reason, error) => {
+      throw error;
+    },
+  });
+  r.record("a", ramp(5), mono(0));
+  let done = false;
+  const finishing = r.finish().then(() => (done = true));
+  for (let turn = 0; turn < 100 && !done; turn++)
+    await new Promise((resolve) => realSetImmediate(resolve));
+  if (done) expect(flushed.map(samples)).toEqual([[1, 2, 3, 4, 5]]);
+  return { done, finishing };
+}
+
+test("recordings finish while timers are faked, and after they are restored", async () => {
+  onTestFinished(() => void vi.useRealTimers());
+  vi.useFakeTimers();
+  expect((await finishes()).done).toBe(true);
+  vi.useRealTimers();
+  expect((await finishes()).done).toBe(true);
+});
+
+test("recordings recover once timers faked before the SDK loaded are restored", async () => {
+  onTestFinished(() => {
+    vi.useRealTimers();
+    vi.resetModules();
+  });
+  vi.useFakeTimers();
+  vi.resetModules();
+  const sdk = await import("./audio-recorder");
+  const stuck = await finishes(sdk.AudioRecorder);
+  vi.useRealTimers();
+  expect((await finishes(sdk.AudioRecorder)).done).toBe(true);
+  // The recording that was waiting finishes with it.
+  await stuck.finishing;
+});
+
+test("recordings finish on platforms without setImmediate", async () => {
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+  vi.stubGlobal("setImmediate", undefined);
+  vi.resetModules();
+  const sdk = await import("./audio-recorder");
+  const [first, second] = [
+    await finishes(sdk.AudioRecorder),
+    await finishes(sdk.AudioRecorder),
+  ];
+  await Promise.all([first.finishing, second.finishing]);
+});
+
+test("audio recorded while a segment is mixed is kept once and in order, up to the byte limit", async () => {
+  const { r, flushed, errors } = recorder({
+    ...long,
+    maxBufferBytes: LONG * 4,
+  });
+  const [left, right] = [ramp(LONG), ramp(LONG, 7)];
+  r.record("a", left, mono(0));
+  r.record("b", right, mono(0));
+  let more: { left: Int16Array; right: Int16Array } | undefined;
+  let mixed = 0;
+  watchMixing(() => {
+    // Halfway through mixing, as another turn's audio would arrive.
+    if (++mixed !== LONG || more) return;
+    more = { left: ramp(LONG, 3), right: ramp(LONG, 5) };
+    // The segment being mixed no longer counts, so a whole budget is free.
+    expect(r.record("a", more.left, mono(LONG))).toBe(true);
+    expect(r.record("b", more.right, mono(LONG))).toBe(true);
+    expect(r.record("a", ramp(1), mono(2 * LONG))).toBe(false);
+    expect(r.reason).toBe("capture_byte_limit");
+    r.advance(2 * LONG);
+    void r.finish();
+  });
+  r.advance(LONG);
+  await vi.waitFor(() => expect(r.closed).toBe(true));
+  await r.finish();
+  expect(errors).toEqual([]);
+  expect(
+    flushed.map(({ meta }) => [
+      meta.index,
+      meta.startOffsetMs,
+      meta.durationMs,
+    ]),
+  ).toEqual([
+    [0, 0, LONG],
+    [1, LONG, LONG],
+  ]);
+  for (const [i, audio] of [{ left, right }, more!].entries())
+    expect(
+      Buffer.from(
+        Int16Array.from(stereo(audio.left, audio.right)).buffer,
+      ).equals(flushed[i].segment),
+    ).toBe(true);
+});
+
+test("a segment that fails while it is mixed is omitted without affecting other recordings", async () => {
+  const [failing, healthy] = [recorder(long), recorder(long)];
+  for (const { r } of [failing, healthy]) r.record("a", ramp(LONG), mono(0));
+  failing.r.record("b", ramp(5), mono(LONG));
+  let mixed = 0;
+  watchMixing(() => {
+    // The first recording takes the first turn.
+    if (++mixed === 10) throw new Error("boom");
+  });
+  failing.r.advance(LONG);
+  healthy.r.advance(LONG);
+  await Promise.all([failing.r.finish(), healthy.r.finish()]);
+  expect(failing.errors).toMatchObject([
+    { meta: { index: 0 }, reason: "recording_transform_failed" },
+  ]);
+  expect(failing.r.reason).toBe("recording_transform_failed");
+  // Audio accepted before the failure still drains.
+  expect(failing.flushed.map(({ meta }) => meta.index)).toEqual([1]);
+  expect(healthy.errors).toEqual([]);
+  expect(healthy.flushed.map(({ meta }) => meta.durationMs)).toEqual([LONG]);
+});
+
+test("a mixed segment does not keep its source audio while it is encoded", async () => {
+  setFlagsFromString("--expose-gc");
+  const gc: () => void = runInNewContext("gc");
+  const held = () => {
+    gc();
+    gc(); // Buffers freed by the first collection are swept by the second.
+    return process.memoryUsage().arrayBuffers;
+  };
+  let during = 0;
+  const { r } = recorder({
+    ...long,
+    middleware: [
+      async (segment, meta, next) => {
+        await new Promise((resolve) => setImmediate(resolve));
+        during = held();
+        return next(segment, meta);
+      },
+    ],
+  });
+  const before = held();
+  for (let at = 0; at < LONG; at += 1000)
+    for (const source of ["a", "b"]) r.record(source, ramp(1000), mono(at));
+  r.advance(LONG);
+  await r.finish();
+  // Only the mixed bytes remain, not the chunks they came from as well.
+  expect(during - before).toBeLessThan(LONG * 4 * 1.5);
 });
