@@ -520,8 +520,8 @@ export class OpenAIAgentsTraceProcessor {
       output: processInputAttachments(processImagesInOutput(spanData.output)),
       metadata: {
         model,
-        ...(provider ? { provider: aiSDKPricingProvider(provider) } : {}),
         model_config: spanData.model_config,
+        provider: aiSDKPricingProvider(provider),
       },
       metrics: {
         ...this.extractTimingMetrics(span),
