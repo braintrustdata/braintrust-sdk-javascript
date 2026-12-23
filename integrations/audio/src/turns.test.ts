@@ -83,10 +83,11 @@ beforeEach(async () => {
   await encode(); // Load the codec first.
   log = [];
   turn = 0;
-  ticker = setImmediate(function tick() {
+  // Never a fake one: clearing it for real would break `setImmediate` on Node 22.
+  ticker = realSetImmediate(function tick() {
     turn++;
     onTurn();
-    ticker = setImmediate(tick);
+    ticker = realSetImmediate(tick);
   });
 });
 afterEach(() => {
