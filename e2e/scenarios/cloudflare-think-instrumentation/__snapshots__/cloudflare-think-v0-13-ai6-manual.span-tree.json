@@ -315,7 +315,7 @@
               "unified": "tool-calls"
             },
             "model": "gpt-5-nano",
-            "provider": "openai.chat"
+            "provider": "openai"
           },
           "metrics": {
             "completion_reasoning_tokens": 256,
@@ -678,7 +678,7 @@
               "unified": "stop"
             },
             "model": "gpt-5-nano",
-            "provider": "openai.chat"
+            "provider": "openai"
           },
           "metrics": {
             "completion_reasoning_tokens": 128,
@@ -716,7 +716,7 @@
           "sdk_language": "typescript"
         },
         "model": "gpt-5-nano",
-        "provider": "openai.chat",
+        "provider": "openai",
         "tools": {
           "bash": {
             "description": "Run a Bash script against the workspace. Use for shell-style workflows that combine multiple file operations. The script runs in a sandboxed virtual filesystem with the workspace mounted at `/` (also the default working directory) — there is no `/workspace` or `/home`; use absolute paths like `/notes.txt`. Changed files are written back to the workspace.",

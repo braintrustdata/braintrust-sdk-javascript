@@ -52,15 +52,16 @@ describe("AI SDK streaming instrumentation", () => {
     const model = {
       specificationVersion: "v3",
       provider: "openai.responses",
-      modelId: "gpt-4.1-mini",
+      modelId: "gpt-6.2-sol",
       async doGenerate(this: unknown, _params: any) {
         expect(this).toBe(model);
         return {
           content: [{ type: "text", text: "hello" }],
           finishReason: "stop",
+          providerMetadata: { openai: { serviceTier: "ultrafast" } },
           usage: {
-            inputTokens: { total: 12, cacheRead: 5, cacheWrite: 0 },
-            outputTokens: { total: 4, reasoning: 1 },
+            inputTokens: { total: 515_000, cacheRead: 500_000, cacheWrite: 0 },
+            outputTokens: { total: 1_700, reasoning: 1 },
           },
         };
       },
@@ -68,21 +69,26 @@ describe("AI SDK streaming instrumentation", () => {
 
     const wrapped = wrapAISDK(model);
     expect(wrapAISDK(wrapped)).toBe(wrapped);
-    await wrapped.doGenerate({ prompt: "Say hello" });
+    await wrapped.doGenerate({
+      prompt: "Say hello",
+      providerOptions: { openai: { serviceTier: "ultrafast" } },
+    });
 
     const spans = (await backgroundLogger.drain()) as any[];
     expect(spans).toHaveLength(1);
     expect(spans[0]).toMatchObject({
       span_attributes: { name: "doGenerate", type: "llm" },
       metadata: {
-        model: "gpt-4.1-mini",
-        provider: "openai.responses",
+        model: "gpt-6.2-sol",
+        provider: "openai",
+        requested_service_tier: "ultrafast",
+        served_service_tier: "ultrafast",
       },
       metrics: {
-        prompt_tokens: 12,
-        completion_tokens: 4,
-        tokens: 16,
-        prompt_cached_tokens: 5,
+        prompt_tokens: 515_000,
+        completion_tokens: 1_700,
+        tokens: 516_700,
+        prompt_cached_tokens: 500_000,
         prompt_cache_creation_tokens: 0,
         completion_reasoning_tokens: 1,
       },
@@ -124,6 +130,7 @@ describe("AI SDK streaming instrumentation", () => {
     expect(spans).toHaveLength(1);
     expect(spans[0]).toMatchObject({
       span_attributes: { name: "doStream", type: "llm" },
+      metadata: { provider: "openai", model: "gpt-4o-mini" },
       output: { text: "hello", finishReason: "stop" },
       metrics: {
         prompt_tokens: 3,

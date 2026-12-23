@@ -1,6 +1,20 @@
 import { isObject } from "../../../util";
 import { serviceTierMetadata } from "../core/service-tier";
 
+// AI SDK language models include the API in their provider name. Only map
+// known names, since custom providers can also contain dots.
+export function aiSDKPricingProvider(provider: string | undefined) {
+  switch (provider) {
+    case "openai.responses":
+    case "openai.chat":
+      return "openai";
+    case "google.generative-ai":
+      return "google";
+    default:
+      return provider;
+  }
+}
+
 // These providers expose serviceTier in their language model options/metadata.
 const PROVIDERS = ["openai", "azure", "anthropic", "google", "bedrock", "groq"];
 

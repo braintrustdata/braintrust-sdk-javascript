@@ -134,7 +134,7 @@ span_tree:
     │           "sdk_language": "typescript"
     │         },
     │         "model": "gpt-5.4-nano-2026-03-17",
-    │         "provider": "openai.chat"
+    │         "provider": "openai"
     │       }
     │       └── doGenerate [llm]
     │           input: {
@@ -225,7 +225,7 @@ span_tree:
     │             },
     │             "finish_reason": "stop",
     │             "model": "gpt-5.4-nano-2026-03-17",
-    │             "provider": "openai.chat"
+    │             "provider": "openai"
     │           }
     │           metrics: {
     │             "completion_tokens": 5,
@@ -380,7 +380,7 @@ span_tree:
     │           "sdk_language": "typescript"
     │         },
     │         "model": "gpt-5.4-nano-2026-03-17",
-    │         "provider": "openai.chat"
+    │         "provider": "openai"
     │       }
     │       └── doGenerate [llm]
     │           input: {
@@ -487,7 +487,7 @@ span_tree:
     │             },
     │             "finish_reason": "stop",
     │             "model": "gpt-5.4-nano-2026-03-17",
-    │             "provider": "openai.chat"
+    │             "provider": "openai"
     │           }
     │           metrics: {
     │             "completion_tokens": 11,
@@ -524,7 +524,7 @@ span_tree:
     │           "sdk_language": "typescript"
     │         },
     │         "model": "gpt-5.4-nano-2026-03-17",
-    │         "provider": "openai.chat"
+    │         "provider": "openai"
     │       }
     │       metrics: {
     │         "time_to_first_token": 0
@@ -565,7 +565,7 @@ span_tree:
     │             },
     │             "finish_reason": "stop",
     │             "model": "gpt-5.4-nano-2026-03-17",
-    │             "provider": "openai.chat"
+    │             "provider": "openai"
     │           }
     │           metrics: {
     │             "completion_tokens": null,
@@ -816,7 +816,7 @@ span_tree:
     │           "sdk_language": "typescript"
     │         },
     │         "model": "gpt-5.4-nano-2026-03-17",
-    │         "provider": "openai.chat",
+    │         "provider": "openai",
     │         "tools": {
     │           "get_weather": {
     │             "description": "Get the weather for a location",
@@ -969,7 +969,7 @@ span_tree:
     │       │     },
     │       │     "finish_reason": "tool-calls",
     │       │     "model": "gpt-5.4-nano-2026-03-17",
-    │       │     "provider": "openai.chat"
+    │       │     "provider": "openai"
     │       │   }
     │       │   metrics: {
     │       │     "completion_tokens": 19,
@@ -1057,7 +1057,7 @@ span_tree:
     │           "sdk_language": "typescript"
     │         },
     │         "model": "gpt-5.4-nano-2026-03-17",
-    │         "provider": "openai.chat"
+    │         "provider": "openai"
     │       }
     │       └── doGenerate [llm]
     │           input: {
@@ -1161,7 +1161,7 @@ span_tree:
     │             },
     │             "finish_reason": "stop",
     │             "model": "gpt-5.4-nano-2026-03-17",
-    │             "provider": "openai.chat"
+    │             "provider": "openai"
     │           }
     │           metrics: {
     │             "completion_tokens": 11,
@@ -1212,7 +1212,7 @@ span_tree:
                 "sdk_language": "typescript"
               },
               "model": "gpt-5.4-nano-2026-03-17",
-              "provider": "openai.chat"
+              "provider": "openai"
             }
             metrics: {
               "time_to_first_token": 0
@@ -1266,7 +1266,7 @@ span_tree:
                   },
                   "finish_reason": "stop",
                   "model": "gpt-5.4-nano-2026-03-17",
-                  "provider": "openai.chat"
+                  "provider": "openai"
                 }
                 metrics: {
                   "completion_tokens": null,

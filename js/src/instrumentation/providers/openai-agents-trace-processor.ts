@@ -1,4 +1,5 @@
 import { serviceTierMetadata } from "../core/service-tier";
+import { aiSDKPricingProvider } from "./ai-sdk-service-tier";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { SpanTypeAttribute, isObject } from "../../../util/index";
 import {
@@ -463,6 +464,7 @@ export class OpenAIAgentsTraceProcessor {
       output: processInputAttachments(processImagesInOutput(output)),
       metadata: isObject(response)
         ? {
+            provider: "openai",
             ...this.omitKeys(response, ["output", "usage"]),
             ...serviceTierMetadata({ served: response.service_tier }),
           }
@@ -505,11 +507,20 @@ export class OpenAIAgentsTraceProcessor {
     spanData: OpenAIAgentsGenerationSpanData,
     span: OpenAIAgentsSpan,
   ): Record<string, unknown> {
+    const rawProvider = spanData.model_config?.provider;
+    const provider = typeof rawProvider === "string" ? rawProvider : undefined;
+    // The Agents AI SDK adapter logs `provider:modelId`. Model IDs can
+    // themselves contain colons, so only remove the matching provider.
+    const model =
+      provider && spanData.model?.startsWith(`${provider}:`)
+        ? spanData.model.slice(provider.length + 1)
+        : spanData.model;
     return {
       input: processInputAttachments(spanData.input),
       output: processInputAttachments(processImagesInOutput(spanData.output)),
       metadata: {
-        model: spanData.model,
+        model,
+        ...(provider ? { provider: aiSDKPricingProvider(provider) } : {}),
         model_config: spanData.model_config,
       },
       metrics: {
