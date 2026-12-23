@@ -1,5 +1,6 @@
 import type { AudioMiddleware } from "./types";
 import type { EncodedPacket, EncodedPackets } from "./packets";
+import { inTurns } from "./turns";
 
 export interface OpusOptions {
   /** Target bitrate in bits per second, from 500 to 512000. Defaults to 64000. */
@@ -12,16 +13,15 @@ export interface OpusOptions {
 
 const OPUS_RATE = 48000;
 const APPLICATIONS = ["audio", "voip", "lowdelay"] as const;
-/** Frames (20 ms each) encoded between yields to the event loop: 1 s of audio. */
-const FRAMES_PER_YIELD = 50;
 
 type Codec = typeof import("@audio/encode-opus/core");
 let codec: Promise<Codec> | undefined;
 
 /**
  * Encodes raw PCM segments into Opus packets for a container such as `ogg()`.
- * Accepts 1 or 2 channels of interleaved s16le PCM at 24 or 48 kHz. Encoding
- * runs in 20 ms frames and yields to the event loop after each second of audio.
+ * Accepts 1 or 2 channels of interleaved s16le PCM at 24 or 48 kHz. Encodes
+ * 100 ms of audio per step, in turns with all other recordings, so that
+ * segments finishing together do not add up to a long block.
  * Throws if an option is invalid.
  */
 export function opus(
@@ -74,25 +74,25 @@ export function opus(
         bytes.byteOffset,
         bytes.byteLength / 2,
       );
-      for (const block of resampledBlocks(
-        pcm,
-        meta.sampleRate,
-        channels,
-        resampler,
-      )) {
-        total += block.length / channels;
-        for (const sample of block) {
-          frame[filled++] = sample;
-          if (filled === frame.length) {
-            encode();
-            if (packets.length % FRAMES_PER_YIELD === 0)
-              await yieldToEventLoop();
+      const encodeAll = function* () {
+        for (const block of resampledBlocks(
+          pcm,
+          meta.sampleRate,
+          channels,
+          resampler,
+        )) {
+          total += block.length / channels;
+          for (const sample of block) {
+            frame[filled++] = sample;
+            if (filled === frame.length) encode();
           }
+          yield;
         }
-      }
-      // Push the encoder delay out with silence, then trim it when decoding.
-      while (packets.length * FRAME < total + delay) encode();
-      padding = packets.length * FRAME - total - delay;
+        // Push the encoder delay out with silence, then trim it when decoding.
+        while (packets.length * FRAME < total + delay) encode();
+        return packets.length * FRAME - total - delay;
+      };
+      padding = await inTurns(encodeAll());
     } finally {
       encoder.free();
     }
@@ -146,9 +146,6 @@ export function warmOpus(): Promise<void> {
     .then(({ createOpusEncoder }) => createOpusEncoder())
     .then((encoder) => encoder.free());
 }
-
-const yieldToEventLoop = () =>
-  new Promise<void>((resolve) => setImmediate(resolve));
 
 /** Resample exact-length 100 ms PCM planes, carrying filter state to the tail. */
 function* resampledBlocks(
