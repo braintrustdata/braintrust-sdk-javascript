@@ -517,6 +517,36 @@ it("speech encoding waits for export and never delays or changes the application
   }
 });
 
+it("captures only supported Chat Completions request metadata", () => {
+  const messages = [{ role: "user", content: "Hello" }];
+  const streamOptions = { include_usage: true };
+  expect(
+    extractOpenAIChatInput({
+      messages,
+      model: "gpt-4o-mini",
+      max_completion_tokens: 16,
+      temperature: 0,
+      stream: true,
+      stream_options: streamOptions,
+      service_tier: "flex",
+      application_state: { source: "test" },
+      metadata: { label: "test" },
+    }),
+  ).toEqual({
+    input: messages,
+    metadata: {
+      provider: "openai",
+      model: "gpt-4o-mini",
+      max_completion_tokens: 16,
+      temperature: 0,
+      stream: true,
+      stream_options: streamOptions,
+      service_tier: "flex",
+      requested_service_tier: "flex",
+    },
+  });
+});
+
 it("OpenAI audio opt-out also omits chat audio without removing images or transcripts", async () => {
   vi.spyOn(registry, "integrationConfig").mockReturnValue({ audio: false });
   const params = {

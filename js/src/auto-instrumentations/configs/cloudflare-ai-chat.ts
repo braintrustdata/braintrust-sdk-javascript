@@ -11,7 +11,7 @@ export const cloudflareAIChatConfigs: InstrumentationConfig[] = [
     channelName: cloudflareAIChatChannels.forTurns.channelName,
     module: {
       name: "@cloudflare/ai-chat",
-      versionRange: ">=0.12.4 <0.13.0",
+      versionRange: ">=0.12.4 <0.14.0",
       filePath: "dist/index.js",
     },
     functionQuery: { className: "AIChatAgent", methodName: "_forTurns" },

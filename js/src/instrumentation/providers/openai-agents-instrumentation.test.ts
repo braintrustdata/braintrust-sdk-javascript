@@ -169,6 +169,22 @@ describe("registerOpenAIAgentsInstrumentation", () => {
       reasoningTokens: undefined,
     },
     {
+      spanName: "Generation",
+      spanData: {
+        type: "generation",
+        model: "gemini-4-argon",
+        model_config: { provider: "google.generative-ai", temperature: 0.5 },
+        usage: { input_tokens: 1230, output_tokens: 219 },
+      },
+      metadata: {
+        model: "gemini-4-argon",
+        model_config: { provider: "google.generative-ai", temperature: 0.5 },
+        provider: "google",
+      },
+      metrics: { prompt_tokens: 1230, completion_tokens: 219 },
+      reasoningTokens: undefined,
+    },
+    {
       spanName: "Response",
       spanData: {
         type: "response",
@@ -196,10 +212,11 @@ describe("registerOpenAIAgentsInstrumentation", () => {
     spanName: string;
     spanData: OpenAIAgentsSpanData;
     metrics: Record<string, number>;
+    metadata?: Record<string, unknown>;
     reasoningTokens: number | undefined;
   }[])(
     "records $spanName spans from OpenAI Agents trace processor lifecycle events",
-    async ({ spanName, spanData, metrics, reasoningTokens }) => {
+    async ({ spanName, spanData, metadata, metrics, reasoningTokens }) => {
       const trace: OpenAIAgentsTrace = {
         type: "trace",
         traceId: "trace-openai-agents-auto",
@@ -260,6 +277,9 @@ describe("registerOpenAIAgentsInstrumentation", () => {
         expect(instrumentedSpan?.context?.span_origin).toMatchObject({
           instrumentation: { name: "openai-agents" },
         });
+      }
+      if (metadata) {
+        expect(modelSpan?.metadata).toMatchObject(metadata);
       }
       expect(modelSpan?.metrics).toMatchObject(metrics);
       expect(modelSpan?.metrics?.completion_reasoning_tokens).toBe(

@@ -106,6 +106,14 @@
       {
         "variantKey": "cloudflare-agents-v0-36-latest",
         "label": "v0.36 latest"
+      },
+      {
+        "variantKey": "cloudflare-agents-v0-37",
+        "label": "v0.37 pinned"
+      },
+      {
+        "variantKey": "cloudflare-agents-v0-37-latest",
+        "label": "v0.37 latest"
       }
     ]
   },
@@ -237,6 +245,14 @@
       {
         "variantKey": "cloudflare-ai-chat-v0-12-latest",
         "label": "v0.12 latest"
+      },
+      {
+        "variantKey": "cloudflare-ai-chat-v0-13",
+        "label": "v0.13 pinned"
+      },
+      {
+        "variantKey": "cloudflare-ai-chat-v0-13-latest",
+        "label": "v0.13 latest"
       }
     ]
   },

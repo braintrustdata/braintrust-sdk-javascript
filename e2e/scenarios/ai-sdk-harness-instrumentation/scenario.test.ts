@@ -27,21 +27,41 @@ function numericMetric(
   return value as number;
 }
 
-// All versions use the same Codex adapter, so v2 can replay the v1 latest recordings.
-const scenarios = await Promise.all(
-  [
-    "ai-sdk-harness-v1",
-    "ai-sdk-harness-v1-latest",
-    "ai-sdk-harness-v2",
-    "ai-sdk-harness-v2-latest",
-  ].map(async (dependencyName) => ({
+// Both major versions use the same Codex CLI and request sequence.
+const sharedScenarios = [
+  "ai-sdk-harness-v1-latest",
+  "ai-sdk-harness-v2",
+  "ai-sdk-harness-v2-latest",
+];
+
+const turnScenarios = await Promise.all(
+  ["ai-sdk-harness-v1", ...sharedScenarios].map(async (dependencyName) => ({
     dependencyName,
     variantKey: dependencyName,
-    cassetteKey: dependencyName.startsWith("ai-sdk-harness-v2")
-      ? "ai-sdk-harness-v1-latest"
-      : dependencyName,
+    cassetteKey:
+      dependencyName === "ai-sdk-harness-v1"
+        ? dependencyName
+        : "ai-sdk-harness-v1-latest",
     version: await readInstalledPackageVersion(scenarioDir, dependencyName),
   })),
+);
+
+// HarnessAgent.experimental_steer was added in @ai-sdk/harness 1.0.78.
+const steerScenarios = await Promise.all(
+  ["ai-sdk-harness-v1-steer", ...sharedScenarios].map(
+    async (dependencyName) => ({
+      dependencyName,
+      variantKey:
+        dependencyName === "ai-sdk-harness-v1-steer"
+          ? dependencyName
+          : `${dependencyName}-steer`,
+      cassetteKey:
+        dependencyName === "ai-sdk-harness-v1-steer"
+          ? dependencyName
+          : "ai-sdk-harness-v1-latest-steer",
+      version: await readInstalledPackageVersion(scenarioDir, dependencyName),
+    }),
+  ),
 );
 
 type HarnessScenarioHarness = Parameters<
@@ -51,7 +71,7 @@ type HarnessScenarioHarness = Parameters<
 async function runHarnessScenario(
   harness: HarnessScenarioHarness,
   mode: "wrapped" | "auto-hook",
-  scenario: (typeof scenarios)[number],
+  scenario: (typeof turnScenarios)[number],
   extraEnv: Record<string, string> = {},
 ) {
   const runContext = {
@@ -96,26 +116,6 @@ const omittedKeys = [
   "text",
   "toolCalls",
   "toolResults",
-];
-
-// HarnessAgent.experimental_steer was added in @ai-sdk/harness 1.0.78.
-const steerScenarios = [
-  {
-    dependencyName: "ai-sdk-harness-v1-steer",
-    variantKey: "ai-sdk-harness-v1-steer",
-    cassetteKey: "ai-sdk-harness-v1-steer",
-    version: await readInstalledPackageVersion(
-      scenarioDir,
-      "ai-sdk-harness-v1-steer",
-    ),
-  },
-  ...scenarios
-    .filter(({ dependencyName }) => dependencyName !== "ai-sdk-harness-v1")
-    .map((scenario) => ({
-      ...scenario,
-      variantKey: `${scenario.variantKey}-steer`,
-      cassetteKey: `${scenario.cassetteKey}-steer`,
-    })),
 ];
 
 describe("HarnessAgent instrumentation variants", () => {
@@ -222,7 +222,7 @@ describe("HarnessAgent instrumentation variants", () => {
     },
   );
 
-  for (const scenario of scenarios) {
+  for (const scenario of turnScenarios) {
     describe(
       `@ai-sdk/harness ${scenario.version}`,
       { concurrent: false },

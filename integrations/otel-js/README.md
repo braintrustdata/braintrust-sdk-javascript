@@ -21,7 +21,11 @@ const sdk = new NodeSDK({
 sdk.start();
 ```
 
-`braintrustOtlpConfig()` returns `{ url, headers }` synchronously.
+Pass the result of `braintrustOtlpConfig()` directly to your OTLP/HTTP exporter.
+The configuration identifies the installed SDK with
+`x-bt-user-agent: braintrust-sdk-javascript/<sdk-version>`. The exporter
+controls the standard HTTP `User-Agent`. For cross-origin browser exports,
+the receiver must allow `x-bt-user-agent` in `Access-Control-Allow-Headers`.
 It does not create an exporter, contact Braintrust, register a provider, or create a project.
 The exporter determines the wire encoding and content type.
 Use exporter and SDK versions that are compatible with each other.

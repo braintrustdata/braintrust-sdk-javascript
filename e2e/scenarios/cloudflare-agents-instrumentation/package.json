@@ -28,6 +28,10 @@
         "agents-v0-36-latest": {
           "package": "agents",
           "range": ">=0.36.0 <0.37.0"
+        },
+        "agents-v0-37-latest": {
+          "package": "agents",
+          "range": ">=0.37.0 <0.38.0"
         }
       }
     }
@@ -47,6 +51,8 @@
     "agents-v0-35-latest": "npm:agents@0.35.0",
     "agents-v0-36": "npm:agents@0.36.0",
     "agents-v0-36-latest": "npm:agents@0.36.0",
+    "agents-v0-37": "npm:agents@0.37.0",
+    "agents-v0-37-latest": "npm:agents@0.37.1",
     "ai": "6.0.82",
     "dc-browser": "1.0.4",
     "react": "19.2.3",
