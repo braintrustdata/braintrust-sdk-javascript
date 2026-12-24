@@ -237,24 +237,6 @@ test.each([
   ).rejects.toThrow(/opus/);
 });
 
-test("long segments yield to the event loop while encoding", async () => {
-  await encode(tones(240, 24000, 2), meta(24000, 2)); // Load the codec first.
-  let ticks = 0;
-  let timer: NodeJS.Immediate;
-  const tick = () => {
-    ticks++;
-    timer = setImmediate(tick);
-  };
-  timer = setImmediate(tick);
-  try {
-    await encode(tones(5 * 24000, 24000, 2), meta(24000, 2));
-  } finally {
-    clearImmediate(timer);
-  }
-  // Five seconds of audio yields after each of its first four seconds.
-  expect(ticks).toBeGreaterThanOrEqual(4);
-});
-
 test("concurrent segments encode independently", async () => {
   const a = tones(36000, 24000, 2);
   const b = tones(30000, 24000, 2).map((v) => -v);

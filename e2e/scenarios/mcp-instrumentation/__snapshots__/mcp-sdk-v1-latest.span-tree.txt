@@ -40,7 +40,8 @@ span_tree:
 │   │   │     "mcp.session.id": "<uuid:1>",
 │   │   │     "network.protocol.name": "http",
 │   │   │     "scenario": "mcp-instrumentation",
-│   │   │     "testRunId": "<run:1>"
+│   │   │     "testRunId": "<run:1>",
+│   │   │     "user_agent.original": "BraintrustMCPTest/1.0"
 │   │   │   }
 │   │   │   metrics: {
 │   │   │     "end": 0,
@@ -65,7 +66,8 @@ span_tree:
 │   │   │     "mcp.session.id": "<uuid:1>",
 │   │   │     "network.protocol.name": "http",
 │   │   │     "scenario": "mcp-instrumentation",
-│   │   │     "testRunId": "<run:1>"
+│   │   │     "testRunId": "<run:1>",
+│   │   │     "user_agent.original": "BraintrustMCPTest/1.0"
 │   │   │   }
 │   │   │   metrics: {
 │   │   │     "end": 0,
@@ -106,7 +108,8 @@ span_tree:
 │   │   │     "mcp.session.id": "<uuid:1>",
 │   │   │     "network.protocol.name": "http",
 │   │   │     "scenario": "mcp-instrumentation",
-│   │   │     "testRunId": "<run:1>"
+│   │   │     "testRunId": "<run:1>",
+│   │   │     "user_agent.original": "BraintrustMCPTest/1.0"
 │   │   │   }
 │   │   │   metrics: {
 │   │   │     "end": 0,
@@ -161,7 +164,8 @@ span_tree:
 │   │   │     "mcp.session.id": "<uuid:1>",
 │   │   │     "network.protocol.name": "http",
 │   │   │     "scenario": "mcp-instrumentation",
-│   │   │     "testRunId": "<run:1>"
+│   │   │     "testRunId": "<run:1>",
+│   │   │     "user_agent.original": "BraintrustMCPTest/1.0"
 │   │   │   }
 │   │   │   metrics: {
 │   │   │     "end": 0,
@@ -210,7 +214,8 @@ span_tree:
 │   │   │     "mcp.session.id": "<uuid:1>",
 │   │   │     "network.protocol.name": "http",
 │   │   │     "scenario": "mcp-instrumentation",
-│   │   │     "testRunId": "<run:1>"
+│   │   │     "testRunId": "<run:1>",
+│   │   │     "user_agent.original": "BraintrustMCPTest/1.0"
 │   │   │   }
 │   │   │   metrics: {
 │   │   │     "end": 0,
@@ -248,7 +253,8 @@ span_tree:
 │   │         "mcp.session.id": "<uuid:1>",
 │   │         "network.protocol.name": "http",
 │   │         "scenario": "mcp-instrumentation",
-│   │         "testRunId": "<run:1>"
+│   │         "testRunId": "<run:1>",
+│   │         "user_agent.original": "BraintrustMCPTest/1.0"
 │   │       }
 │   │       metrics: {
 │   │         "end": 0,
