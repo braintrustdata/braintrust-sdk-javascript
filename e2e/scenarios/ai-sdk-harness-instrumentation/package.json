@@ -8,6 +8,10 @@
         "ai-sdk-harness-v1-latest": {
           "package": "@ai-sdk/harness",
           "range": "1"
+        },
+        "ai-sdk-harness-v2-latest": {
+          "package": "@ai-sdk/harness",
+          "range": "2"
         }
       }
     }
@@ -16,7 +20,9 @@
     "ai-sdk-harness-codex-v1": "npm:@ai-sdk/harness-codex@1.0.0",
     "ai-sdk-harness-v1": "npm:@ai-sdk/harness@1.0.0",
     "ai-sdk-harness-v1-latest": "npm:@ai-sdk/harness@1.0.203",
-    "ai-sdk-harness-v1-steer": "npm:@ai-sdk/harness@1.0.78"
+    "ai-sdk-harness-v1-steer": "npm:@ai-sdk/harness@1.0.78",
+    "ai-sdk-harness-v2": "npm:@ai-sdk/harness@2.0.0",
+    "ai-sdk-harness-v2-latest": "npm:@ai-sdk/harness@2.0.6"
   },
   "pnpm": {
     "overrides": {
