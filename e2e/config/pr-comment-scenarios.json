@@ -237,6 +237,14 @@
       {
         "variantKey": "cloudflare-ai-chat-v0-12-latest",
         "label": "v0.12 latest"
+      },
+      {
+        "variantKey": "cloudflare-ai-chat-v0-13",
+        "label": "v0.13 pinned"
+      },
+      {
+        "variantKey": "cloudflare-ai-chat-v0-13-latest",
+        "label": "v0.13 latest"
       }
     ]
   },
