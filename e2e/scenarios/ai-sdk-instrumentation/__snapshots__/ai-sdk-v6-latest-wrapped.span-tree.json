@@ -95,7 +95,7 @@
                   "unified": "stop"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses",
+                "provider": "openai",
                 "served_service_tier": "default"
               },
               "metrics": {
@@ -209,7 +209,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -435,7 +435,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             }
           ],
@@ -539,7 +539,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -765,7 +765,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             }
           ],
@@ -976,7 +976,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -1222,7 +1222,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             }
           ],
@@ -1298,7 +1298,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -1346,7 +1346,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               },
               "metrics": {
                 "time_to_first_token": 0
@@ -1436,7 +1436,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -1505,7 +1505,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               },
               "metrics": {
                 "time_to_first_token": 0
@@ -1732,7 +1732,7 @@
                       "unified": "tool-calls"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -1916,7 +1916,7 @@
                       "unified": "tool-calls"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -2137,7 +2137,7 @@
                       "unified": "tool-calls"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -2395,7 +2395,7 @@
                       "unified": "tool-calls"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -3470,7 +3470,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses",
+                "provider": "openai",
                 "tools": {
                   "get_weather": {
                     "description": "Get the weather for a location",
@@ -3615,7 +3615,7 @@
                       "unified": "tool-calls"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -3784,7 +3784,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -4216,7 +4216,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses",
+                "provider": "openai",
                 "tools": {
                   "lookup_signups": {
                     "description": "Look up today's signups",
@@ -4336,7 +4336,7 @@
                       "unified": "tool-calls"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -4478,7 +4478,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -4542,7 +4542,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses",
+                "provider": "openai",
                 "tools": {
                   "lookup_signups": {
                     "description": "Look up today's signups",
@@ -4665,7 +4665,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -4896,7 +4896,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             },
             {
@@ -4996,7 +4996,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -5227,7 +5227,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             }
           ],
@@ -5988,7 +5988,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -6436,7 +6436,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             }
           ],
@@ -6556,7 +6556,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -6664,7 +6664,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             }
           ],
@@ -6756,7 +6756,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -6819,7 +6819,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               },
               "metrics": {
                 "time_to_first_token": 0
@@ -6919,7 +6919,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -7138,7 +7138,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             }
           ],
@@ -7213,7 +7213,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -7266,7 +7266,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               },
               "metrics": {
                 "time_to_first_token": 0
@@ -7465,7 +7465,7 @@
                       "unified": "tool-calls"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -7739,7 +7739,7 @@
                       "unified": "tool-calls"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -8037,7 +8037,7 @@
                       "unified": "stop"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -8912,7 +8912,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses",
+                "provider": "openai",
                 "tools": {
                   "apply_discount": {
                     "description": "Apply a discount code to a total",

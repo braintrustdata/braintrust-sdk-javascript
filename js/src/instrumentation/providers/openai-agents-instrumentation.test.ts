@@ -185,6 +185,40 @@ describe("registerOpenAIAgentsInstrumentation", () => {
       reasoningTokens: undefined,
     },
     {
+      spanName: "Generation",
+      spanData: {
+        type: "generation",
+        model: "google.generative-ai:gemini-4-argon",
+        model_config: {
+          provider: "google.generative-ai",
+          model_impl: "ai-sdk",
+        },
+        usage: { input_tokens: 1230, output_tokens: 219 },
+      },
+      metadata: {
+        model: "gemini-4-argon",
+        provider: "google",
+        model_config: {
+          provider: "google.generative-ai",
+          model_impl: "ai-sdk",
+        },
+      },
+      metrics: { prompt_tokens: 1230, completion_tokens: 219 },
+      reasoningTokens: undefined,
+    },
+    {
+      spanName: "Generation",
+      spanData: {
+        type: "generation",
+        model: "ft:gpt-4o:org:custom:id",
+        model_config: { provider: "openai.chat" },
+        usage: { input_tokens: 10, output_tokens: 2 },
+      },
+      metadata: { model: "ft:gpt-4o:org:custom:id", provider: "openai" },
+      metrics: { prompt_tokens: 10, completion_tokens: 2 },
+      reasoningTokens: undefined,
+    },
+    {
       spanName: "Response",
       spanData: {
         type: "response",
@@ -379,7 +413,10 @@ describe("registerOpenAIAgentsInstrumentation", () => {
       const agentsResponse = llmSpans.find(
         (row) => row.span_attributes.name === "Response",
       );
-      expect(agentsResponse?.metadata).toMatchObject({ id: "resp_shared" });
+      expect(agentsResponse?.metadata).toMatchObject({
+        id: "resp_shared",
+        provider: "openai",
+      });
       expect(agentsResponse?.metrics?.prompt_tokens).toBe(
         traceClient ? undefined : 10,
       );

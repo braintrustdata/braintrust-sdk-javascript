@@ -26,7 +26,7 @@ span_tree:
       },
       "functionId": "TestThink",
       "model": "gpt-5-nano",
-      "provider": "openai.chat"
+      "provider": "openai"
     }
     metrics: {
       "completion_tokens": 490,
@@ -397,7 +397,7 @@ span_tree:
     │     },
     │     "functionId": "TestThink",
     │     "model": "gpt-5-nano",
-    │     "provider": "openai.chat"
+    │     "provider": "openai"
     │   }
     │   metrics: {
     │     "completion_tokens": 344,
@@ -808,7 +808,7 @@ span_tree:
           },
           "functionId": "TestThink",
           "model": "gpt-5-nano",
-          "provider": "openai.chat"
+          "provider": "openai"
         }
         metrics: {
           "completion_tokens": 146,
