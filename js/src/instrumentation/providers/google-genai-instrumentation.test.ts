@@ -304,7 +304,7 @@ describe("registerGoogleGenAIInstrumentation", () => {
       { name: "generate_content", handlerIndex: 0 },
       { name: "generate_content_stream", handlerIndex: 1 },
     ])(
-      "records the Google provider on $name spans",
+      "records the Google provider without HTTP options on $name spans",
       async ({ name, handlerIndex }) => {
         registerGoogleGenAIInstrumentation();
 
@@ -312,7 +312,10 @@ describe("registerGoogleGenAIInstrumentation", () => {
         const event: any = {
           arguments: [
             {
-              config: { temperature: 0 },
+              config: {
+                temperature: 0,
+                httpOptions: { headers: { authorization: "secret" } },
+              },
               contents: "Hello",
               model: "gemini-2.5-flash",
             },
@@ -333,6 +336,9 @@ describe("registerGoogleGenAIInstrumentation", () => {
           }
         }
 
+        const spanEvent = mockStartSpan.mock.calls.at(-1)?.[0]?.event;
+        expect(spanEvent).not.toHaveProperty("input.config.httpOptions");
+        expect(spanEvent).not.toHaveProperty("metadata.httpOptions");
         expect(mockStartSpan).toHaveBeenLastCalledWith(
           expect.objectContaining({
             name,
