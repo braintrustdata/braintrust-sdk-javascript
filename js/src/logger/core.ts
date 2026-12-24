@@ -142,6 +142,108 @@ export const RESET_CONTEXT_MANAGER_STATE: unique symbol = Symbol.for(
 // 6 MB for the AWS lambda gateway (from our own testing).
 export const DEFAULT_MAX_REQUEST_SIZE: number = 6 * 1024 * 1024;
 
+const INGEST_KEY_TOKEN_PREFIX = "bt-ik-";
+const INGEST_KEY_MAX_REQUEST_SIZE = 5 * 1024 * 1024;
+const INGEST_KEY_INVALID_PAUSE_MS = 60_000;
+// Ingest key loggers never learn their project ID, because the data plane
+// pins rows to the key's project. Rows still need an object ID until the
+// background logger strips it, so they use this placeholder.
+const INGEST_KEY_PROJECT_ID = "ingest-key-project";
+// The data plane rejects the whole batch if a row sets any of these fields,
+// even to null. Keep in sync with `INGEST_KEY_BLOCKED_FIELDS` in the backend.
+const INGEST_KEY_BLOCKED_FIELDS = [
+  "comment",
+  "comments",
+  "_is_standalone_comment",
+  "audit_data",
+  "_self_audit_data",
+  "user_id",
+  AUDIT_SOURCE_FIELD,
+  AUDIT_METADATA_FIELD,
+  "_bt_internal_override_pagination_key",
+  "_bt_internal_override_xact_id",
+  "_async_scoring_state",
+  "_async_scoring_control",
+  "_row_ref",
+];
+const INGEST_KEY_UNSUPPORTED_MESSAGE =
+  "is not supported with ingest keys. Ingest keys can only send logs.";
+const IGNORED_PROJECT_WARNING =
+  "Ignoring projectName and projectId, because ingest keys always log to their own project.";
+
+const ingestKeyWarnings = new Set<string>();
+function warnIngestKeyOnce(message: string): void {
+  if (ingestKeyWarnings.has(message)) {
+    return;
+  }
+  ingestKeyWarnings.add(message);
+  debugLogger.warn(message);
+}
+
+/**
+ * Parse an ingest key, which is the full configuration URL such as
+ * `https://bt-ik-...@api.braintrust.dev/logs3`. Returns undefined for other
+ * credentials.
+ */
+function parseIngestKey(
+  credential: string,
+): { token: string; apiUrl: string } | undefined {
+  const trimmed = credential.trim();
+  if (trimmed.startsWith(INGEST_KEY_TOKEN_PREFIX)) {
+    throw new Error(
+      "Pass the full ingest key URL (https://bt-ik-...@<api-host>/logs3), not only the bt-ik- token.",
+    );
+  }
+  let url: URL;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    return undefined;
+  }
+  const token = decodeURIComponent(url.username);
+  if (!token.startsWith(INGEST_KEY_TOKEN_PREFIX)) {
+    return undefined;
+  }
+  // Browsers reject fetch URLs with credentials, so the token is sent as a
+  // bearer token to the plain API URL instead.
+  url.username = "";
+  url.password = "";
+  url.search = "";
+  url.hash = "";
+  url.pathname = url.pathname.replace(/\/logs3\/?$/, "");
+  return { token, apiUrl: url.toString().replace(/\/$/, "") };
+}
+
+function validateIngestKey(credential: string, source: string): string {
+  if (!parseIngestKey(credential)) {
+    throw new Error(
+      `${source} must be an ingest key URL (https://bt-ik-...@<api-host>/logs3).`,
+    );
+  }
+  return credential;
+}
+
+/**
+ * Resolve the credential when the `apiKey` option is not set: the `ingestKey`
+ * option, `BRAINTRUST_API_KEY` (or `.env.braintrust` in Node), and then
+ * `BRAINTRUST_INGEST_KEY`.
+ */
+async function resolveCredential({
+  ingestKey,
+}: Pick<LoginOptions, "ingestKey">): Promise<string | undefined> {
+  if (ingestKey !== undefined) {
+    return validateIngestKey(ingestKey, "ingestKey");
+  }
+  const envApiKey = await iso.getBraintrustApiKey();
+  if (envApiKey) {
+    return envApiKey;
+  }
+  const envIngestKey = iso.getEnv("BRAINTRUST_INGEST_KEY")?.trim();
+  return envIngestKey
+    ? validateIngestKey(envIngestKey, "BRAINTRUST_INGEST_KEY")
+    : undefined;
+}
+
 // Manual type definition for inline attachments (not in generated_types)
 export const InlineAttachmentReferenceSchema: z.ZodType<{
   type: "inline_attachment";
@@ -758,6 +860,8 @@ export class BraintrustState {
   public apiUrl: string | null = null;
   public proxyUrl: string | null = null;
   public loggedIn: boolean = false;
+  /** @internal True when logged in with an ingest key, which can only send logs. */
+  public usesIngestKey: boolean = false;
   public gitMetadataSettings?: GitMetadataSettings;
   /** @internal Default for instrumentation without a logger-specific policy. */
   public autoCaptureAttachments?: boolean;
@@ -880,6 +984,7 @@ export class BraintrustState {
     this.apiUrl = null;
     this.proxyUrl = null;
     this.loggedIn = false;
+    this.usesIngestKey = false;
     this.gitMetadataSettings = undefined;
 
     this._appConn = null;
@@ -1063,6 +1168,7 @@ export class BraintrustState {
     this.apiUrl = other.apiUrl;
     this.proxyUrl = other.proxyUrl;
     this.loggedIn = other.loggedIn;
+    this.usesIngestKey = other.usesIngestKey;
     this.gitMetadataSettings = other.gitMetadataSettings;
     this.debugLogLevel = other.debugLogLevel;
     this.debugLogLevelConfigured = other.debugLogLevelConfigured;
@@ -1214,7 +1320,7 @@ export class BraintrustState {
       (iso.getEnv("BRAINTRUST_APP_URL") || "https://www.braintrust.dev");
     const orgName = options.orgName ?? iso.getEnv("BRAINTRUST_ORG_NAME");
     const fetch = options.fetch ?? globalThis.fetch;
-    const apiKey = options.apiKey ?? (await iso.getBraintrustApiKey());
+    const apiKey = options.apiKey ?? (await resolveCredential(options));
     if (generation !== this.loginGeneration) {
       throw new Error("Login cancelled by a reset.");
     }
@@ -1313,6 +1419,9 @@ export class BraintrustState {
   }
 
   public appConn(): HTTPConnection {
+    if (this.usesIngestKey) {
+      throw new Error(`This operation ${INGEST_KEY_UNSUPPORTED_MESSAGE}`);
+    }
     if (!this._appConn) {
       if (!this.appUrl) {
         throw new Error("Must initialize appUrl before requesting appConn");
@@ -1327,12 +1436,17 @@ export class BraintrustState {
       if (!this.apiUrl) {
         throw new Error("Must initialize apiUrl before requesting apiConn");
       }
-      this._apiConn = new HTTPConnection(this.apiUrl, this.fetch);
+      this._apiConn = this.usesIngestKey
+        ? new IngestKeyHTTPConnection(this.apiUrl, this.fetch)
+        : new HTTPConnection(this.apiUrl, this.fetch);
     }
     return this._apiConn!;
   }
 
   public proxyConn(): HTTPConnection {
+    if (this.usesIngestKey) {
+      throw new Error(`This operation ${INGEST_KEY_UNSUPPORTED_MESSAGE}`);
+    }
     if (!this.proxyUrl) {
       return this.apiConn();
     }
@@ -1476,6 +1590,7 @@ export class FailedHTTPResponse extends Error {
   public text: string;
   public data: string;
   public readonly cause?: unknown;
+  public headers?: Headers;
 
   constructor(status: number, text: string, data: string, cause?: unknown) {
     super(`${status}: ${text} (${data})`);
@@ -1563,7 +1678,9 @@ async function checkResponse(resp: Response) {
       error,
     );
   }
-  throw new FailedHTTPResponse(resp.status, resp.statusText, data);
+  const error = new FailedHTTPResponse(resp.status, resp.statusText, data);
+  error.headers = resp.headers;
+  throw error;
 }
 
 function braintrustRequestHeaders(
@@ -1823,6 +1940,26 @@ export class HTTPConnection {
   // Custom toString
   toString(): string {
     return `HTTPConnection(${this.base_url})`;
+  }
+}
+
+// Ingest keys only authorize `POST /logs3`. Rejecting everything else locally
+// keeps unsupported SDK APIs from sending the key anywhere else.
+class IngestKeyHTTPConnection extends HTTPConnection {
+  override async get(path: string): Promise<Response> {
+    throw new Error(`GET ${path} ${INGEST_KEY_UNSUPPORTED_MESSAGE}`);
+  }
+
+  override async post(
+    path: string,
+    params?: Record<string, unknown> | string,
+    config?: RequestInit,
+    retries?: number,
+  ): Promise<Response> {
+    if (path !== "logs3") {
+      throw new Error(`POST ${path} ${INGEST_KEY_UNSUPPORTED_MESSAGE}`);
+    }
+    return super.post(path, params, config, retries);
   }
 }
 
@@ -2902,7 +3039,10 @@ export class Logger implements Exportable {
     this.computeMetadataArgs = options.computeMetadataArgs;
     this.linkArgs = options.linkArgs;
     this.lastStartTime = getCurrentUnixTimestamp();
-    this.lazyId = new LazyValue(() => this.id);
+    // Not `this.id`, which throws for ingest keys.
+    this.lazyId = new LazyValue(
+      async () => (await this.lazyMetadata.get()).project.id,
+    );
     this.calledStartSpan = false;
     this.autoCaptureAttachments = options.autoCaptureAttachments;
     if (options.autoCaptureAttachments !== undefined)
@@ -2918,7 +3058,13 @@ export class Logger implements Exportable {
 
   public get project(): Promise<ObjectMetadata> {
     return (async () => {
-      return (await this.lazyMetadata.get()).project;
+      const { project } = await this.lazyMetadata.get();
+      if (this.state.usesIngestKey) {
+        throw new Error(
+          `Reading the logger's project ${INGEST_KEY_UNSUPPORTED_MESSAGE}`,
+        );
+      }
+      return project;
     })();
   }
 
@@ -3182,6 +3328,13 @@ export class Logger implements Exportable {
    * See {@link Span.startSpan} for more details.
    */
   public async export(): Promise<string> {
+    if (this.state.usesIngestKey) {
+      // See SpanImpl.export().
+      return new (getSpanComponentsClass())({
+        object_type: SpanObjectTypeV3.PROJECT_LOGS,
+        compute_object_metadata_args: {},
+      }).toStr();
+    }
     // Note: it is important that the object id we are checking for
     // `has_computed` is the same as the one we are passing into the span
     // logging functions. So that if the spans actually do get logged, then this
@@ -3216,6 +3369,11 @@ export class Logger implements Exportable {
    * undefined when it cannot be determined synchronously.
    */
   public _getOtelParent(): string | undefined {
+    // The receiver logs to its own project, so ingest key spans only
+    // propagate the trace and parent span IDs.
+    if (this.state.usesIngestKey) {
+      return undefined;
+    }
     const id =
       this.computeMetadataArgs?.project_id || this.lazyId.getSync().value;
     if (id) {
@@ -3623,6 +3781,9 @@ class HTTPBackgroundLogger implements BackgroundLogger {
   private _flushBackpressureBytes: number = DEFAULT_FLUSH_BACKPRESSURE_BYTES;
 
   private _pendingBytes: number = 0;
+  // Pauses sends with an ingest key while the data plane asks clients to
+  // wait. A new login creates a new connection, which is not paused.
+  private ingestKeyPause: { conn: HTTPConnection; until: number } | undefined;
 
   private _disabled = false;
 
@@ -3864,7 +4025,19 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       return;
     }
 
-    const [allItems, attachments] = await this.unwrapLazyValues(wrappedItems);
+    const [unwrappedItems, attachments, conn] =
+      await this.unwrapLazyValues(wrappedItems);
+    let allItems = unwrappedItems;
+    const usesIngestKey = conn instanceof IngestKeyHTTPConnection;
+    // Ingest keys can't upload attachments. The data plane replaces the
+    // references with a placeholder. Without a connection, the rows can't be
+    // sent, so don't upload their attachments either.
+    const uploadAttachments = !!conn && !usesIngestKey;
+    if (usesIngestKey && attachments.length) {
+      warnIngestKeyOnce(
+        "Attachments are not supported with ingest keys. Braintrust replaces them with a placeholder.",
+      );
+    }
     // Decision/extraction media is converted only after customizers/masking. Commit each
     // record's references only after every automatic upload succeeds, so errors
     // retain the customized original payload and never prevent span export.
@@ -3874,6 +4047,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
           group[i] = await this.typedAttachments.process(
             group[i],
             Reflect.get(group[i], CAPTURE_ATTACHMENTS),
+            uploadAttachments,
           );
         }
       }
@@ -3892,7 +4066,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       return true;
     });
     try {
-      for (const attachment of automatic) {
+      for (const attachment of uploadAttachments ? automatic : []) {
         const status = await attachment.upload();
         if (status.upload_status === "error")
           throw new Error("Automatic attachment upload failed");
@@ -3911,6 +4085,29 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       }
     }
 
+    if (usesIngestKey) {
+      // The data plane rejects the whole batch if a row targets another
+      // object or sets a blocked field, so fix rows before sending them.
+      allItems = allItems.map((group) =>
+        group.map((row) => {
+          const shaped = { ...row };
+          const blocked = INGEST_KEY_BLOCKED_FIELDS.filter(
+            (field) => field in shaped,
+          );
+          if (blocked.length) {
+            warnIngestKeyOnce(
+              `Removing ${blocked.join(", ")} from logged rows, because ingest keys can't set these fields.`,
+            );
+          }
+          for (const field of [...OBJECT_ID_KEYS, ...blocked]) {
+            Reflect.deleteProperty(shaped, field);
+          }
+          Reflect.set(shaped, "log_id", "g");
+          return shaped;
+        }),
+      );
+    }
+
     // Failure barriers must be sent in order, in separate requests. Within each
     // group, retain the normal parallel transport batching.
     let chunkBytes = 0;
@@ -3923,7 +4120,16 @@ class HTTPBackgroundLogger implements BackgroundLogger {
     );
     this._pendingBytes += chunkBytes;
 
-    const maxRequestSizeResult = await this.getMaxRequestSize();
+    // Ingest keys can't read `/version` or use overflow uploads.
+    const maxRequestSizeResult = usesIngestKey
+      ? {
+          maxRequestSize: Math.min(
+            this.maxRequestSizeOverride ?? Infinity,
+            INGEST_KEY_MAX_REQUEST_SIZE,
+          ),
+          canUseOverflow: false,
+        }
+      : await this.getMaxRequestSize();
     const results: ({ type: "success" } | { type: "error"; value: unknown })[] =
       [];
     for (const items of groupsWithMeta) {
@@ -3963,7 +4169,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
 
     const attachmentErrors: unknown[] = [];
     // For now, upload attachments serially.
-    for (const attachment of attachments) {
+    for (const attachment of uploadAttachments ? attachments : []) {
       if (automaticAttachmentOriginals.has(attachment)) continue;
       try {
         const result = await attachment.upload();
@@ -3986,10 +4192,29 @@ class HTTPBackgroundLogger implements BackgroundLogger {
 
   private async unwrapLazyValues(
     wrappedItems: LazyValue<BackgroundLogEvent>[],
-  ): Promise<[BackgroundLogEvent[][], Attachment[]]> {
+  ): Promise<
+    [BackgroundLogEvent[][], Attachment[], HTTPConnection | undefined]
+  > {
     for (let i = 0; i < this.numTries; ++i) {
       try {
-        const items = await Promise.all(wrappedItems.map((x) => x.get()));
+        let items = await Promise.all(wrappedItems.map((x) => x.get()));
+        // Resolving the records logs in, so the connection now reflects the
+        // credential. Login errors surface when sending the request.
+        const conn = await this.apiConn.get().catch(() => undefined);
+        if (conn instanceof IngestKeyHTTPConnection) {
+          // Only logFeedback() sets these fields. Drop its rows before they
+          // merge into spans, because they can be logged before the login
+          // reveals the ingest key.
+          items = items.filter((item) => {
+            if ("comment" in item || AUDIT_SOURCE_FIELD in item) {
+              warnIngestKeyOnce(
+                `logFeedback() ${INGEST_KEY_UNSUPPORTED_MESSAGE}`,
+              );
+              return false;
+            }
+            return true;
+          });
+        }
 
         // TODO(kevin): `extractAttachments` should ideally come after
         // `mergeRowBatch`, since merge-overwriting could result in some
@@ -4030,7 +4255,7 @@ class HTTPBackgroundLogger implements BackgroundLogger {
           );
         }
 
-        return [mergedItems, attachments];
+        return [mergedItems, attachments, conn];
       } catch (e) {
         let errmsg = "Encountered error when constructing records to flush";
         const isRetrying = i + 1 < this.numTries;
@@ -4103,6 +4328,15 @@ class HTTPBackgroundLogger implements BackgroundLogger {
     }: { maxRequestSize: number; canUseOverflow: boolean },
   ): Promise<void> {
     const conn = await this.apiConn.get();
+    const usesIngestKey = conn instanceof IngestKeyHTTPConnection;
+    if (
+      conn === this.ingestKeyPause?.conn &&
+      Date.now() < this.ingestKeyPause.until
+    ) {
+      throw new Error(
+        `Dropping ${items.length} rows, because the data plane asked to pause sending until ${new Date(this.ingestKeyPause.until).toISOString()}.`,
+      );
+    }
     const dataStr = constructLogs3Data(items);
     const payloadBytes = utf8ByteLength(dataStr);
     const useOverflow = canUseOverflow && payloadBytes > maxRequestSize;
@@ -4118,7 +4352,10 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       ? items.map((item) => item.overflowMeta)
       : null;
 
-    for (let i = 0; i < this.numTries; i++) {
+    // Ingest keys run on many client devices, so retries could pile up on
+    // the data plane. Failed batches are dropped instead.
+    const numTries = usesIngestKey ? 1 : this.numTries;
+    for (let i = 0; i < numTries; i++) {
       const startTime = now();
       let error: unknown = undefined;
       try {
@@ -4149,7 +4386,30 @@ class HTTPBackgroundLogger implements BackgroundLogger {
         return;
       }
 
-      const isRetrying = i + 1 < this.numTries;
+      if (usesIngestKey && error instanceof FailedHTTPResponse) {
+        // Drop new batches while the data plane asks clients to wait.
+        // `Retry-After` is either a number of seconds or an HTTP date. Data
+        // planes return 401 only for invalid ingest keys.
+        const retryAfter = error.headers?.get("retry-after")?.trim();
+        const pauseMs = retryAfter
+          ? /^\d+$/.test(retryAfter)
+            ? Number(retryAfter) * 1000
+            : Date.parse(retryAfter) - Date.now()
+          : error.status === 401
+            ? INGEST_KEY_INVALID_PAUSE_MS
+            : 0;
+        // Concurrent requests can get different deadlines. Keep the latest.
+        const until = Date.now() + pauseMs;
+        if (
+          pauseMs > 0 &&
+          (conn !== this.ingestKeyPause?.conn ||
+            until > this.ingestKeyPause.until)
+        ) {
+          this.ingestKeyPause = { conn, until };
+        }
+      }
+
+      const isRetrying = i + 1 < numTries;
       const retryingText = isRetrying ? "" : " Retrying";
       const errorText = (() => {
         if (error instanceof FailedHTTPResponse) {
@@ -4174,7 +4434,9 @@ class HTTPBackgroundLogger implements BackgroundLogger {
 
       if (!isRetrying) {
         debugLogger.warn(
-          `log request failed after ${this.numTries} retries. Dropping batch`,
+          usesIngestKey
+            ? "log request failed. Dropping batch"
+            : `log request failed after ${this.numTries} retries. Dropping batch`,
         );
         throw new Error(errMsg);
       } else {
@@ -4399,6 +4661,12 @@ async function computeLoggerMetadata(
   { project_name, project_id, project_group_name }: ProjectMetadataArgs,
 ) {
   await state.login({});
+  if (state.usesIngestKey) {
+    return {
+      org_id: "",
+      project: { id: INGEST_KEY_PROJECT_ID, name: "", fullInfo: {} },
+    };
+  }
   const org_id = state.orgId!;
   if (!isEmpty(project_id) && !isEmpty(project_name)) {
     return {
@@ -4518,6 +4786,7 @@ export type InitLoggerOptions = FullLoginOptions & {
  * @param options.appUrl The URL of the Braintrust App. Defaults to https://www.braintrust.dev.
  * @param options.apiKey The API key to use. If the parameter is not specified, will try to use the `BRAINTRUST_API_KEY` environment variable. In Node.js,
  * if that is unset, will try the nearest `.env.braintrust` file in the current working directory or parent directories. If no API key is specified, will prompt the user to login.
+ * @param options.ingestKey An ingest key URL (`https://bt-ik-...@<api-host>/logs3`). Ingest keys can only send logs to their own project. If `apiKey` is also specified, `apiKey` takes precedence. Falls back to the `BRAINTRUST_INGEST_KEY` environment variable after `BRAINTRUST_API_KEY`.
  * @param options.orgName (Optional) The name of a specific organization to connect to. This is useful if you belong to multiple.
  * @param options.forceLogin Login again, even if you have already logged in (by default, the logger will not login if you are already logged in)
  * @param options.debugLogLevel Enables internal Braintrust SDK troubleshooting output. Use `"error"`, `"warn"`, `"info"`, or `"debug"` to choose an explicit level, or `false` to explicitly disable it. If omitted, the SDK stays silent unless `BRAINTRUST_DEBUG_LOG_LEVEL` is set.
@@ -4532,6 +4801,7 @@ export function initLogger(options: Readonly<InitLoggerOptions> = {}): Logger {
     _createInProjectGroup,
     appUrl,
     apiKey,
+    ingestKey,
     orgName,
     forceLogin,
     debugLogLevel,
@@ -4540,18 +4810,45 @@ export function initLogger(options: Readonly<InitLoggerOptions> = {}): Logger {
     state: stateArg,
   } = options || {};
 
-  const computeMetadataArgs = {
-    project_name: projectName,
-    project_id: projectId,
-    project_group_name: _createInProjectGroup,
-  };
+  const state = stateArg ?? _internalGetGlobalState();
+
+  // Spans can be exported, injected, or continued from a received trace
+  // before the login, so detect ingest keys now. Otherwise spans would point
+  // to a project that the ingest key doesn't write to. Without `forceLogin`,
+  // an existing login is reused, so its credential applies.
+  let usesIngestKey = state.usesIngestKey;
+  if (!state.apiUrl || forceLogin) {
+    const syncCredential =
+      apiKey ??
+      ingestKey ??
+      ((iso.getBraintrustApiKeySync?.() ?? iso.getEnv("BRAINTRUST_API_KEY")) ||
+        iso.getEnv("BRAINTRUST_INGEST_KEY"));
+    try {
+      usesIngestKey = !!syncCredential && !!parseIngestKey(syncCredential);
+    } catch {
+      // The login reports invalid ingest keys.
+      usesIngestKey = false;
+    }
+  }
+  if (usesIngestKey && (projectName || projectId || _createInProjectGroup)) {
+    warnIngestKeyOnce(IGNORED_PROJECT_WARNING);
+  }
+  const computeMetadataArgs = usesIngestKey
+    ? {}
+    : {
+        project_name: projectName,
+        project_id: projectId,
+        project_group_name: _createInProjectGroup,
+      };
 
   const linkArgs = {
     org_name: orgName,
     app_url: appUrl,
   };
 
-  const state = stateArg ?? _internalGetGlobalState();
+  if (usesIngestKey && !state.loggedIn) {
+    state.usesIngestKey = true;
+  }
   state._internalSetTraceContextSigningSecret(apiKey);
   configureFlushErrorHandler(state, options.onFlushError);
   state.setDebugLogLevel(debugLogLevel);
@@ -4566,13 +4863,24 @@ export function initLogger(options: Readonly<InitLoggerOptions> = {}): Logger {
       await state.login({
         orgName,
         apiKey,
+        ingestKey,
         appUrl,
         forceLogin,
         fetch,
       });
+      if (state.usesIngestKey && !usesIngestKey && (projectName || projectId)) {
+        warnIngestKeyOnce(IGNORED_PROJECT_WARNING);
+      }
       return computeLoggerMetadata(state, computeMetadataArgs);
     },
   );
+
+  if (usesIngestKey) {
+    // Spans with received or exported parents don't resolve the logger, so
+    // the login might never run with this logger's credential. Ingest key
+    // logins don't make requests, so log in right away. Spans report errors.
+    lazyMetadata.get().catch(() => {});
+  }
 
   const setCurrent = options.setCurrent ?? true;
   if (setCurrent && options.autoCaptureAttachments !== undefined) {
@@ -4604,6 +4912,13 @@ export interface LoginOptions {
    * The API key to use. If the parameter is not specified, will try to use the `BRAINTRUST_API_KEY` environment variable. In Node.js, if that is unset, will try the nearest `.env.braintrust` file in the current working directory or parent directories.
    */
   apiKey?: string;
+  /**
+   * An ingest key, which is the full URL from the project's ingest key settings, such as
+   * `https://bt-ik-...@api.braintrust.dev/logs3`. Ingest keys can only send logs to their project.
+   * `apiKey` takes precedence. If neither is specified, will try `BRAINTRUST_API_KEY` and then the
+   * `BRAINTRUST_INGEST_KEY` environment variable. `apiKey` and `BRAINTRUST_API_KEY` also accept ingest keys.
+   */
+  ingestKey?: string;
   /**
    * The name of a specific organization to connect to. Since API keys are scoped to organizations, this parameter is usually
    * unnecessary unless you are logging in with a JWT.
@@ -4706,11 +5021,10 @@ export async function login(
       }
     }
     checkUpdatedParam("appUrl", options.appUrl, state.appUrl);
+    const credential = options.apiKey ?? options.ingestKey;
     checkUpdatedParam(
       "apiKey",
-      options.apiKey
-        ? HTTPConnection.sanitize_token(options.apiKey)
-        : undefined,
+      credential ? HTTPConnection.sanitize_token(credential) : undefined,
       state.loginToken,
       { secret: true },
     );
@@ -4736,6 +5050,8 @@ async function loginToLoaderRequestState({
   if (apiKey === TEST_API_KEY) {
     orgId = "test-org-id";
     apiUrl = "https://braintrust.dev/fake-api-url";
+  } else if (parseIngestKey(apiKey)) {
+    throw new Error(`Loading prompts ${INGEST_KEY_UNSUPPORTED_MESSAGE}`);
   } else {
     let loginResponse: Response;
     try {
@@ -4782,12 +5098,16 @@ export async function loginToState(
   const {
     appUrl = iso.getEnv("BRAINTRUST_APP_URL") || "https://www.braintrust.dev",
     apiKey: apiKeyArg,
+    ingestKey,
     orgName = iso.getEnv("BRAINTRUST_ORG_NAME"),
     fetch = globalThis.fetch,
   } = options || {};
 
   const apiKey =
-    apiKeyArg !== undefined ? apiKeyArg : await iso.getBraintrustApiKey();
+    apiKeyArg !== undefined
+      ? apiKeyArg
+      : await resolveCredential({ ingestKey });
+  const ingestKeyInfo = apiKey ? parseIngestKey(apiKey) : undefined;
   const appPublicUrl = iso.getEnv("BRAINTRUST_APP_PUBLIC_URL") || appUrl;
 
   const state = new BraintrustState(options);
@@ -4815,6 +5135,17 @@ export async function loginToState(
     state.loginToken = TEST_API_KEY;
     _saveOrgInfo(state, testOrgInfo, testOrgInfo[0].name);
     return state;
+  } else if (ingestKeyInfo) {
+    // Ingest keys can't call the login endpoint. The URL already identifies
+    // the data plane, and the data plane infers the org and project.
+    state.usesIngestKey = true;
+    state.apiUrl = ingestKeyInfo.apiUrl;
+    conn = state.apiConn();
+    conn.set_token(ingestKeyInfo.token);
+    conn.make_long_lived();
+    state.loginToken = HTTPConnection.sanitize_token(apiKey);
+    state.loggedIn = true;
+    state.loginReplaceApiConn(conn);
   } else {
     const controller = new AbortController();
     let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -5456,6 +5787,13 @@ function resolveW3cParent(
   if (!braintrustParent) {
     braintrustParent = currentBraintrustParent(state);
   }
+  // Ingest key loggers don't know their project, because the data plane pins
+  // their rows to the key's project. Don't forward the placeholder downstream.
+  const usesIngestKeyFallback =
+    !braintrustParent && (state ?? _internalGetGlobalState()).usesIngestKey;
+  if (usesIngestKeyFallback) {
+    braintrustParent = `project_id:${INGEST_KEY_PROJECT_ID}`;
+  }
   if (!braintrustParent) {
     debugLogger.warn(
       "Received traceparent without a braintrust.parent and no active logger/experiment; " +
@@ -5489,7 +5827,11 @@ function resolveW3cParent(
   } as SpanComponentsV4Data).toStr();
   return {
     parentSlug: slug,
-    propagatedState: { tracestate, traceFlags, braintrustParent },
+    propagatedState: {
+      tracestate,
+      traceFlags,
+      braintrustParent: usesIngestKeyFallback ? undefined : braintrustParent,
+    },
   };
 }
 
@@ -6948,6 +7290,20 @@ export class SpanImpl implements Span {
   }
 
   public async export(): Promise<string> {
+    if (this._state.usesIngestKey) {
+      // Ingest key loggers don't know their project, so the export carries
+      // none. This SDK resolves it to the ingest key's project, and other
+      // receivers fall back to their default project. `inject()` lets
+      // receivers log to their own project instead.
+      return new (getSpanComponentsClass())({
+        object_type: SpanObjectTypeV3.PROJECT_LOGS,
+        compute_object_metadata_args: {},
+        row_id: this.id,
+        span_id: this._spanId,
+        root_span_id: this._rootSpanId,
+        propagated_event: this.propagatedEvent,
+      }).toStr();
+    }
     // Disable span cache since remote function spans won't be in the local cache
     this._state.spanCache.disable();
 
@@ -6971,6 +7327,11 @@ export class SpanImpl implements Span {
    * baggage entry, or undefined when it cannot be determined synchronously.
    */
   public _getOtelParent(): string | undefined {
+    // The receiver logs to its own project, so ingest key spans only
+    // propagate the trace and parent span IDs.
+    if (this._state.usesIngestKey) {
+      return undefined;
+    }
     if (this.parentObjectType === SpanObjectTypeV3.PROJECT_LOGS) {
       const id =
         this.parentComputeObjectMetadataArgs?.project_id ||
@@ -6999,9 +7360,12 @@ export class SpanImpl implements Span {
   ): T | Record<string, string> {
     const resolvedCarrier = carrier ?? {};
     try {
-      const braintrustParent =
-        this._getOtelParent() ?? this._propagatedState?.braintrustParent;
-      if (!braintrustParent) {
+      // Ingest key spans don't forward a received destination either. The
+      // receiver logs to its own project.
+      const braintrustParent = this._state.usesIngestKey
+        ? undefined
+        : (this._getOtelParent() ?? this._propagatedState?.braintrustParent);
+      if (!braintrustParent && !this._state.usesIngestKey) {
         // Symmetric with the receive-side warning in resolveW3cParent:
         // surface this in the process that caused it, rather than leaving the
         // consumer to debug a trace that arrived with no destination.
@@ -7027,6 +7391,9 @@ export class SpanImpl implements Span {
   }
 
   public async permalink(): Promise<string> {
+    if (this._state.usesIngestKey) {
+      return getErrPermlink("links-not-supported-with-ingest-keys");
+    }
     return await permalink(await this.export(), {
       state: this._state,
     });
@@ -7035,6 +7402,9 @@ export class SpanImpl implements Span {
   public link(): string {
     if (!this.id) {
       return NOOP_SPAN_PERMALINK;
+    }
+    if (this._state.usesIngestKey) {
+      return getErrPermlink("links-not-supported-with-ingest-keys");
     }
 
     try {
