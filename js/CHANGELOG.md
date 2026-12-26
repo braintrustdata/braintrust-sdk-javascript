@@ -1,5 +1,18 @@
 # braintrust
 
+## 4.4.0
+
+### Minor Changes
+
+- feat: Bump support for ai sdk (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2980)
+
+### Patch Changes
+
+- fix(ai-sdk): Fix missing streaming metrics, duplicate model spans and suspended Harness turns (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2952)
+- fix(bundler): Fix CommonJS module detection during auto-instrumentation (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2961)
+- fix(openai): Avoid duplicate response spans and token usage (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2950)
+- feat(mcp): record the HTTP User-Agent on server spans (https://github.com/braintrustdata/braintrust-sdk-javascript/pull/2978)
+
 ## 4.3.0
 
 ### Minor Changes
