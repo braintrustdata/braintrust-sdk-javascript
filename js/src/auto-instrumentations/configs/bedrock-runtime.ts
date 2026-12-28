@@ -30,10 +30,11 @@ export const bedrockRuntimeConfigs: InstrumentationConfig[] = [
     },
   },
   {
+    // Starting in 4.13.0, @smithy/smithy-client re-exports Client from @smithy/core.
     channelName: smithyClientChannels.clientSend.channelName,
     module: {
       name: "@smithy/smithy-client",
-      versionRange: ">=3.0.0 <5.0.0",
+      versionRange: ">=3.0.0 <4.13.0",
       filePath: "dist-cjs/index.js",
     },
     functionQuery: {
@@ -45,7 +46,7 @@ export const bedrockRuntimeConfigs: InstrumentationConfig[] = [
     channelName: smithyClientChannels.clientSend.channelName,
     module: {
       name: "@smithy/smithy-client",
-      versionRange: ">=3.0.0 <5.0.0",
+      versionRange: ">=3.0.0 <4.13.0",
       filePath: "dist-es/client.js",
     },
     functionQuery: {

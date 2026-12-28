@@ -1,6 +1,6 @@
 const packageName =
   process.env.ANTHROPIC_BEDROCK_PACKAGE_NAME ||
-  "anthropic-bedrock-sdk-v0-latest";
+  "anthropic-bedrock-sdk-v1-latest";
 const mod = require(packageName);
 const AnthropicBedrock = mod.default ?? mod.AnthropicBedrock ?? mod;
 

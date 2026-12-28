@@ -384,6 +384,30 @@
       {
         "variantKey": "anthropic-bedrock-v0-latest-auto-cjs",
         "label": "v0 latest auto CJS"
+      },
+      {
+        "variantKey": "anthropic-bedrock-v1-wrapped",
+        "label": "v1 pinned wrapped"
+      },
+      {
+        "variantKey": "anthropic-bedrock-v1-auto-esm",
+        "label": "v1 pinned auto ESM"
+      },
+      {
+        "variantKey": "anthropic-bedrock-v1-auto-cjs",
+        "label": "v1 pinned auto CJS"
+      },
+      {
+        "variantKey": "anthropic-bedrock-v1-latest-wrapped",
+        "label": "v1 latest wrapped"
+      },
+      {
+        "variantKey": "anthropic-bedrock-v1-latest-auto-esm",
+        "label": "v1 latest auto ESM"
+      },
+      {
+        "variantKey": "anthropic-bedrock-v1-latest-auto-cjs",
+        "label": "v1 latest auto CJS"
       }
     ]
   },

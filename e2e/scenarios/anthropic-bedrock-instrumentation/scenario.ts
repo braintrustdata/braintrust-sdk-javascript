@@ -1,6 +1,6 @@
 const anthropicBedrockPackageName =
   process.env.ANTHROPIC_BEDROCK_PACKAGE_NAME ??
-  "anthropic-bedrock-sdk-v0-latest";
+  "anthropic-bedrock-sdk-v1-latest";
 import { runMain } from "../../helpers/provider-runtime.mjs";
 import { runWrappedAnthropicBedrockInstrumentation } from "./scenario.impl.mjs";
 
