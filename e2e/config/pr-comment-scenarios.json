@@ -114,6 +114,14 @@
       {
         "variantKey": "cloudflare-agents-v0-37-latest",
         "label": "v0.37 latest"
+      },
+      {
+        "variantKey": "cloudflare-agents-v0-38",
+        "label": "v0.38 pinned"
+      },
+      {
+        "variantKey": "cloudflare-agents-v0-38-latest",
+        "label": "v0.38 latest"
       }
     ]
   },
