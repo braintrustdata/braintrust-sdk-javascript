@@ -1863,7 +1863,56 @@ function interceptAISDKStreamAudio(
   }
 }
 
+function resolveAISDKV7Integrations(
+  options: AISDKV7CreateTelemetryDispatcherArgs["telemetry"],
+): unknown[] {
+  const integrations =
+    options?.integrations ??
+    (globalThis as AISDKV7TelemetryGlobal).AI_SDK_TELEMETRY_INTEGRATIONS ??
+    [];
+  return Array.isArray(integrations) ? integrations : [integrations];
+}
+
 function interceptAISDKV7TelemetryDispatcher(): void {
+  // Since 7.1.17, both streamText variants skip dispatcher.onEnd unless an
+  // integration declares it. Keep the actual callback on the dispatcher so
+  // it shares the operation key with the other events.
+  const streamCompletion = { onEnd() {} };
+  aiSDKChannels.streamTextV7.intercept(
+    (target, receiver, args, { moduleVersion }) => {
+      const [, minor, patch] = moduleVersion?.split(".").map(Number) ?? [];
+      const options = args[0];
+      const settings = options?.telemetry ?? options?.experimental_telemetry;
+      if (
+        !options ||
+        !minor ||
+        (minor === 1 && patch < 17) ||
+        settings?.isEnabled === false ||
+        isAutoInstrumentationSuppressed()
+      ) {
+        return Reflect.apply(target, receiver, args);
+      }
+      const integrations = resolveAISDKV7Integrations(settings);
+      if (
+        integrations.some(
+          (integration) =>
+            isObject(integration) && typeof integration.onEnd === "function",
+        )
+      ) {
+        return Reflect.apply(target, receiver, args);
+      }
+      return Reflect.apply(target, receiver, [
+        {
+          ...options,
+          telemetry: {
+            ...settings,
+            integrations: [...integrations, streamCompletion],
+          },
+        },
+      ]);
+    },
+  );
+
   const telemetry = braintrustAISDKTelemetry();
   aiSDKChannels.v7CreateTelemetryDispatcher.intercept(
     (target, thisArg, args) => {
@@ -2091,12 +2140,7 @@ export function patchAISDKV7TelemetryDispatcher(
   // Per-call integrations replace the global registry in AI SDK. Let an
   // explicitly registered Braintrust integration own the whole lifecycle,
   // including dispatchers patched by the Think integration.
-  const integrations =
-    telemetryOptions?.integrations ??
-    (globalThis as AISDKV7TelemetryGlobal).AI_SDK_TELEMETRY_INTEGRATIONS;
-  const hasBraintrust = (
-    Array.isArray(integrations) ? integrations : [integrations]
-  ).some(
+  const hasBraintrust = resolveAISDKV7Integrations(telemetryOptions).some(
     (integration) =>
       isObject(integration) &&
       Reflect.get(integration, BRAINTRUST_AI_SDK_V7_TELEMETRY) === true,
