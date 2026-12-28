@@ -22,7 +22,7 @@
     "ai-sdk-harness-v1-latest": "npm:@ai-sdk/harness@1.0.203",
     "ai-sdk-harness-v1-steer": "npm:@ai-sdk/harness@1.0.78",
     "ai-sdk-harness-v2": "npm:@ai-sdk/harness@2.0.0",
-    "ai-sdk-harness-v2-latest": "npm:@ai-sdk/harness@2.0.6"
+    "ai-sdk-harness-v2-latest": "npm:@ai-sdk/harness@2.0.8"
   },
   "pnpm": {
     "overrides": {
