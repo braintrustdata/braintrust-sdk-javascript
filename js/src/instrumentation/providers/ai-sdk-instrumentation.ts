@@ -1,3 +1,4 @@
+import semifies from "semifies";
 import { DEFAULT_STREAMING_ATTACHMENT_BUFFER_BYTES } from "../config";
 import { pickExtractionProperties } from "./extraction-properties";
 import { serviceTierMetadata } from "../core/service-tier";
@@ -293,7 +294,7 @@ class AISDKInstrumentationConsumer {
         input,
       ),
     );
-    interceptAISDKV7TelemetryDispatcher();
+    interceptAISDKV7Telemetry();
     interceptAISDKEvaluate(denyOutputPaths);
     aiSDKChannels.extract.intercept((target, receiver, args, additional) =>
       traceAsyncCall<typeof aiSDKChannels.extract>(
@@ -1863,8 +1864,58 @@ function interceptAISDKStreamAudio(
   }
 }
 
-function interceptAISDKV7TelemetryDispatcher(): void {
+function integrationsWithoutBraintrust(
+  telemetryOptions: AISDKV7CreateTelemetryDispatcherArgs["telemetry"],
+): unknown[] | undefined {
+  // Per-call integrations replace the global registry in AI SDK. Let an
+  // explicitly registered Braintrust integration own the whole lifecycle,
+  // including dispatchers patched by the Think integration.
+  const integrations =
+    telemetryOptions?.integrations ??
+    (globalThis as AISDKV7TelemetryGlobal).AI_SDK_TELEMETRY_INTEGRATIONS;
+  const resolved =
+    integrations == null
+      ? []
+      : Array.isArray(integrations)
+        ? integrations
+        : [integrations];
+  return resolved.some(
+    (integration) =>
+      isObject(integration) &&
+      Reflect.get(integration, BRAINTRUST_AI_SDK_V7_TELEMETRY) === true,
+  )
+    ? undefined
+    : resolved;
+}
+
+function interceptAISDKV7Telemetry(): void {
   const telemetry = braintrustAISDKTelemetry();
+  // Since 7.1.17 streams check the integrations themselves for onEnd
+  // before collecting outputs and notifying the dispatcher.
+  aiSDKChannels.streamTextV7.intercept(
+    (target, receiver, args, { moduleVersion }) => {
+      if (
+        !moduleVersion ||
+        !semifies(moduleVersion, ">=7.1.17") ||
+        isAutoInstrumentationSuppressed()
+      ) {
+        return Reflect.apply(target, receiver, args);
+      }
+      const params = args[0];
+      const options = params.telemetry ?? params.experimental_telemetry;
+      const integrations =
+        options?.isEnabled === false
+          ? undefined
+          : integrationsWithoutBraintrust(options);
+      if (!integrations) return Reflect.apply(target, receiver, args);
+      return Reflect.apply(target, receiver, [
+        {
+          ...params,
+          telemetry: { ...options, integrations: [...integrations, telemetry] },
+        },
+      ]);
+    },
+  );
   aiSDKChannels.v7CreateTelemetryDispatcher.intercept(
     (target, thisArg, args) => {
       const dispatcher = Reflect.apply(target, thisArg, args);
@@ -2088,20 +2139,7 @@ export function patchAISDKV7TelemetryDispatcher(
     return;
   }
 
-  // Per-call integrations replace the global registry in AI SDK. Let an
-  // explicitly registered Braintrust integration own the whole lifecycle,
-  // including dispatchers patched by the Think integration.
-  const integrations =
-    telemetryOptions?.integrations ??
-    (globalThis as AISDKV7TelemetryGlobal).AI_SDK_TELEMETRY_INTEGRATIONS;
-  const hasBraintrust = (
-    Array.isArray(integrations) ? integrations : [integrations]
-  ).some(
-    (integration) =>
-      isObject(integration) &&
-      Reflect.get(integration, BRAINTRUST_AI_SDK_V7_TELEMETRY) === true,
-  );
-  if (hasBraintrust) {
+  if (!integrationsWithoutBraintrust(telemetryOptions)) {
     return;
   }
 

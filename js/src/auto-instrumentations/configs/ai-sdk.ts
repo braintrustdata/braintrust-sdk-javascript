@@ -94,6 +94,11 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
     functionQuery: { functionName: "streamText" },
   })),
   {
+    channelName: aiSDKChannels.streamTextV7.channelName,
+    module: { ...coreModule, versionRange: ">=7.1.17 <8.0.0" },
+    functionQuery: { functionName: "streamTextLowMemory" },
+  },
+  {
     channelName: codeModeChannels.run.channelName,
     module: {
       name: "@ai-sdk/code-mode",
