@@ -4,13 +4,18 @@ import { fastMCPConfigs } from "../../src/auto-instrumentations/configs/fastmcp"
 import { fastMCPChannels } from "../../src/instrumentation/providers/fastmcp-interceptors";
 
 describe("FastMCP session transformation", () => {
-  it.each(["3.35.0", "4.0.0", "4.23.7"])(
-    "invokes the session hook for %s CJS and ESM chunks",
-    async (version) => {
+  it.each([
+    ["3.35.0", "chunk-ABC123"],
+    ["4.0.0", "chunk-ABC123"],
+    ["4.23.7", "chunk-ABC123"],
+    ["4.30.43", "FastMCP-15fec4a6"],
+  ])(
+    "invokes the session hook for %s CJS and ESM chunks (%s)",
+    async (version, chunk) => {
       for (const extension of ["js", "cjs"]) {
         const transformer = new InstrumentationMatcher(
           fastMCPConfigs,
-        ).getTransformer("fastmcp", version, `dist/chunk-ABC123.${extension}`)!;
+        ).getTransformer("fastmcp", version, `dist/${chunk}.${extension}`)!;
         const source = `
         var FastMCPSession = class {
           #server = { connect(transport) { return transport; } };

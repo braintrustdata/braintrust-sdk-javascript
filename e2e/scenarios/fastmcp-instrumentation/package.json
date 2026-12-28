@@ -19,7 +19,7 @@
     "fastmcp-v3": "npm:fastmcp@3.35.0",
     "fastmcp-v3-latest": "npm:fastmcp@3.35.0",
     "fastmcp-v4": "npm:fastmcp@4.0.0",
-    "fastmcp-v4-latest": "npm:fastmcp@4.23.7",
+    "fastmcp-v4-latest": "npm:fastmcp@4.30.43",
     "@modelcontextprotocol/sdk": "1.32.2",
     "zod": "4.3.6"
   }
