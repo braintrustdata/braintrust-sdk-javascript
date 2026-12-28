@@ -22,6 +22,14 @@ const anthropicBedrockScenarios = await Promise.all(
       dependencyName: "anthropic-bedrock-sdk-v0-latest",
       snapshotName: "anthropic-bedrock-v0-latest",
     },
+    {
+      dependencyName: "anthropic-bedrock-sdk-v1",
+      snapshotName: "anthropic-bedrock-v1",
+    },
+    {
+      dependencyName: "anthropic-bedrock-sdk-v1-latest",
+      snapshotName: "anthropic-bedrock-v1-latest",
+    },
   ].map(async (scenario) => ({
     ...scenario,
     version: await readInstalledPackageVersion(
@@ -43,7 +51,8 @@ describe.concurrent("variants", () => {
               ANTHROPIC_BEDROCK_PACKAGE_NAME: scenario.dependencyName,
             },
             runContext: {
-              variantKey: scenario.snapshotName,
+              variantKey: `${scenario.snapshotName}-wrapped`,
+              cassette: { variantKey: scenario.snapshotName },
               originalScenarioDir,
             },
             scenarioDir,
@@ -65,7 +74,8 @@ describe.concurrent("variants", () => {
             },
             nodeArgs: ["--import", "braintrust/hook.mjs"],
             runContext: {
-              variantKey: scenario.snapshotName,
+              variantKey: `${scenario.snapshotName}-auto-esm`,
+              cassette: { variantKey: scenario.snapshotName },
               originalScenarioDir,
             },
             scenarioDir,
@@ -87,7 +97,8 @@ describe.concurrent("variants", () => {
             },
             nodeArgs: ["--import", "braintrust/hook.mjs"],
             runContext: {
-              variantKey: scenario.snapshotName,
+              variantKey: `${scenario.snapshotName}-auto-cjs`,
+              cassette: { variantKey: scenario.snapshotName },
               originalScenarioDir,
             },
             scenarioDir,

@@ -7,12 +7,18 @@
         "anthropic-bedrock-sdk-v0-latest": {
           "package": "@anthropic-ai/bedrock-sdk",
           "range": "0"
+        },
+        "anthropic-bedrock-sdk-v1-latest": {
+          "package": "@anthropic-ai/bedrock-sdk",
+          "range": "1"
         }
       }
     }
   },
   "dependencies": {
     "anthropic-bedrock-sdk-v0": "npm:@anthropic-ai/bedrock-sdk@0.30.2",
-    "anthropic-bedrock-sdk-v0-latest": "npm:@anthropic-ai/bedrock-sdk@0.32.0"
+    "anthropic-bedrock-sdk-v0-latest": "npm:@anthropic-ai/bedrock-sdk@0.32.0",
+    "anthropic-bedrock-sdk-v1": "npm:@anthropic-ai/bedrock-sdk@1.0.0",
+    "anthropic-bedrock-sdk-v1-latest": "npm:@anthropic-ai/bedrock-sdk@1.4.1"
   }
 }
