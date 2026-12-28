@@ -683,6 +683,19 @@ describe("AI SDK utility functions", () => {
       });
     });
 
+    it.each([
+      ["google.generative-ai", "google"],
+      ["custom.responses", "custom.responses"],
+      ["azure.responses", "azure.responses"],
+    ])("maps %s to its pricing provider", (provider, expected) => {
+      expect(
+        serializeModelWithProvider({ modelId: "test-model", provider }),
+      ).toEqual({
+        model: "test-model",
+        provider: expected,
+      });
+    });
+
     it("should parse gateway-style model strings", () => {
       const result = serializeModelWithProvider("openai/gpt-4");
       expect(result).toEqual({

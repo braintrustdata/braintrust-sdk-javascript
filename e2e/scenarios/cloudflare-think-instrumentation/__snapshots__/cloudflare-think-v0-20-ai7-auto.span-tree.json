@@ -316,7 +316,7 @@
             },
             "functionId": "TestThink",
             "model": "gpt-5-nano",
-            "provider": "openai.chat"
+            "provider": "openai"
           },
           "metrics": {
             "completion_tokens": 281,
@@ -686,7 +686,7 @@
             },
             "functionId": "TestThink",
             "model": "gpt-5-nano",
-            "provider": "openai.chat"
+            "provider": "openai"
           },
           "metrics": {
             "completion_tokens": 146,
@@ -724,7 +724,7 @@
         "cloudflare_think.version": "0.20.0",
         "functionId": "TestThink",
         "model": "gpt-5-nano",
-        "provider": "openai.chat"
+        "provider": "openai"
       },
       "metrics": {
         "completion_tokens": 427,

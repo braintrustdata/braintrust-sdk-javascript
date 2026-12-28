@@ -247,6 +247,7 @@ describe("braintrustAISDKTelemetry", () => {
       const models = rows.filter((row) => row.span_attributes?.type === "llm");
       expect(models).toHaveLength(2);
       expect(models[0].metadata).toMatchObject({
+        provider: "openai",
         requested_service_tier: "priority",
         served_service_tier: "default",
       });

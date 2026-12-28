@@ -60,6 +60,7 @@
                         "previous_response_id": null,
                         "prompt_cache_key": "[REDACTED]",
                         "prompt_cache_retention": "in_memory",
+                        "provider": "openai",
                         "reasoning": {
                           "context": null,
                           "effort": null,
@@ -207,6 +208,7 @@
                         "previous_response_id": null,
                         "prompt_cache_key": "[REDACTED]",
                         "prompt_cache_retention": "in_memory",
+                        "provider": "openai",
                         "reasoning": {
                           "context": null,
                           "effort": null,

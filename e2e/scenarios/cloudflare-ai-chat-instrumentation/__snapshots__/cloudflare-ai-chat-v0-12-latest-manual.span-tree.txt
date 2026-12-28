@@ -449,7 +449,7 @@ span_tree:
 │               "sdk_language": "typescript"
 │             },
 │             "model": "gpt-5.4-nano",
-│             "provider": "openai.responses",
+│             "provider": "openai",
 │             "tools": {
 │               "lookup_weather": {
 │                 "description": "Return deterministic weather for one city.",
@@ -578,7 +578,7 @@ span_tree:
 │           │       "unified": "tool-calls"
 │           │     },
 │           │     "model": "gpt-5.4-nano",
-│           │     "provider": "openai.responses",
+│           │     "provider": "openai",
 │           │     "served_service_tier": "default"
 │           │   }
 │           │   metrics: {
@@ -737,7 +737,7 @@ span_tree:
 │           │       "unified": "stop"
 │           │     },
 │           │     "model": "gpt-5.4-nano",
-│           │     "provider": "openai.responses",
+│           │     "provider": "openai",
 │           │     "served_service_tier": "default"
 │           │   }
 │           │   metrics: {

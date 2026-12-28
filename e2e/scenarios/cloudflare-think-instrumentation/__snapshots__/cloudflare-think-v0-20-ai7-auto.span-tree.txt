@@ -27,7 +27,7 @@ span_tree:
       "cloudflare_think.version": "0.20.0",
       "functionId": "TestThink",
       "model": "gpt-5-nano",
-      "provider": "openai.chat"
+      "provider": "openai"
     }
     metrics: {
       "completion_tokens": 427,
@@ -345,7 +345,7 @@ span_tree:
     │     },
     │     "functionId": "TestThink",
     │     "model": "gpt-5-nano",
-    │     "provider": "openai.chat"
+    │     "provider": "openai"
     │   }
     │   metrics: {
     │     "completion_tokens": 281,
@@ -707,7 +707,7 @@ span_tree:
           },
           "functionId": "TestThink",
           "model": "gpt-5-nano",
-          "provider": "openai.chat"
+          "provider": "openai"
         }
         metrics: {
           "completion_tokens": 146,

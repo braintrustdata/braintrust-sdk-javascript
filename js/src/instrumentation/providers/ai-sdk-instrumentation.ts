@@ -1,7 +1,10 @@
 import { DEFAULT_STREAMING_ATTACHMENT_BUFFER_BYTES } from "../config";
 import { pickExtractionProperties } from "./extraction-properties";
 import { serviceTierMetadata } from "../core/service-tier";
-import { aiSDKServiceTierMetadata } from "./ai-sdk-service-tier";
+import {
+  aiSDKPricingProvider,
+  aiSDKServiceTierMetadata,
+} from "./ai-sdk-service-tier";
 import { traceAISDKCodeMode } from "./ai-sdk-code-mode";
 import {
   currentAISDKToolSpan,
@@ -5507,8 +5510,9 @@ export function serializeModelWithProvider(model: AISDKModel | undefined): {
   provider?: string;
 } {
   const modelId = typeof model === "string" ? model : model?.modelId;
-  const explicitProvider =
-    typeof model === "object" ? model?.provider : undefined;
+  const explicitProvider = aiSDKPricingProvider(
+    typeof model === "object" ? model?.provider : undefined,
+  );
 
   if (!modelId) {
     return { model: modelId, provider: explicitProvider };

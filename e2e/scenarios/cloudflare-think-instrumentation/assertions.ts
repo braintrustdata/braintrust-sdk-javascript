@@ -74,7 +74,7 @@ export function defineCloudflareThinkAssertions(options: {
             sdk_language: "typescript",
           },
           model: "gpt-5-nano",
-          provider: "openai.chat",
+          provider: "openai",
         });
         expectPositiveTokenMetrics(task?.metrics);
 
@@ -104,7 +104,7 @@ export function defineCloudflareThinkAssertions(options: {
           );
           expect(span.row.metadata).toMatchObject({
             model: "gpt-5-nano",
-            provider: "openai.chat",
+            provider: "openai",
           });
           expectPositiveTokenMetrics(span.metrics);
         }

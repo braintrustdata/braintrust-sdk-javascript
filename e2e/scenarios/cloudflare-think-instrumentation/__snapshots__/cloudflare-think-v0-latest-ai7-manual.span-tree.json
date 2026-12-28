@@ -369,7 +369,7 @@
             },
             "functionId": "TestThink",
             "model": "gpt-5-nano",
-            "provider": "openai.chat"
+            "provider": "openai"
           },
           "metrics": {
             "completion_tokens": 344,
@@ -788,7 +788,7 @@
             },
             "functionId": "TestThink",
             "model": "gpt-5-nano",
-            "provider": "openai.chat"
+            "provider": "openai"
           },
           "metrics": {
             "completion_tokens": 146,
@@ -825,7 +825,7 @@
         },
         "functionId": "TestThink",
         "model": "gpt-5-nano",
-        "provider": "openai.chat"
+        "provider": "openai"
       },
       "metrics": {
         "completion_tokens": 490,

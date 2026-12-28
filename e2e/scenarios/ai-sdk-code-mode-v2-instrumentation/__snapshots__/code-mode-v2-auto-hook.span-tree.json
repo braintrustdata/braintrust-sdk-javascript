@@ -538,7 +538,7 @@
                       "sdk_language": "typescript"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -957,7 +957,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             },
             {
@@ -1061,7 +1061,7 @@
                       "sdk_language": "typescript"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -1447,7 +1447,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             }
           ],
@@ -1990,7 +1990,7 @@
                       "sdk_language": "typescript"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -2409,7 +2409,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             },
             {
@@ -2513,7 +2513,7 @@
                       "sdk_language": "typescript"
                     },
                     "model": "gpt-5.4-nano-2026-03-17",
-                    "provider": "openai.responses",
+                    "provider": "openai",
                     "served_service_tier": "default"
                   },
                   "metrics": {
@@ -2899,7 +2899,7 @@
                   "sdk_language": "typescript"
                 },
                 "model": "gpt-5.4-nano-2026-03-17",
-                "provider": "openai.responses"
+                "provider": "openai"
               }
             }
           ],
