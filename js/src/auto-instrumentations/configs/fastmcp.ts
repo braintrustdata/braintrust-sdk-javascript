@@ -3,7 +3,12 @@ import { fastMCPChannels } from "../../instrumentation/providers/fastmcp-interce
 
 export const fastMCPConfigs: InstrumentationConfig[] = [
   // FastMCP publishes its session class in content-hashed ESM/CJS chunks.
-  ...["dist/chunk-*.js", "dist/chunk-*.cjs"].map((filePath) => ({
+  ...[
+    "dist/chunk-*.js",
+    "dist/chunk-*.cjs",
+    "dist/FastMCP-*.js",
+    "dist/FastMCP-*.cjs",
+  ].map((filePath) => ({
     channelName: fastMCPChannels.sessionConnect.channelName,
     module: {
       name: "fastmcp",
