@@ -2,6 +2,253 @@
   "entries": [
     {
       "callIndex": 0,
+      "id": "e46650273ae24df3",
+      "matchKey": "POST ai-gateway.vercel.sh/v3/ai/language-model",
+      "recordedAt": "2026-12-28T18:34:16.188Z",
+      "request": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "headers": {
+              "user-agent": "ai/6.0.287"
+            },
+            "maxOutputTokens": 32,
+            "prompt": [
+              {
+                "content": [
+                  {
+                    "text": "Reply with the single word blue.",
+                    "type": "text"
+                  }
+                ],
+                "role": "user"
+              }
+            ]
+          }
+        },
+        "headers": {},
+        "method": "POST",
+        "url": "https://ai-gateway.vercel.sh/v3/ai/language-model"
+      },
+      "response": {
+        "body": {
+          "kind": "json",
+          "value": {
+            "content": [
+              {
+                "text": "[REDACTED]",
+                "type": "reasoning"
+              }
+            ],
+            "finishReason": {
+              "raw": "MAX_TOKENS",
+              "unified": "length"
+            },
+            "providerMetadata": {
+              "gateway": {
+                "cost": "0.0003394",
+                "gatewayCost": "0.0003394",
+                "generationId": "[REDACTED]",
+                "inferenceCost": "0.0003394",
+                "inputInferenceCost": "0.0000994",
+                "marketCost": "0.0003394",
+                "outputInferenceCost": "0.00024",
+                "router": {
+                  "candidates": [
+                    {
+                      "model": "google/gemini-helium",
+                      "provider": "vertex",
+                      "reason": "ranked"
+                    },
+                    {
+                      "model": "google/gemini-helium",
+                      "provider": "google",
+                      "reason": "ranked"
+                    },
+                    {
+                      "model": "openai/gpt-6.2-sol",
+                      "provider": "azure",
+                      "reason": "ranked"
+                    },
+                    {
+                      "model": "openai/gpt-6.2-sol",
+                      "provider": "bedrock",
+                      "reason": "ranked"
+                    },
+                    {
+                      "model": "openai/gpt-6.2-sol",
+                      "provider": "openai",
+                      "reason": "ranked"
+                    },
+                    {
+                      "model": "google/gemini-helium",
+                      "provider": "vertex",
+                      "reason": "ranked"
+                    },
+                    {
+                      "model": "google/gemini-helium",
+                      "provider": "google",
+                      "reason": "ranked"
+                    },
+                    {
+                      "model": "google/gemini-4-neon",
+                      "provider": "vertex",
+                      "reason": "ranked"
+                    },
+                    {
+                      "model": "google/gemini-4-neon",
+                      "provider": "google",
+                      "reason": "ranked"
+                    }
+                  ],
+                  "decision": {
+                    "model": "vercel/decision",
+                    "outcome": "rated"
+                  },
+                  "selector": "intelligence",
+                  "slug": "auto",
+                  "tier": "light"
+                },
+                "routing": {
+                  "canonicalSlug": "google/gemini-helium",
+                  "clientSessionId": "[REDACTED]",
+                  "clientSessionIdSource": "fingerprint",
+                  "finalProvider": "vertex",
+                  "modelAttemptCount": 2,
+                  "modelAttempts": [
+                    {
+                      "canonicalSlug": "vercel/decision",
+                      "cost": "0.0000379",
+                      "gatewayCost": "0.0000379",
+                      "generationId": "[REDACTED]",
+                      "inferenceCost": "0.0000379",
+                      "inputInferenceCost": "0.0000379",
+                      "marketCost": "0.0000379",
+                      "outputInferenceCost": "0",
+                      "providerAttemptCount": 1,
+                      "providerAttempts": [
+                        {
+                          "credentialType": "system",
+                          "endTime": 1798482854727,
+                          "provider": "vercel",
+                          "startTime": 1798482854524,
+                          "statusCode": 200,
+                          "success": true
+                        }
+                      ],
+                      "role": "decision",
+                      "success": true,
+                      "surchargeCost": "0",
+                      "usage": {
+                        "inputTokens": 379,
+                        "outputTokens": 0
+                      }
+                    },
+                    {
+                      "canonicalSlug": "google/gemini-helium",
+                      "cost": "0.0003015",
+                      "gatewayCost": "0.0003015",
+                      "generationId": "[REDACTED]",
+                      "inferenceCost": "0.0003015",
+                      "inputInferenceCost": "0.0000615",
+                      "marketCost": "0.0003015",
+                      "outputInferenceCost": "0.00024",
+                      "providerAttemptCount": 1,
+                      "providerAttempts": [
+                        {
+                          "credentialType": "system",
+                          "endTime": 1798482856163,
+                          "provider": "vertex",
+                          "startTime": 1798482854740,
+                          "statusCode": 200,
+                          "success": true
+                        }
+                      ],
+                      "success": true,
+                      "surchargeCost": "0",
+                      "usage": {
+                        "inputTokens": 41,
+                        "outputTokens": 32
+                      }
+                    }
+                  ],
+                  "originalModelId": "google/gemini-helium",
+                  "resolvedProvider": "vertex",
+                  "totalProviderAttemptCount": 2
+                },
+                "surchargeCost": "0"
+              },
+              "vertex": {
+                "continuationToken": "[REDACTED]",
+                "finishMessage": null,
+                "groundingMetadata": null,
+                "promptFeedback": null,
+                "safetyRatings": null,
+                "serviceTier": null,
+                "urlContextMetadata": null,
+                "usageMetadata": {
+                  "candidatesTokenCount": 1,
+                  "candidatesTokensDetails": [
+                    {
+                      "modality": "TEXT",
+                      "tokenCount": 1
+                    }
+                  ],
+                  "promptTokenCount": 41,
+                  "promptTokensDetails": [
+                    {
+                      "modality": "TEXT",
+                      "tokenCount": 41
+                    }
+                  ],
+                  "thoughtsTokenCount": 31,
+                  "totalTokenCount": 73,
+                  "trafficType": "ON_DEMAND"
+                }
+              }
+            },
+            "usage": {
+              "inputTokens": {
+                "cacheRead": 0,
+                "noCache": 41,
+                "total": 41
+              },
+              "outputTokens": {
+                "reasoning": 31,
+                "text": 1,
+                "total": 32
+              },
+              "raw": {
+                "candidatesTokenCount": 1,
+                "candidatesTokensDetails": [
+                  {
+                    "modality": "TEXT",
+                    "tokenCount": 1
+                  }
+                ],
+                "promptTokenCount": 41,
+                "promptTokensDetails": [
+                  {
+                    "modality": "TEXT",
+                    "tokenCount": 41
+                  }
+                ],
+                "thoughtsTokenCount": 31,
+                "totalTokenCount": 73,
+                "trafficType": "ON_DEMAND"
+              }
+            },
+            "warnings": []
+          }
+        },
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 200
+      }
+    },
+    {
+      "callIndex": 0,
       "id": "c503b2460fd3fbbb",
       "matchKey": "POST api.openai.com/v1/responses",
       "recordedAt": "2026-11-06T21:17:47.304Z",

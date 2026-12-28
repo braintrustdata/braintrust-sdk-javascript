@@ -161,7 +161,8 @@ export const openAIChannels = defineInterceptor("openai", {
   betaChatCompletionsStream: channel<
     [OpenAIChatCreateParams],
     unknown,
-    OpenAIChatChannelExtras
+    OpenAIChatChannelExtras,
+    OpenAIChatCompletionChunk
   >({
     channelName: "beta.chat.completions.stream",
   }),

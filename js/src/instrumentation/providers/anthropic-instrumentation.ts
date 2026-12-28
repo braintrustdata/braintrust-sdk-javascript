@@ -1,3 +1,7 @@
+import {
+  applyVercelAutoRoutingCost,
+  vercelAutoRoutingMetadata,
+} from "./vercel-ai-gateway";
 import { serviceTierMetadata } from "../core/service-tier";
 import type { Span } from "../../logger/core";
 import { omitMediaData } from "../../wrappers/attachment-utils";
@@ -47,9 +51,12 @@ import type {
   AnthropicUsage,
 } from "../../vendor-sdk-types/anthropic";
 import { registerAnthropicSessionStreamCollector } from "../../wrappers/anthropic-session-collector";
-import { finalizeAnthropicTokens } from "../../wrappers/anthropic-tokens-util";
+import {
+  finalizeAnthropicTokens,
+  toNumericMetrics,
+} from "../../wrappers/anthropic-tokens-util";
 import { isAutoInstrumentationSuppressed } from "../auto-instrumentation-suppression";
-import type { ChannelMessage } from "../core/tracing-types";
+import type { AsyncEndOf, ChannelMessage } from "../core/tracing-types";
 import { anthropicChannels } from "./anthropic-interceptors";
 
 type AnthropicToolRunnerState = {
@@ -119,6 +126,7 @@ class AnthropicInstrumentationConsumer {
   }
 
   private subscribeToAnthropicChannels(): void {
+    type MessageEnd = AsyncEndOf<typeof anthropicChannels.messagesCreate>;
     const anthropicConfig = {
       name: "anthropic.messages.create",
       type: SpanTypeAttribute.LLM,
@@ -140,18 +148,22 @@ class AnthropicInstrumentationConsumer {
           ? { role: message.role, content: message.content }
           : null;
       },
-      extractMetrics: (message: AnthropicMessage, startTime?: number) => {
+      extractMetrics: (
+        message: AnthropicMessage,
+        startTime?: number,
+        event?: MessageEnd,
+      ) => {
         const metrics = parseMetricsFromUsage(message?.usage);
         if (startTime) {
           metrics.time_to_first_token = getCurrentUnixTimestamp() - startTime;
         }
-        const finalized = finalizeAnthropicTokens(metrics);
-        // Filter out undefined values to match Record<string, number> type
-        return Object.fromEntries(
-          Object.entries(finalized).filter(
-            (entry): entry is [string, number] => entry[1] !== undefined,
-          ),
+        const finalized = toNumericMetrics(finalizeAnthropicTokens(metrics));
+        applyVercelAutoRoutingCost(
+          finalized,
+          message?.provider_metadata?.gateway,
+          event?.arguments?.[0].model,
         );
+        return finalized;
       },
       extractChunkMetadata: (event: AnthropicStreamEvent) =>
         serviceTierMetadata({
@@ -162,10 +174,17 @@ class AnthropicInstrumentationConsumer {
                 ? event.usage?.service_tier
                 : undefined,
         }),
-      extractMetadata: (message: AnthropicMessage) => {
+      extractMetadata: (message: AnthropicMessage, event?: MessageEnd) => {
         const metadata: Record<string, unknown> = serviceTierMetadata({
           served: message?.usage?.service_tier,
         });
+        Object.assign(
+          metadata,
+          vercelAutoRoutingMetadata(
+            message?.provider_metadata?.gateway,
+            event?.arguments?.[0].model,
+          ),
+        );
         const metas = ["stop_reason", "stop_sequence"] as const;
         for (const m of metas) {
           if (message?.[m] !== undefined) {
@@ -174,8 +193,11 @@ class AnthropicInstrumentationConsumer {
         }
         return metadata;
       },
-      aggregateChunks: (chunks: AnthropicStreamEvent[]) =>
-        aggregateAnthropicStreamChunks(chunks),
+      aggregateChunks: (
+        chunks: AnthropicStreamEvent[],
+        _result?: unknown,
+        event?: MessageEnd,
+      ) => aggregateAnthropicStreamChunks(chunks, event?.arguments?.[0].model),
     };
 
     // Messages API - supports streaming via stream=true parameter
@@ -1400,6 +1422,7 @@ type ToolUseLikeContentBlock = {
 
 export function aggregateAnthropicStreamChunks(
   chunks: AnthropicStreamEvent[],
+  requestedModel?: unknown,
 ): {
   output: unknown;
   metrics: Record<string, number>;
@@ -1502,6 +1525,14 @@ export function aggregateAnthropicStreamChunks(
           // stop_reason, stop_sequence, etc.
           metadata = { ...metadata, ...event.delta };
         }
+        if (event.provider_metadata?.gateway) {
+          const gateway = event.provider_metadata.gateway;
+          Object.assign(
+            metadata,
+            vercelAutoRoutingMetadata(gateway, requestedModel),
+          );
+          applyVercelAutoRoutingCost(metrics, gateway, requestedModel);
+        }
         break;
     }
   }
@@ -1530,13 +1561,7 @@ export function aggregateAnthropicStreamChunks(
     }
   }
 
-  const finalized = finalizeAnthropicTokens(metrics);
-  // Filter out undefined values to match Record<string, number> type
-  const filteredMetrics = Object.fromEntries(
-    Object.entries(finalized).filter(
-      (entry): entry is [string, number] => entry[1] !== undefined,
-    ),
-  );
+  const filteredMetrics = toNumericMetrics(finalizeAnthropicTokens(metrics));
 
   return {
     output,

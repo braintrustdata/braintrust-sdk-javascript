@@ -1,3 +1,4 @@
+import { vercelAutoRoutingMetadata } from "../../instrumentation/providers/vercel-ai-gateway";
 import { aiSDKServiceTierMetadata } from "../../instrumentation/providers/ai-sdk-service-tier";
 import { debugLogger } from "../../debug-logger";
 import {
@@ -15,6 +16,7 @@ import {
 } from "../../util";
 import {
   _internalResumeSpan,
+  currentSpan,
   logError,
   startSpan,
   withCurrent,
@@ -32,6 +34,7 @@ import {
 } from "./tool-model-output";
 import {
   createAISDKIntegrationMetadata,
+  pendingAISDKWrapperSpans,
   DEFAULT_DENY_OUTPUT_PATHS,
   extractWorkflowMetadataFromCallParams,
   extractTokenMetrics,
@@ -112,6 +115,7 @@ type OperationState = {
   recordInputs?: boolean;
   recordOutputs?: boolean;
   modelCallProviderOptions?: unknown;
+  modelId?: string;
   tools?: unknown;
   // Tool spans that log their toModelOutput result once the SDK reports it.
   modelOutputToolSpans?: Map<string, Span>;
@@ -522,12 +526,23 @@ export function braintrustAISDKTelemetry(): any {
         ...(shouldRecordOutputs(event)
           ? {
               output: withCurrent(span, () =>
-                processAISDKOutput(result, DEFAULT_DENY_OUTPUT_PATHS),
+                processAISDKOutput(
+                  result,
+                  DEFAULT_DENY_OUTPUT_PATHS,
+                  undefined,
+                  state?.modelId ?? event.modelId,
+                ),
               ),
             }
           : {}),
         metrics,
-        metadata: aiSDKServiceTierMetadata(event.providerMetadata, "served"),
+        metadata: {
+          ...aiSDKServiceTierMetadata(event.providerMetadata, "served"),
+          ...vercelAutoRoutingMetadata(
+            event.providerMetadata?.gateway,
+            state?.modelId ?? event.modelId,
+          ),
+        },
       });
       span.end();
       objectSpans.delete(operationKey);
@@ -674,7 +689,7 @@ export function braintrustAISDKTelemetry(): any {
           ? {
               output: withCurrent(state.span, () =>
                 applyAISDKToolModelOutputs(
-                  finishOutput(result, state.operationName),
+                  finishOutput(result, state.operationName, state.modelId),
                   aiSDKModelOutputToolNames(state.tools),
                 ),
               ),
@@ -784,9 +799,11 @@ export function braintrustAISDKTelemetry(): any {
         ) {
           thinkRun = undefined;
         }
+        const parent = currentSpan();
         const wrapperSpan = workflowAgent
           ? currentWorkflowAgentWrapperSpan()
-          : thinkRun?.span;
+          : (thinkRun?.span ??
+            (pendingAISDKWrapperSpans.delete(parent) ? parent : undefined));
         const ownsSpan = !wrapperSpan;
         const harnessTurnParent = currentHarnessTurnParent();
         const durableParent =
@@ -835,6 +852,7 @@ export function braintrustAISDKTelemetry(): any {
           recordInputs: event.recordInputs,
           recordOutputs: event.recordOutputs,
           modelCallProviderOptions: event.providerOptions,
+          modelId: event.modelId,
           tools: (event as { tools?: unknown }).tools,
         });
 
@@ -941,6 +959,7 @@ export function braintrustAISDKTelemetry(): any {
         if (shouldSkipTelemetryChildren(state)) {
           return;
         }
+        if (state && event.modelId) state.modelId = event.modelId;
         const operationName = state?.operationName ?? "generateText";
         const callInput = operationInput(event, operationName);
         const workflowAgent = operationName === "WorkflowAgent.stream";
@@ -1118,12 +1137,23 @@ export function braintrustAISDKTelemetry(): any {
           ...(shouldRecordOutputs(event)
             ? {
                 output: withCurrent(span, () =>
-                  processAISDKOutput(result, DEFAULT_DENY_OUTPUT_PATHS),
+                  processAISDKOutput(
+                    result,
+                    DEFAULT_DENY_OUTPUT_PATHS,
+                    undefined,
+                    state?.modelId ?? event.modelId,
+                  ),
                 ),
               }
             : {}),
           metrics,
-          metadata: aiSDKServiceTierMetadata(event.providerMetadata, "served"),
+          metadata: {
+            ...aiSDKServiceTierMetadata(event.providerMetadata, "served"),
+            ...vercelAutoRoutingMetadata(
+              event.providerMetadata?.gateway,
+              state?.modelId ?? event.modelId,
+            ),
+          },
         });
         span.end();
       });
@@ -1136,6 +1166,7 @@ export function braintrustAISDKTelemetry(): any {
         if (shouldSkipTelemetryChildren(state)) {
           return;
         }
+        if (state && event.modelId) state.modelId = event.modelId;
         const openSpan = operationKey
           ? objectSpans.get(operationKey)
           : undefined;
@@ -1698,6 +1729,7 @@ function safePerformance(
 function finishOutput(
   result: AISDKResult | AISDKEmbeddingResult | AISDKRerankResult,
   operationName: string,
+  requestedModel?: string,
 ): unknown {
   if (operationName === "embed" || operationName === "embedMany") {
     return processAISDKEmbeddingOutput(
@@ -1713,5 +1745,10 @@ function finishOutput(
     );
   }
 
-  return processAISDKOutput(result as AISDKResult, DEFAULT_DENY_OUTPUT_PATHS);
+  return processAISDKOutput(
+    result,
+    DEFAULT_DENY_OUTPUT_PATHS,
+    undefined,
+    requestedModel,
+  );
 }

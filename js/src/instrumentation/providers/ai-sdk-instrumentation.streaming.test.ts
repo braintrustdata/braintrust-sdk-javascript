@@ -335,6 +335,75 @@ describe("AI SDK streaming instrumentation", () => {
     );
   });
 
+  test("retains Gateway finish metadata only for the routed model call", async () => {
+    const gateway = {
+      cost: "0.12",
+      routing: {
+        canonicalSlug: "google/target",
+        finalProvider: "vertex",
+        clientSessionId: "private",
+      },
+      router: { slug: "auto", decision: { outcome: "pin" } },
+    };
+    const finish = {
+      type: "finish",
+      usage: { inputTokens: 7, outputTokens: 3 },
+      providerMetadata: { gateway, google: { serviceTier: "flex" } },
+    };
+    const params = {
+      model: {
+        provider: "gateway",
+        modelId: "vercel/auto",
+        specificationVersion: "v3",
+        async doGenerate() {
+          throw new Error("unexpected generation");
+        },
+        async doStream(_params: unknown) {
+          return {
+            stream: new ReadableStream({
+              start(controller) {
+                controller.enqueue({ type: "text-delta", delta: "blue" });
+                controller.enqueue(finish);
+                controller.close();
+              },
+            }),
+          };
+        },
+      },
+    };
+    const result = await aiSDKChannels.streamText.invoke(
+      () => params.model.doStream(params),
+      undefined,
+      [params],
+      {},
+    );
+    const parts = [];
+    for await (const part of (result as any).stream) parts.push(part);
+    expect(parts[1]).toBe(finish);
+    const rows = (await backgroundLogger.drain()) as any[];
+    const model = rows.find((row) => row.span_attributes.type === "llm");
+    expect(model).toMatchObject({
+      output: { text: "blue" },
+      metadata: {
+        requested_model: "vercel/auto",
+        model: "google/target",
+        provider: "vercel_ai_gateway",
+        served_service_tier: "flex",
+        gateway: { router: "auto", outcome: "pin", final_provider: "vertex" },
+      },
+      metrics: {
+        estimated_cost: 0.12,
+        tokens: 10,
+        time_to_first_token: expect.any(Number),
+      },
+    });
+    expect(model.metadata.gateway).not.toHaveProperty("decision_cost_usd");
+    expect(JSON.stringify(rows)).not.toContain("private");
+    expect(
+      rows.filter((row) => row.metrics?.estimated_cost !== undefined),
+    ).toHaveLength(1);
+  });
+
   test("streamText child span logs missing usage diagnostic when finish usage is empty", async () => {
     expect(await backgroundLogger.drain()).toHaveLength(0);
 

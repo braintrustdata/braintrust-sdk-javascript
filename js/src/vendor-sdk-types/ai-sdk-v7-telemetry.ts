@@ -1,4 +1,5 @@
 import type {
+  AISDKProviderMetadata,
   AISDKExtractionInput,
   AISDKExtractionResult,
   AISDKEvaluateParams,
@@ -73,6 +74,7 @@ export interface AISDKV7LanguageModelCallEndEvent
   content?: unknown;
   finishReason?: unknown;
   responseId?: string;
+  providerMetadata?: AISDKProviderMetadata;
   usage?: unknown;
   [BRAINTRUST_AI_SDK_V7_OPERATION_KEY]?: string;
   [key: string]: unknown;
@@ -103,7 +105,7 @@ export interface AISDKV7ObjectStepEndEvent
   callId: string;
   finishReason?: unknown;
   objectText?: string;
-  providerMetadata?: unknown;
+  providerMetadata?: AISDKProviderMetadata;
   reasoning?: unknown;
   request?: unknown;
   response?: unknown;

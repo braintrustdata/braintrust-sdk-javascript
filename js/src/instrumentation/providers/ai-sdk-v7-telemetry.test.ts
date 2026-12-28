@@ -1271,6 +1271,143 @@ describe("braintrustAISDKTelemetry", () => {
     },
   );
 
+  it("resolves each model call separately when a rule switches the target", async () => {
+    const telemetry = braintrustAISDKTelemetry();
+    const event = {
+      callId: "routed",
+      operationId: "ai.generateText",
+      provider: "gateway",
+    };
+    telemetry.onStart({ ...event, modelId: "team/alias" });
+    for (const [modelId, canonicalSlug, cost] of [
+      ["team/alias", "google/first", "0.1"],
+      ["vercel/auto", "anthropic/second", "0.2"],
+    ]) {
+      telemetry.onLanguageModelCallStart({ ...event, modelId });
+      telemetry.onLanguageModelCallEnd({
+        ...event,
+        usage: { inputTokens: 2, outputTokens: 1 },
+        providerMetadata: {
+          gateway: {
+            cost,
+            router: { slug: "auto", tier: "standard" },
+            routing: { canonicalSlug, clientSessionId: "private-session" },
+          },
+        },
+      });
+    }
+    telemetry.onEnd(event);
+    const rows = (await backgroundLogger.drain()) as Record<string, any>[];
+    expect(rows).toHaveLength(3);
+    expect(rows[0].metrics?.estimated_cost).toBeUndefined();
+    expect(rows.slice(1)).toMatchObject([
+      {
+        metadata: { model: "google/first", requested_model: "team/alias" },
+        metrics: { estimated_cost: 0.1 },
+      },
+      {
+        metadata: { model: "anthropic/second", requested_model: "vercel/auto" },
+        metrics: { estimated_cost: 0.2 },
+      },
+    ]);
+    expect(JSON.stringify(rows)).not.toContain("private-session");
+  });
+
+  it("keeps the object call's price and target when content recording is disabled", async () => {
+    const telemetry = braintrustAISDKTelemetry();
+    const event = {
+      callId: "private-auto-object",
+      operationId: "ai.streamObject",
+      provider: "gateway",
+      recordInputs: false,
+      recordOutputs: false,
+    };
+    telemetry.onStart({ ...event, modelId: "vercel/auto" });
+    telemetry.onObjectStepStart({
+      ...event,
+      promptMessages: [{ role: "user", content: "private-prompt" }],
+    });
+    telemetry.onObjectStepEnd({
+      ...event,
+      objectText: '{"answer":"private-answer"}',
+      msToFirstChunk: 150,
+      providerMetadata: {
+        gateway: {
+          cost: "0",
+          marketCost: "0.01",
+          routing: {
+            canonicalSlug: "google/only",
+            clientSessionId: "private-session",
+          },
+        },
+      },
+    });
+    telemetry.onEnd(event);
+    const rows = await backgroundLogger.drain();
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toMatchObject({
+      metadata: { model: "google/only", requested_model: "vercel/auto" },
+      metrics: { estimated_cost: 0, time_to_first_token: 0.15 },
+    });
+    for (const row of rows) {
+      expect(row).not.toHaveProperty("input");
+      expect(row).not.toHaveProperty("output");
+    }
+    expect(JSON.stringify(rows)).not.toMatch(/private-(session|prompt|answer)/);
+  });
+
+  it("shares one parent and one priced child with a wrapped namespace", async () => {
+    const telemetry = braintrustAISDKTelemetry();
+    const event = {
+      callId: "combined",
+      operationId: "ai.generateText",
+      provider: "gateway",
+      modelId: "vercel/auto",
+    };
+    const model = {
+      modelId: event.modelId,
+      provider: event.provider,
+      async doGenerate() {
+        return {
+          text: "blue",
+          usage: { inputTokens: 3, outputTokens: 1 },
+          providerMetadata: {
+            gateway: {
+              cost: "0.1",
+              router: { slug: "auto" },
+              routing: { canonicalSlug: "google/served" },
+            },
+          },
+        };
+      },
+    };
+    const sdk = wrapAISDK({
+      registerTelemetry: () => {},
+      async generateText(params: { model: typeof model }) {
+        telemetry.onStart(event);
+        telemetry.onLanguageModelCallStart(event);
+        const result = await telemetry.executeLanguageModelCall({
+          ...event,
+          execute: () => params.model.doGenerate(),
+        });
+        telemetry.onLanguageModelCallEnd({ ...event, ...result });
+        telemetry.onEnd({ ...event, ...result });
+        return result;
+      },
+    });
+    const result = await sdk.generateText({ model });
+    expect(result.providerMetadata.gateway.cost).toBe("0.1");
+    const rows = (await backgroundLogger.drain()) as Record<string, any>[];
+    expect(rows).toHaveLength(2);
+    expect(rows[0].span_attributes.name).toBe("generateText");
+    expect(rows[0].metrics?.estimated_cost).toBeUndefined();
+    expect(rows[1]).toMatchObject({
+      span_parents: [rows[0].span_id],
+      metadata: { model: "google/served", requested_model: "vercel/auto" },
+      metrics: { estimated_cost: 0.1 },
+    });
+  });
+
   it("attributes gateway embedding spans to the model provider", async () => {
     const telemetry = braintrustAISDKTelemetry();
     const event = {

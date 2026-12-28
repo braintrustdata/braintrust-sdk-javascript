@@ -1,3 +1,4 @@
+import type { VercelGatewayMetadata } from "./vercel-ai-gateway";
 /**
  * Vendored types for the OpenAI SDK which our wrapper and instrumentation consume.
  *
@@ -99,6 +100,7 @@ interface OpenAIChatAudio {
 }
 
 export interface OpenAIChatMessage {
+  provider_metadata?: { gateway?: VercelGatewayMetadata };
   role?: string;
   content?: unknown;
   reasoning_content?: string | null;
@@ -138,6 +140,7 @@ export interface OpenAIChatCompletion {
 }
 
 interface OpenAIChatDelta {
+  provider_metadata?: { gateway?: VercelGatewayMetadata };
   role?: string;
   content?: string;
   reasoning_content?: string | null;
@@ -181,6 +184,7 @@ export interface OpenAIModerationResponse {
 }
 
 export interface OpenAIResponse {
+  provider_metadata?: { gateway?: VercelGatewayMetadata };
   service_tier?: string | null;
   output?: unknown;
   usage?: OpenAIUsage;

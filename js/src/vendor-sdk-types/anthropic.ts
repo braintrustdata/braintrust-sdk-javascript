@@ -1,3 +1,4 @@
+import type { VercelGatewayMetadata } from "./vercel-ai-gateway";
 /**
  * A vendered type for the anthropic SDK which our wrapper consumes.
  *
@@ -146,6 +147,7 @@ export interface AnthropicBase64Source {
 // Responses
 
 export interface AnthropicMessage {
+  provider_metadata?: { gateway?: VercelGatewayMetadata };
   role: string;
   content: AnthropicOutputContentBlock[];
   usage?: AnthropicUsage;
@@ -247,6 +249,7 @@ export type AnthropicStreamEvent =
   | { type: "content_block_stop"; index: number }
   | {
       type: "message_delta";
+      provider_metadata?: { gateway?: VercelGatewayMetadata };
       delta: { stop_reason?: string; stop_sequence?: string | null };
       usage?: AnthropicUsage;
     }

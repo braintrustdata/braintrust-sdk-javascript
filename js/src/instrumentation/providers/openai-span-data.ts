@@ -1,4 +1,6 @@
 import { processOpenAIInputAttachments } from "./openai-audio";
+import { vercelAutoRoutingMetadata } from "./vercel-ai-gateway";
+import type { OpenAIResponse } from "../../vendor-sdk-types/openai";
 import { serviceTierMetadata } from "../core/service-tier";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {
@@ -152,12 +154,21 @@ export const openAIResponsesWithTracedUsage = (shared[tracedUsageKey] ??=
   new WeakSet<object>());
 
 export function extractOpenAIResponsesMetadata(
-  result: Record<string, unknown> | undefined,
+  result: OpenAIResponse | undefined,
+  requestedModel?: unknown,
 ): Record<string, unknown> | undefined {
   if (!result) {
     return undefined;
   }
   const { output: _output, usage: _usage, ...metadata } = result;
+  const routed = vercelAutoRoutingMetadata(
+    result.provider_metadata?.gateway,
+    requestedModel,
+  );
+  if (routed) {
+    delete metadata.provider_metadata;
+    Object.assign(metadata, routed);
+  }
   Object.assign(metadata, serviceTierMetadata({ served: result.service_tier }));
   return Object.keys(metadata).length > 0 ? metadata : undefined;
 }

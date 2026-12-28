@@ -1,3 +1,4 @@
+import type { VercelGatewayMetadata } from "./vercel-ai-gateway";
 import type { AISDKVideoParams } from "./ai-sdk-video";
 
 /**
@@ -52,20 +53,8 @@ export interface AISDKUsage {
   completion_audio_tokens?: number;
 }
 
-interface AISDKGatewayRouting {
-  resolvedProvider?: string;
-  finalProvider?: string;
-  resolvedProviderApiModelId?: string;
-}
-
-interface AISDKGatewayMetadata {
-  routing?: AISDKGatewayRouting;
-  cost?: number | string;
-  marketCost?: number | string;
-}
-
 export interface AISDKProviderMetadata {
-  gateway?: AISDKGatewayMetadata;
+  gateway?: VercelGatewayMetadata;
   [key: string]: unknown;
 }
 
@@ -180,6 +169,7 @@ export interface AISDKMessage {
 }
 
 export interface AISDKModelStreamChunk {
+  providerMetadata?: AISDKProviderMetadata;
   type: string;
   textDelta?: string;
   delta?: string;
