@@ -9,6 +9,7 @@ import {
   describe,
   expect,
   test,
+  vi,
 } from "vite-plus/test";
 import { TestBackgroundLogger, initLogger } from "../../logger/core";
 import { _exportsForTestingOnly } from "../../logger/testing";
@@ -20,6 +21,7 @@ import {
 } from "../../wrappers/ai-sdk/harness-agent-context";
 import { braintrustAISDKTelemetry } from "../../wrappers/ai-sdk/telemetry";
 import { workflowAgentWrapperSpanCountForTesting } from "../../wrappers/ai-sdk/workflow-agent-context";
+import type { AISDKCallParams } from "../../vendor-sdk-types/ai-sdk";
 import { aiSDKChannels } from "./ai-sdk-interceptors";
 
 try {
@@ -46,6 +48,45 @@ describe("AI SDK streaming instrumentation", () => {
 
   afterEach(() => {
     _exportsForTestingOnly.clearTestBackgroundLogger();
+  });
+
+  test("preserves stream telemetry settings when requesting completion events", () => {
+    registerInstrumentation();
+    const invoke = (options: AISDKCallParams, moduleVersion = "7.1.17") =>
+      aiSDKChannels.streamTextV7.invoke(
+        (params: AISDKCallParams) => params,
+        undefined,
+        [options],
+        { moduleVersion },
+      );
+    const globalIntegration = { onStart: vi.fn() };
+    vi.stubGlobal("AI_SDK_TELEMETRY_INTEGRATIONS", [globalIntegration]);
+    try {
+      const completion = { onEnd: expect.any(Function) };
+      expect(invoke({}).telemetry?.integrations).toEqual([
+        globalIntegration,
+        completion,
+      ]);
+
+      const local = { onStepEnd: vi.fn() };
+      const settings = Object.freeze({
+        integrations: local,
+        recordOutputs: false,
+      });
+      const options = Object.freeze({ experimental_telemetry: settings });
+      expect(invoke(options).telemetry).toEqual({
+        recordOutputs: false,
+        integrations: [local, completion],
+      });
+      expect(invoke(options, "7.1.16")).toBe(options);
+
+      const disabled = { telemetry: { isEnabled: false } };
+      expect(invoke(disabled)).toBe(disabled);
+      const existing = { telemetry: { integrations: [{ onEnd: vi.fn() }] } };
+      expect(invoke(existing)).toBe(existing);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test("wrapAISDK traces direct model calls with nested usage", async () => {

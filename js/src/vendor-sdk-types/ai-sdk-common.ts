@@ -232,8 +232,8 @@ export interface AISDKRerankParams {
 }
 
 export interface AISDKCallParams {
-  telemetry?: { isEnabled?: boolean };
-  experimental_telemetry?: { isEnabled?: boolean };
+  telemetry?: { isEnabled?: boolean; integrations?: unknown };
+  experimental_telemetry?: { isEnabled?: boolean; integrations?: unknown };
   model?: AISDKModel;
   instructions?: unknown;
   prompt?: string | AISDKMessage[] | Record<string, unknown>;
