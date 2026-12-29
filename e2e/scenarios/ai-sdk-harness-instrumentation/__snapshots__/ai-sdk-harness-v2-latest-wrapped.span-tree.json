@@ -1,0 +1,618 @@
+{
+  "span_tree": [
+    {
+      "name": "HarnessAgent.generate",
+      "type": "task",
+      "children": [
+        {
+          "name": "harness",
+          "type": "function",
+          "children": [
+            {
+              "name": "doGenerate",
+              "type": "llm",
+              "children": [],
+              "input": {
+                "messages": [
+                  {
+                    "role": "user"
+                  }
+                ]
+              },
+              "metadata": {
+                "braintrust": {
+                  "integration_name": "ai-sdk",
+                  "sdk_language": "typescript"
+                }
+              }
+            }
+          ],
+          "input": {
+            "activeTools": [
+              "bash",
+              "webSearch"
+            ],
+            "maxRetries": 0,
+            "messages": [
+              {
+                "role": "user"
+              }
+            ],
+            "tools": {
+              "bash": {
+                "commonName": "bash",
+                "description": "Execute a shell command",
+                "inputSchema": {
+                  "$schema": "http://json-schema.org/draft-07/schema#",
+                  "additionalProperties": false,
+                  "properties": {
+                    "command": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "command"
+                  ],
+                  "type": "object"
+                },
+                "nativeName": "shell",
+                "toolUseKind": "bash"
+              },
+              "webSearch": {
+                "commonName": "webSearch",
+                "description": "Search the web",
+                "inputSchema": {
+                  "$schema": "http://json-schema.org/draft-07/schema#",
+                  "additionalProperties": false,
+                  "properties": {
+                    "query": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "query"
+                  ],
+                  "type": "object"
+                },
+                "nativeName": "web_search",
+                "toolUseKind": "readonly"
+              }
+            }
+          },
+          "metadata": {
+            "braintrust": {
+              "integration_name": "ai-sdk",
+              "sdk_language": "typescript"
+            }
+          }
+        },
+        {
+          "name": "harness",
+          "type": "function",
+          "children": [
+            {
+              "name": "doGenerate",
+              "type": "llm",
+              "children": [],
+              "input": {
+                "messages": []
+              },
+              "output": {
+                "finishReason": "stop",
+                "response": {
+                  "id": "<span:1>"
+                },
+                "usage": {
+                  "inputTokenDetails": {
+                    "cacheReadTokens": 14336,
+                    "cacheWriteTokens": 0,
+                    "noCacheTokens": 8049
+                  },
+                  "inputTokens": 22385,
+                  "outputTokenDetails": {
+                    "textTokens": 202
+                  },
+                  "outputTokens": 202,
+                  "totalTokens": 22587
+                }
+              },
+              "metadata": {
+                "braintrust": {
+                  "integration_name": "ai-sdk",
+                  "sdk_language": "typescript"
+                }
+              },
+              "metrics": {
+                "completion_tokens": 202,
+                "prompt_cache_creation_tokens": 0,
+                "prompt_cached_tokens": 14336,
+                "prompt_tokens": 22385,
+                "tokens": 22587
+              }
+            }
+          ],
+          "input": {
+            "activeTools": [
+              "bash",
+              "webSearch"
+            ],
+            "maxRetries": 0,
+            "messages": [],
+            "tools": {
+              "bash": {
+                "commonName": "bash",
+                "description": "Execute a shell command",
+                "inputSchema": {
+                  "$schema": "http://json-schema.org/draft-07/schema#",
+                  "additionalProperties": false,
+                  "properties": {
+                    "command": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "command"
+                  ],
+                  "type": "object"
+                },
+                "nativeName": "shell",
+                "toolUseKind": "bash"
+              },
+              "webSearch": {
+                "commonName": "webSearch",
+                "description": "Search the web",
+                "inputSchema": {
+                  "$schema": "http://json-schema.org/draft-07/schema#",
+                  "additionalProperties": false,
+                  "properties": {
+                    "query": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "query"
+                  ],
+                  "type": "object"
+                },
+                "nativeName": "web_search",
+                "toolUseKind": "readonly"
+              }
+            }
+          },
+          "output": {
+            "finishReason": "stop",
+            "response": {
+              "id": "<span:1>",
+              "messages": [],
+              "modelId": "",
+              "timestamp": "<timestamp>"
+            },
+            "totalUsage": {
+              "inputTokenDetails": {
+                "cacheReadTokens": 14336,
+                "cacheWriteTokens": 0,
+                "noCacheTokens": 8049
+              },
+              "inputTokens": 22385,
+              "outputTokenDetails": {
+                "textTokens": 202
+              },
+              "outputTokens": 202,
+              "totalTokens": 22587
+            },
+            "usage": {
+              "inputTokenDetails": {
+                "cacheReadTokens": 14336,
+                "cacheWriteTokens": 0,
+                "noCacheTokens": 8049
+              },
+              "inputTokens": 22385,
+              "outputTokenDetails": {
+                "textTokens": 202
+              },
+              "outputTokens": 202,
+              "totalTokens": 22587
+            },
+            "warnings": []
+          },
+          "metadata": {
+            "braintrust": {
+              "integration_name": "ai-sdk",
+              "sdk_language": "typescript"
+            }
+          }
+        }
+      ],
+      "input": {
+        "prompt": "Run the built-in bash command \"touch /workspace/generate-started; sleep 5; printf GENERATE_OK\" exactly once. After it finishes, reply exactly GENERATE_OK."
+      },
+      "output": {
+        "finishReason": "stop",
+        "response": {
+          "id": "<span:1>",
+          "messages": [],
+          "modelId": "",
+          "timestamp": "<timestamp>"
+        },
+        "totalUsage": {
+          "inputTokenDetails": {
+            "cacheReadTokens": 14336,
+            "cacheWriteTokens": 0,
+            "noCacheTokens": 8049
+          },
+          "inputTokens": 22385,
+          "outputTokenDetails": {
+            "textTokens": 202
+          },
+          "outputTokens": 202,
+          "totalTokens": 22587
+        },
+        "usage": {
+          "inputTokenDetails": {
+            "cacheReadTokens": 14336,
+            "cacheWriteTokens": 0,
+            "noCacheTokens": 8049
+          },
+          "inputTokens": 22385,
+          "outputTokenDetails": {
+            "textTokens": 202
+          },
+          "outputTokens": 202,
+          "totalTokens": 22587
+        },
+        "warnings": []
+      },
+      "metadata": {
+        "braintrust": {
+          "integration_name": "ai-sdk",
+          "sdk_language": "typescript"
+        },
+        "harnessId": "codex",
+        "permissionMode": "allow-all",
+        "scenario": "ai-sdk-harness-instrumentation",
+        "sessionId": "shared-harness-session",
+        "testRunId": "<run:1>",
+        "tools": {
+          "bash": {
+            "commonName": "bash",
+            "description": "Execute a shell command",
+            "inputSchema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": false,
+              "properties": {
+                "command": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "command"
+              ],
+              "type": "object"
+            },
+            "nativeName": "shell",
+            "toolUseKind": "bash"
+          },
+          "webSearch": {
+            "commonName": "webSearch",
+            "description": "Search the web",
+            "inputSchema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": false,
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            },
+            "nativeName": "web_search",
+            "toolUseKind": "readonly"
+          }
+        }
+      },
+      "metrics": {
+        "completion_tokens": 202,
+        "prompt_cache_creation_tokens": 0,
+        "prompt_cached_tokens": 14336,
+        "prompt_tokens": 22385,
+        "tokens": 22587
+      }
+    },
+    {
+      "name": "HarnessAgent.stream",
+      "type": "task",
+      "children": [
+        {
+          "name": "harness",
+          "type": "function",
+          "children": [
+            {
+              "name": "doGenerate",
+              "type": "llm",
+              "children": [],
+              "input": {
+                "messages": [
+                  {
+                    "role": "user"
+                  }
+                ]
+              },
+              "metadata": {
+                "braintrust": {
+                  "integration_name": "ai-sdk",
+                  "sdk_language": "typescript"
+                }
+              }
+            }
+          ],
+          "input": {
+            "activeTools": [
+              "bash",
+              "webSearch"
+            ],
+            "maxRetries": 0,
+            "messages": [
+              {
+                "role": "user"
+              }
+            ],
+            "tools": {
+              "bash": {
+                "commonName": "bash",
+                "description": "Execute a shell command",
+                "inputSchema": {
+                  "$schema": "http://json-schema.org/draft-07/schema#",
+                  "additionalProperties": false,
+                  "properties": {
+                    "command": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "command"
+                  ],
+                  "type": "object"
+                },
+                "nativeName": "shell",
+                "toolUseKind": "bash"
+              },
+              "webSearch": {
+                "commonName": "webSearch",
+                "description": "Search the web",
+                "inputSchema": {
+                  "$schema": "http://json-schema.org/draft-07/schema#",
+                  "additionalProperties": false,
+                  "properties": {
+                    "query": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "query"
+                  ],
+                  "type": "object"
+                },
+                "nativeName": "web_search",
+                "toolUseKind": "readonly"
+              }
+            }
+          },
+          "metadata": {
+            "braintrust": {
+              "integration_name": "ai-sdk",
+              "sdk_language": "typescript"
+            }
+          }
+        },
+        {
+          "name": "harness",
+          "type": "function",
+          "children": [
+            {
+              "name": "doGenerate",
+              "type": "llm",
+              "children": [],
+              "input": {
+                "messages": []
+              },
+              "output": {
+                "finishReason": "stop",
+                "response": {
+                  "id": "<span:1>"
+                },
+                "usage": {
+                  "inputTokenDetails": {
+                    "cacheReadTokens": 21504,
+                    "cacheWriteTokens": 0,
+                    "noCacheTokens": 852
+                  },
+                  "inputTokens": 22356,
+                  "outputTokenDetails": {
+                    "textTokens": 188
+                  },
+                  "outputTokens": 188,
+                  "totalTokens": 22544
+                }
+              },
+              "metadata": {
+                "braintrust": {
+                  "integration_name": "ai-sdk",
+                  "sdk_language": "typescript"
+                }
+              },
+              "metrics": {
+                "completion_tokens": 188,
+                "prompt_cache_creation_tokens": 0,
+                "prompt_cached_tokens": 21504,
+                "prompt_tokens": 22356,
+                "tokens": 22544
+              }
+            }
+          ],
+          "input": {
+            "activeTools": [
+              "bash",
+              "webSearch"
+            ],
+            "maxRetries": 0,
+            "messages": [],
+            "tools": {
+              "bash": {
+                "commonName": "bash",
+                "description": "Execute a shell command",
+                "inputSchema": {
+                  "$schema": "http://json-schema.org/draft-07/schema#",
+                  "additionalProperties": false,
+                  "properties": {
+                    "command": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "command"
+                  ],
+                  "type": "object"
+                },
+                "nativeName": "shell",
+                "toolUseKind": "bash"
+              },
+              "webSearch": {
+                "commonName": "webSearch",
+                "description": "Search the web",
+                "inputSchema": {
+                  "$schema": "http://json-schema.org/draft-07/schema#",
+                  "additionalProperties": false,
+                  "properties": {
+                    "query": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "query"
+                  ],
+                  "type": "object"
+                },
+                "nativeName": "web_search",
+                "toolUseKind": "readonly"
+              }
+            }
+          },
+          "output": {
+            "finishReason": "stop",
+            "response": {
+              "id": "<span:1>",
+              "messages": [],
+              "modelId": "",
+              "timestamp": "<timestamp>"
+            },
+            "totalUsage": {
+              "inputTokenDetails": {
+                "cacheReadTokens": 21504,
+                "cacheWriteTokens": 0,
+                "noCacheTokens": 852
+              },
+              "inputTokens": 22356,
+              "outputTokenDetails": {
+                "textTokens": 188
+              },
+              "outputTokens": 188,
+              "totalTokens": 22544
+            },
+            "usage": {
+              "inputTokenDetails": {
+                "cacheReadTokens": 21504,
+                "cacheWriteTokens": 0,
+                "noCacheTokens": 852
+              },
+              "inputTokens": 22356,
+              "outputTokenDetails": {
+                "textTokens": 188
+              },
+              "outputTokens": 188,
+              "totalTokens": 22544
+            },
+            "warnings": []
+          },
+          "metadata": {
+            "braintrust": {
+              "integration_name": "ai-sdk",
+              "sdk_language": "typescript"
+            }
+          }
+        }
+      ],
+      "input": {
+        "messages": [
+          {
+            "role": "user"
+          }
+        ]
+      },
+      "output": {
+        "finishReason": "stop"
+      },
+      "metadata": {
+        "braintrust": {
+          "integration_name": "ai-sdk",
+          "sdk_language": "typescript"
+        },
+        "harnessId": "codex",
+        "permissionMode": "allow-all",
+        "scenario": "ai-sdk-harness-instrumentation",
+        "sessionId": "shared-harness-session",
+        "testRunId": "<run:1>",
+        "tools": {
+          "bash": {
+            "commonName": "bash",
+            "description": "Execute a shell command",
+            "inputSchema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": false,
+              "properties": {
+                "command": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "command"
+              ],
+              "type": "object"
+            },
+            "nativeName": "shell",
+            "toolUseKind": "bash"
+          },
+          "webSearch": {
+            "commonName": "webSearch",
+            "description": "Search the web",
+            "inputSchema": {
+              "$schema": "http://json-schema.org/draft-07/schema#",
+              "additionalProperties": false,
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object"
+            },
+            "nativeName": "web_search",
+            "toolUseKind": "readonly"
+          }
+        }
+      },
+      "metrics": {
+        "completion_tokens": 188,
+        "prompt_cache_creation_tokens": 0,
+        "prompt_cached_tokens": 21504,
+        "prompt_tokens": 22356,
+        "time_to_first_token": 0,
+        "tokens": 22544
+      }
+    }
+  ]
+}

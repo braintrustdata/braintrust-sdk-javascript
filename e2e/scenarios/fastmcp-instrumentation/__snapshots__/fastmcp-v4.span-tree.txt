@@ -44,7 +44,8 @@ span_tree:
     │   │     "network.protocol.version": "1.1",
     │   │     "network.transport": "tcp",
     │   │     "scenario": "fastmcp-instrumentation",
-    │   │     "testRunId": "<run:1>"
+    │   │     "testRunId": "<run:1>",
+    │   │     "user_agent.original": "node"
     │   │   }
     │   │   metrics: {
     │   │     "end": 0,
@@ -73,7 +74,8 @@ span_tree:
     │   │     "network.protocol.version": "1.1",
     │   │     "network.transport": "tcp",
     │   │     "scenario": "fastmcp-instrumentation",
-    │   │     "testRunId": "<run:1>"
+    │   │     "testRunId": "<run:1>",
+    │   │     "user_agent.original": "node"
     │   │   }
     │   │   metrics: {
     │   │     "end": 0,
@@ -100,7 +102,8 @@ span_tree:
     │   │     "network.protocol.version": "1.1",
     │   │     "network.transport": "tcp",
     │   │     "scenario": "fastmcp-instrumentation",
-    │   │     "testRunId": "<run:1>"
+    │   │     "testRunId": "<run:1>",
+    │   │     "user_agent.original": "node"
     │   │   }
     │   │   metrics: {
     │   │     "end": 0,
@@ -140,7 +143,8 @@ span_tree:
     │   │     "network.protocol.version": "1.1",
     │   │     "network.transport": "tcp",
     │   │     "scenario": "fastmcp-instrumentation",
-    │   │     "testRunId": "<run:1>"
+    │   │     "testRunId": "<run:1>",
+    │   │     "user_agent.original": "node"
     │   │   }
     │   │   metrics: {
     │   │     "end": 0,
@@ -193,7 +197,8 @@ span_tree:
     │   │     "network.protocol.version": "1.1",
     │   │     "network.transport": "tcp",
     │   │     "scenario": "fastmcp-instrumentation",
-    │   │     "testRunId": "<run:1>"
+    │   │     "testRunId": "<run:1>",
+    │   │     "user_agent.original": "node"
     │   │   }
     │   │   metrics: {
     │   │     "end": 0,
@@ -232,7 +237,8 @@ span_tree:
     │   │     "network.protocol.version": "1.1",
     │   │     "network.transport": "tcp",
     │   │     "scenario": "fastmcp-instrumentation",
-    │   │     "testRunId": "<run:1>"
+    │   │     "testRunId": "<run:1>",
+    │   │     "user_agent.original": "node"
     │   │   }
     │   │   metrics: {
     │   │     "end": 0,
@@ -273,7 +279,8 @@ span_tree:
     │   │     "network.protocol.version": "1.1",
     │   │     "network.transport": "tcp",
     │   │     "scenario": "fastmcp-instrumentation",
-    │   │     "testRunId": "<run:1>"
+    │   │     "testRunId": "<run:1>",
+    │   │     "user_agent.original": "node"
     │   │   }
     │   │   metrics: {
     │   │     "end": 0,
@@ -315,7 +322,8 @@ span_tree:
     │   │     "network.protocol.version": "1.1",
     │   │     "network.transport": "tcp",
     │   │     "scenario": "fastmcp-instrumentation",
-    │   │     "testRunId": "<run:1>"
+    │   │     "testRunId": "<run:1>",
+    │   │     "user_agent.original": "node"
     │   │   }
     │   │   metrics: {
     │   │     "end": 0,
@@ -342,7 +350,8 @@ span_tree:
     │         "network.protocol.version": "1.1",
     │         "network.transport": "tcp",
     │         "scenario": "fastmcp-instrumentation",
-    │         "testRunId": "<run:1>"
+    │         "testRunId": "<run:1>",
+    │         "user_agent.original": "node"
     │       }
     │       metrics: {
     │         "end": 0,
@@ -383,7 +392,8 @@ span_tree:
         │     "network.protocol.version": "1.1",
         │     "network.transport": "tcp",
         │     "scenario": "fastmcp-instrumentation",
-        │     "testRunId": "<run:1>"
+        │     "testRunId": "<run:1>",
+        │     "user_agent.original": "node"
         │   }
         │   metrics: {
         │     "end": 0,
@@ -406,7 +416,8 @@ span_tree:
         │     "network.protocol.version": "1.1",
         │     "network.transport": "tcp",
         │     "scenario": "fastmcp-instrumentation",
-        │     "testRunId": "<run:1>"
+        │     "testRunId": "<run:1>",
+        │     "user_agent.original": "node"
         │   }
         │   metrics: {
         │     "end": 0,
@@ -427,7 +438,8 @@ span_tree:
         │     "network.protocol.version": "1.1",
         │     "network.transport": "tcp",
         │     "scenario": "fastmcp-instrumentation",
-        │     "testRunId": "<run:1>"
+        │     "testRunId": "<run:1>",
+        │     "user_agent.original": "node"
         │   }
         │   metrics: {
         │     "end": 0,
@@ -461,7 +473,8 @@ span_tree:
         │     "network.protocol.version": "1.1",
         │     "network.transport": "tcp",
         │     "scenario": "fastmcp-instrumentation",
-        │     "testRunId": "<run:1>"
+        │     "testRunId": "<run:1>",
+        │     "user_agent.original": "node"
         │   }
         │   metrics: {
         │     "end": 0,
@@ -508,7 +521,8 @@ span_tree:
         │     "network.protocol.version": "1.1",
         │     "network.transport": "tcp",
         │     "scenario": "fastmcp-instrumentation",
-        │     "testRunId": "<run:1>"
+        │     "testRunId": "<run:1>",
+        │     "user_agent.original": "node"
         │   }
         │   metrics: {
         │     "end": 0,
@@ -541,7 +555,8 @@ span_tree:
         │     "network.protocol.version": "1.1",
         │     "network.transport": "tcp",
         │     "scenario": "fastmcp-instrumentation",
-        │     "testRunId": "<run:1>"
+        │     "testRunId": "<run:1>",
+        │     "user_agent.original": "node"
         │   }
         │   metrics: {
         │     "end": 0,
@@ -576,7 +591,8 @@ span_tree:
         │     "network.protocol.version": "1.1",
         │     "network.transport": "tcp",
         │     "scenario": "fastmcp-instrumentation",
-        │     "testRunId": "<run:1>"
+        │     "testRunId": "<run:1>",
+        │     "user_agent.original": "node"
         │   }
         │   metrics: {
         │     "end": 0,
@@ -612,7 +628,8 @@ span_tree:
         │     "network.protocol.version": "1.1",
         │     "network.transport": "tcp",
         │     "scenario": "fastmcp-instrumentation",
-        │     "testRunId": "<run:1>"
+        │     "testRunId": "<run:1>",
+        │     "user_agent.original": "node"
         │   }
         │   metrics: {
         │     "end": 0,
@@ -633,7 +650,8 @@ span_tree:
               "network.protocol.version": "1.1",
               "network.transport": "tcp",
               "scenario": "fastmcp-instrumentation",
-              "testRunId": "<run:1>"
+              "testRunId": "<run:1>",
+              "user_agent.original": "node"
             }
             metrics: {
               "end": 0,

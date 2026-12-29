@@ -51,4 +51,4 @@ import "@braintrust/audio";
 
 ## Performance
 
-Encoding runs on the main thread in 20 ms frames and yields to the event loop after each second of audio.
+Encoding runs on the main thread in short steps. All recordings in the process share a time budget of about 4 ms per event loop turn, so timers and network traffic are handled in between. When the process is busy, encoding takes longer to finish.

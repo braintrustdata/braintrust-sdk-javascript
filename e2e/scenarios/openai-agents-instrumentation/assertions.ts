@@ -90,6 +90,19 @@ export function defineOpenAIAgentsAutoInstrumentationAssertions(options: {
           TOOL_NAME,
           options.hasTurnSpans ? turns[0]?.span.id : agent?.span.id,
         );
+        // The OpenAI client instrumentation independently traces each model
+        // request. It owns the usage, so each response is counted once.
+        const clientSpans = findChildSpans(
+          events,
+          "openai.responses.create",
+          operation?.span.id,
+        );
+        const clientSpanFor = (modelSpan: CapturedLogEvent | undefined) =>
+          clientSpans.find(
+            (clientSpan) =>
+              (clientSpan.row.metadata as { id?: unknown } | undefined)?.id ===
+              (modelSpan?.row.metadata as { id?: unknown } | undefined)?.id,
+          );
 
         expect(root).toBeDefined();
         expect(root?.row.metadata).toMatchObject({
@@ -126,7 +139,8 @@ export function defineOpenAIAgentsAutoInstrumentationAssertions(options: {
             ]) {
               expect(parent?.metrics?.[metric]).toBe(
                 children.reduce(
-                  (sum, child) => sum + (child.metrics?.[metric] as number),
+                  (sum, child) =>
+                    sum + (clientSpanFor(child)?.metrics?.[metric] as number),
                   0,
                 ),
               );
@@ -142,16 +156,25 @@ export function defineOpenAIAgentsAutoInstrumentationAssertions(options: {
         });
 
         expect(modelSpans.length).toBeGreaterThanOrEqual(1);
+        expect(clientSpans).toHaveLength(modelSpans.length);
         for (const modelSpan of modelSpans) {
           expect(modelSpan.span.type).toBe("llm");
           expect(modelSpan.row.metadata).toMatchObject({
+            id: expect.any(String),
             model: expect.stringContaining(MODEL_NAME),
           });
-          expect(modelSpan.metrics).toMatchObject({
+          expect(clientSpanFor(modelSpan)?.metrics).toMatchObject({
             completion_tokens: expect.any(Number),
             prompt_tokens: expect.any(Number),
             tokens: expect.any(Number),
           });
+          for (const metric of [
+            "prompt_tokens",
+            "completion_tokens",
+            "tokens",
+          ]) {
+            expect(modelSpan.metrics?.[metric]).toBeUndefined();
+          }
           expect(modelSpan.input).toEqual(
             expect.arrayContaining([expect.anything()]),
           );

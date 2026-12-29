@@ -1,3 +1,4 @@
+import braintrustPackage from "braintrust/package.json" with { type: "json" };
 import { registerOtelFlush } from "braintrust/instrumentation";
 import { customizeOtelSpans, isCustomizedOtelSpan } from "./span-customizer";
 
@@ -128,11 +129,14 @@ export function braintrustOtlpConfig(options: BraintrustOtlpOptions = {}): {
       ...Object.fromEntries(
         Object.entries(options.headers ?? {}).filter(
           ([name]) =>
-            !["authorization", "x-bt-parent"].includes(name.toLowerCase()),
+            !["authorization", "x-bt-parent", "x-bt-user-agent"].includes(
+              name.toLowerCase(),
+            ),
         ),
       ),
       Authorization: `Bearer ${apiKey}`,
       "x-bt-parent": parent,
+      "x-bt-user-agent": `braintrust-sdk-javascript/${braintrustPackage.version}`,
     },
   };
 }

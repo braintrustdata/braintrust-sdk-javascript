@@ -25,7 +25,7 @@
     "google-adk-sdk-v1": "npm:@google/adk@1.0.0",
     "google-adk-sdk-v1-latest": "npm:@google/adk@1.6.0",
     "google-adk-sdk-v2": "npm:@google/adk@2.4.0",
-    "google-adk-sdk-v2-latest": "npm:@google/adk@2.4.0"
+    "google-adk-sdk-v2-latest": "npm:@google/adk@2.7.0"
   },
   "pnpm": {
     "overrides": {

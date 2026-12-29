@@ -35,6 +35,18 @@ const scenarios = await Promise.all(
       dependencyName: "cloudflare-ai-chat-v0-12-latest",
       variantKey: "cloudflare-ai-chat-v0-12-latest",
     },
+    {
+      cassetteVariantKey: "cloudflare-ai-chat-v0-latest",
+      agentsPackageName: "agents-v0-37",
+      dependencyName: "cloudflare-ai-chat-v0-13",
+      variantKey: "cloudflare-ai-chat-v0-13",
+    },
+    {
+      cassetteVariantKey: "cloudflare-ai-chat-v0-latest",
+      agentsPackageName: "agents-v0-37",
+      dependencyName: "cloudflare-ai-chat-v0-13-latest",
+      variantKey: "cloudflare-ai-chat-v0-13-latest",
+    },
   ].map(async (scenario) => ({
     ...scenario,
     version: await readInstalledPackageVersion(

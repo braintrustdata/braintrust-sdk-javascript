@@ -1371,7 +1371,10 @@ describe("MCPPlugin", () => {
         {
           httpVersion: "2",
           socket: { remoteAddress: "127.0.0.1", remotePort: 4321 },
-          headers: { authorization: "private" },
+          headers: {
+            authorization: "private",
+            "user-agent": "ExampleMCP/1.0",
+          },
         },
       ],
       { transport },
@@ -1383,6 +1386,7 @@ describe("MCPPlugin", () => {
       "network.protocol.version": "2",
       "client.address": "127.0.0.1",
       "client.port": 4321,
+      "user_agent.original": "ExampleMCP/1.0",
       "mcp.resource.uri": "notes://forecast",
     });
     expect(span.input).toBeUndefined();

@@ -171,12 +171,7 @@ span_tree:
         │           │   │     "user": null
         │           │   │   }
         │           │   │   metrics: {
-        │           │   │     "completion_reasoning_tokens": 0,
-        │           │   │     "completion_tokens": 7,
-        │           │   │     "prompt_cached_tokens": 0,
-        │           │   │     "prompt_tokens": 81,
-        │           │   │     "time_to_first_token": 0,
-        │           │   │     "tokens": 88
+        │           │   │     "time_to_first_token": 0
         │           │   │   }
         │           │   │   error: null
         │           │   └── lookup_weather [tool]
@@ -328,12 +323,7 @@ span_tree:
         │                     "user": null
         │                   }
         │                   metrics: {
-        │                     "completion_reasoning_tokens": 0,
-        │                     "completion_tokens": 6,
-        │                     "prompt_cached_tokens": 0,
-        │                     "prompt_tokens": 96,
-        │                     "time_to_first_token": 0,
-        │                     "tokens": 102
+        │                     "time_to_first_token": 0
         │                   }
         │                   error: null
         ├── openai.responses.create [llm]

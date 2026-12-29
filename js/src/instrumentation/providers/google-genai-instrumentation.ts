@@ -1017,7 +1017,7 @@ function serializeGenerateContentInput(
   if (config) {
     const filteredConfig: Record<string, unknown> = {};
     Object.keys(config).forEach((key) => {
-      if (key !== "tools") {
+      if (key !== "tools" && key !== "httpOptions") {
         filteredConfig[key] = config[key];
       }
     });
@@ -1912,7 +1912,7 @@ function extractGenerateContentMetadata(
     const config = tryToDict(params.config);
     if (config) {
       Object.keys(config).forEach((key) => {
-        if (key !== "tools") {
+        if (key !== "tools" && key !== "httpOptions") {
           metadata[key] = config[key];
         }
       });

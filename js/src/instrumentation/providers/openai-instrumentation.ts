@@ -1,5 +1,9 @@
 import { serviceTierMetadata } from "../core/service-tier";
-import { _internalCaptureAttachmentsEnabled } from "../../logger/core";
+import {
+  _internalCaptureAttachmentsEnabled,
+  currentSpan,
+  NOOP_SPAN,
+} from "../../logger/core";
 import { processOpenAIInputAttachments } from "./openai-audio";
 import { SpanTypeAttribute, isObject } from "../../../util/index";
 import {
@@ -38,6 +42,7 @@ import {
   extractOpenAIChatInput,
   extractOpenAIResponsesInput,
   extractOpenAIResponsesMetadata,
+  openAIResponsesWithTracedUsage,
   processImagesInOutput,
 } from "./openai-span-data";
 
@@ -324,6 +329,8 @@ export function registerOpenAIInstrumentation(): void {
       ),
   );
 
+  const responseStreamSpans = new WeakSet();
+
   // Responses API - create (supports streaming via stream=true param)
   openAIChannels.responsesCreate.intercept(
     (target, receiver, args, additional) =>
@@ -341,6 +348,20 @@ export function registerOpenAIInstrumentation(): void {
           instrumentationName: INSTRUMENTATION_NAMES.OPENAI,
           name: "openai.responses.create",
           type: SpanTypeAttribute.LLM,
+          shouldTrace: ([, options]) => {
+            // Only skip the helper's own request. User listeners can start
+            // other requests in the same async context. OpenAI moved the
+            // helper marker from headers to __metadata in v7.
+            if (!isObject(options) || !responseStreamSpans.has(currentSpan())) {
+              return true;
+            }
+            return !(
+              (isObject(options.headers) &&
+                options.headers["X-Stainless-Helper-Method"] === "stream") ||
+              (isObject(options.__metadata) &&
+                options.__metadata.helperMethod === "stream")
+            );
+          },
           extractInput: ([params]) => extractOpenAIResponsesInput(params),
           extractChunkMetadata: (chunk) =>
             serviceTierMetadata({ served: chunk?.response?.service_tier }),
@@ -361,6 +382,21 @@ export function registerOpenAIInstrumentation(): void {
             return metrics;
           },
           aggregateChunks: aggregateResponseStreamEvents,
+          onComplete: ({ chunks, result, span }) => {
+            if (span === NOOP_SPAN) return;
+            const responses = chunks
+              ? chunks.map((chunk) =>
+                  TERMINAL_RESPONSE_EVENT_TYPES.has(chunk?.type)
+                    ? chunk.response
+                    : undefined,
+                )
+              : [result];
+            for (const response of responses) {
+              if (isObject(response) && isObject(response.usage)) {
+                openAIResponsesWithTracedUsage.add(response);
+              }
+            }
+          },
         },
       ),
   );
@@ -382,7 +418,10 @@ export function registerOpenAIInstrumentation(): void {
           instrumentationName: INSTRUMENTATION_NAMES.OPENAI,
           name: "openai.responses.create",
           type: SpanTypeAttribute.LLM,
-          extractInput: ([params]) => extractOpenAIResponsesInput(params),
+          extractInput: ([params], _event, span) => {
+            if (span !== NOOP_SPAN) responseStreamSpans.add(span);
+            return extractOpenAIResponsesInput(params);
+          },
           extractFromEvent: (event) =>
             TERMINAL_RESPONSE_EVENT_TYPES.has(event.type)
               ? aggregateResponseStreamEvents([event])

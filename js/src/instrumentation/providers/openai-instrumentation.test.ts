@@ -1,11 +1,22 @@
-import { describe, it, expect } from "vite-plus/test";
+import { EventEmitter } from "node:events";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  it,
+  expect,
+} from "vite-plus/test";
 import {
   parseMetricsFromUsage,
   aggregateChatCompletionChunks,
   aggregateResponseStreamEvents,
+  registerOpenAIInstrumentation,
 } from "./openai-instrumentation";
+import { openAIChannels } from "./openai-interceptors";
 import { processImagesInOutput as processImagesInOutputWithFlag } from "./openai-span-data";
-import { Attachment } from "../../logger/core";
+import { Attachment, initLogger } from "../../logger/core";
+import { _exportsForTestingOnly } from "../../logger/testing";
 
 const processImagesInOutput = (output: unknown, captureAttachments = true) =>
   processImagesInOutputWithFlag(output, captureAttachments);
@@ -1881,5 +1892,89 @@ describe("aggregateResponseStreamEvents", () => {
 
     expect(result.output).toBeUndefined();
     expect(result.metrics).toEqual({});
+  });
+});
+
+describe("responses.stream() instrumentation", () => {
+  let backgroundLogger: ReturnType<
+    typeof _exportsForTestingOnly.useTestBackgroundLogger
+  >;
+
+  beforeAll(async () => {
+    await _exportsForTestingOnly.simulateLoginForTests();
+    registerOpenAIInstrumentation();
+  });
+
+  beforeEach(() => {
+    backgroundLogger = _exportsForTestingOnly.useTestBackgroundLogger();
+    initLogger({
+      projectName: "openai-instrumentation.test.ts",
+      projectId: "test-project-id",
+    });
+  });
+
+  afterEach(() => {
+    _exportsForTestingOnly.clearTestBackgroundLogger();
+  });
+
+  it("traces listener requests but skips the helper's internal responses.create()", async () => {
+    const usage = { input_tokens: 21, output_tokens: 2, total_tokens: 23 };
+    const response = { id: "resp_1", object: "response", output: [], usage };
+    const params = { input: "What is 6 x 6?", model: "gpt-4o-mini" };
+    const stream = new EventEmitter();
+    const finished = new Promise<unknown>((resolve) => {
+      stream.on("end", () => {
+        resolve(
+          openAIChannels.responsesCreate.invoke(
+            async () => ({ ...response, id: "resp_followup" }),
+            undefined,
+            [params],
+            {},
+          ),
+        );
+      });
+    });
+    // Like the OpenAI SDK's ResponseStream, the helper returns synchronously
+    // and issues responses.create({ stream: true }) from a timer.
+    openAIChannels.responsesStream.invoke(
+      () => {
+        setTimeout(async () => {
+          const events = await openAIChannels.responsesCreate.invoke(
+            async (_params: unknown, _options: unknown) =>
+              (async function* () {
+                yield { type: "response.completed", response };
+              })(),
+            undefined,
+            [
+              { ...params, stream: true },
+              { __metadata: { helperMethod: "stream" } },
+            ],
+            {},
+          );
+          for await (const event of events as AsyncIterable<unknown>) {
+            stream.emit("event", event);
+          }
+          stream.emit("end");
+        }, 0);
+        return stream;
+      },
+      undefined,
+      [params],
+      {},
+    );
+    await finished;
+
+    const rows = (await backgroundLogger.drain()) as any[];
+    const llmSpans = rows.filter((row) => row.span_attributes?.type === "llm");
+    expect(llmSpans).toHaveLength(2);
+    expect(llmSpans[1]).toMatchObject({
+      metadata: { id: "resp_followup" },
+      metrics: { tokens: 23 },
+    });
+    expect(llmSpans[0]).toMatchObject({
+      metadata: { id: "resp_1" },
+      metrics: { prompt_tokens: 21, completion_tokens: 2, tokens: 23 },
+      span_attributes: { name: "openai.responses.create" },
+    });
   });
 });

@@ -10,7 +10,10 @@ import {
   withCurrent,
 } from "../../logger/core";
 import { processInputAttachments } from "../../wrappers/attachment-utils";
-import { processImagesInOutput } from "./openai-span-data";
+import {
+  openAIResponsesWithTracedUsage,
+  processImagesInOutput,
+} from "./openai-span-data";
 import {
   INSTRUMENTATION_NAMES,
   withSpanInstrumentationName,
@@ -443,7 +446,13 @@ export class OpenAIAgentsTraceProcessor {
   ): Record<string, unknown> {
     const response = spanData._response;
     const output = isObject(response) ? response.output : undefined;
-    const usage = isObject(response) ? response.usage : undefined;
+    // When the OpenAI client instrumentation already recorded this response's
+    // usage on its `openai.responses.create` span, logging it again here would
+    // double the trace's tokens and estimated cost.
+    const usage =
+      isObject(response) && !openAIResponsesWithTracedUsage.has(response)
+        ? response.usage
+        : undefined;
     const metrics = {
       ...this.extractTimingMetrics(span),
       ...parseUsageMetrics(usage),
@@ -496,12 +505,19 @@ export class OpenAIAgentsTraceProcessor {
     spanData: OpenAIAgentsGenerationSpanData,
     span: OpenAIAgentsSpan,
   ): Record<string, unknown> {
+    const provider = spanData.model_config?.provider;
     return {
       input: processInputAttachments(spanData.input),
       output: processInputAttachments(processImagesInOutput(spanData.output)),
       metadata: {
         model: spanData.model,
         model_config: spanData.model_config,
+        provider:
+          provider === "google.generative-ai"
+            ? "google"
+            : typeof provider === "string"
+              ? provider
+              : undefined,
       },
       metrics: {
         ...this.extractTimingMetrics(span),

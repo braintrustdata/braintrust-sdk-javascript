@@ -1,5 +1,6 @@
 import type { AudioMiddleware } from "./types";
 import type { EncodedPackets } from "./packets";
+import { inTurns } from "./turns";
 
 /** A page closes past 4 KB or one second of 20 ms packets, as libogg pages Opus. */
 const PAGE_BYTES = 4096;
@@ -16,39 +17,47 @@ export function ogg(): AudioMiddleware<EncodedPackets, Uint8Array> {
   return function ogg(segment, meta, next) {
     if (segment?.codec !== "opus" || !segment.headers?.[0])
       throw new Error("ogg requires Opus packets, such as from opus()");
-    const serial = Math.floor(Math.random() * 2 ** 32);
-    const pages: Uint8Array[] = [];
-    const page = (packets: Uint8Array[], granule: number, flags = 0) =>
-      pages.push(oggPage(packets, granule, flags, serial, pages.length));
-    page([segment.headers[0]], 0, BOS);
-    page([opusTags()], 0);
-
-    let queue: Uint8Array[] = [];
-    let bytes = 0;
-    let segments = 0;
-    let granule = 0;
-    for (const [i, packet] of segment.packets.entries()) {
-      const lacing = Math.floor(packet.data.length / 255) + 1;
-      if (
-        queue.length &&
-        (queue.length >= PAGE_PACKETS ||
-          bytes + packet.data.length > PAGE_BYTES ||
-          segments + lacing > MAX_SEGMENTS)
-      ) {
-        page(queue, granule);
-        queue = [];
-        bytes = segments = 0;
-      }
-      queue.push(packet.data);
-      bytes += packet.data.length;
-      segments += lacing;
-      granule += packet.samples;
-      // The last page's granule trims the padding (RFC 7845 §4.4).
-      if (i === segment.packets.length - 1)
-        page(queue, granule - segment.padding, EOS);
-    }
-    return next(concat(pages), { ...meta, mimeType: "audio/ogg" });
+    return inTurns(oggFile(segment)).then((file) =>
+      next(file, { ...meta, mimeType: "audio/ogg" }),
+    );
   };
+}
+
+/** Builds the file a page at a time. */
+function* oggFile(segment: EncodedPackets): Generator<undefined, Uint8Array> {
+  const serial = Math.floor(Math.random() * 2 ** 32);
+  const pages: Uint8Array[] = [];
+  const page = (packets: Uint8Array[], granule: number, flags = 0) =>
+    pages.push(oggPage(packets, granule, flags, serial, pages.length));
+  page([segment.headers[0]], 0, BOS);
+  page([opusTags()], 0);
+
+  let queue: Uint8Array[] = [];
+  let bytes = 0;
+  let segments = 0;
+  let granule = 0;
+  for (const [i, packet] of segment.packets.entries()) {
+    const lacing = Math.floor(packet.data.length / 255) + 1;
+    if (
+      queue.length &&
+      (queue.length >= PAGE_PACKETS ||
+        bytes + packet.data.length > PAGE_BYTES ||
+        segments + lacing > MAX_SEGMENTS)
+    ) {
+      page(queue, granule);
+      yield;
+      queue = [];
+      bytes = segments = 0;
+    }
+    queue.push(packet.data);
+    bytes += packet.data.length;
+    segments += lacing;
+    granule += packet.samples;
+    // The last page's granule trims the padding (RFC 7845 §4.4).
+    if (i === segment.packets.length - 1)
+      page(queue, granule - segment.padding, EOS);
+  }
+  return concat(pages);
 }
 
 /** Opus comment header with no tags (RFC 7845 §5.2). */

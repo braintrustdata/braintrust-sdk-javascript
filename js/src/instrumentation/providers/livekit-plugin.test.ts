@@ -2614,7 +2614,7 @@ describe("recording", () => {
     await play(origin);
     now = origin + 2000; // The first 100 ms are now safe to cut.
     await play(origin + 1500);
-    expect(entered).toBe(1);
+    await vi.waitFor(() => expect(entered).toBe(1));
     // Later playback completes while that segment is held in middleware.
     await play(origin + 1700);
     expect(uploads).toEqual([]);

@@ -113,6 +113,15 @@ export function defineMCPInstrumentationAssertions(options: {
         } else expect([...sessionIds][0]).toBeUndefined();
         for (const span of requests) {
           expect(spanInstrumentationName(span)).toBe("mcp");
+          if (operationName === "mcp-http-session-operation") {
+            expect(span.row.metadata?.["user_agent.original"]).toBe(
+              "BraintrustMCPTest/1.0",
+            );
+          } else {
+            expect(span.row.metadata).not.toHaveProperty([
+              "user_agent.original",
+            ]);
+          }
         }
       },
     );

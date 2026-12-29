@@ -1,13 +1,21 @@
+import { createServer, type IncomingHttpHeaders } from "node:http";
+import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
+import braintrustPackage from "braintrust/package.json" with { type: "json" };
 import { expect, test } from "vite-plus/test";
 import { context, trace } from "@opentelemetry/api";
 import {
   TracerProvider,
   BatchSpanProcessor,
   InMemorySpanExporter,
+  SimpleSpanProcessor,
   type SpanExporter,
   type SpanProcessor,
 } from "@opentelemetry/sdk-trace";
-import { BraintrustExporter, BraintrustSpanProcessor } from "@braintrust/otel";
+import {
+  BraintrustExporter,
+  BraintrustSpanProcessor,
+  braintrustOtlpConfig,
+} from "@braintrust/otel";
 
 test("OTel 3 accepts the adapters and exports real parent and child spans", async () => {
   const memory = new InMemorySpanExporter();
@@ -50,5 +58,44 @@ test("OTel 3 accepts the adapters and exports real parent and child spans", asyn
     ).toHaveProperty("span_origin.instrumentation.name", "braintrust-otel-js");
   } finally {
     await provider.shutdown();
+  }
+});
+
+test("OTLP/HTTP sends the SDK header alongside the exporter User-Agent", async () => {
+  const requests: IncomingHttpHeaders[] = [];
+  const server = createServer((request, response) => {
+    requests.push(request.headers);
+    request.resume();
+    response.setHeader("Content-Type", "application/json");
+    response.end("{}");
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  if (!address || typeof address === "string") throw new Error("Missing port");
+
+  const exporter = new OTLPTraceExporter(
+    braintrustOtlpConfig({
+      apiKey: "test-key",
+      parent: "project_name:test",
+      apiUrl: `http://127.0.0.1:${address.port}`,
+    }),
+  );
+  const provider = new TracerProvider({
+    spanProcessors: [new SimpleSpanProcessor({ exporter })],
+  });
+  try {
+    provider.getTracer("user-agent-test").startSpan("test").end();
+    await provider.forceFlush();
+    expect(requests).toEqual([
+      expect.objectContaining({
+        "x-bt-user-agent": `braintrust-sdk-javascript/${braintrustPackage.version}`,
+        "user-agent": expect.stringMatching(
+          /^OTel-OTLP-Exporter-JavaScript\/\S+$/,
+        ),
+      }),
+    ]);
+  } finally {
+    await provider.shutdown();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });

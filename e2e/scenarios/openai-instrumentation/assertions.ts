@@ -1401,6 +1401,15 @@ export function defineOpenAIInstrumentationAssertions(options: {
           );
         }
 
+        if (span?.span.name === "openai.responses.create") {
+          // SDK helpers such as responses.stream() call responses.create()
+          // internally. That request must not log the same response and
+          // usage again as a nested span.
+          expect(
+            findChildSpans(events, "openai.responses.create", span.span.id),
+          ).toEqual([]);
+        }
+
         if (spec.nestedChildNames) {
           expect(spec.nestedSpanCount).toBeDefined();
           const nested = findOpenAISpans(
