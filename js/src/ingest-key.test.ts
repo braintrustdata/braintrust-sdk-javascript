@@ -24,7 +24,7 @@ import { SpanComponentsV4, SpanObjectTypeV3 } from "../util";
 
 configureNode();
 
-const INGEST_KEY = "https://bt-ik-secret@api.ingest.test/logs3";
+const INGEST_KEY = "https://bt-ik-secret@api.ingest.test/ingest";
 // A valid 32x32 PNG.
 const PNG =
   "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAKElEQVR4nO3NsQ0AAAzCMP5/un0CNkuZ41wybXsHAAAAAAAAAAAAxR4yw/wuPL6QkAAAAABJRU5ErkJggg==";
@@ -87,7 +87,9 @@ function setup(
 }
 
 function loggedRows(requests: CapturedRequest[]) {
-  return requests.flatMap((r) => (r.url.endsWith("/logs3") ? r.body.rows : []));
+  return requests.flatMap((r) =>
+    r.url.endsWith("/ingest") ? r.body.rows : [],
+  );
 }
 
 beforeEach(() => {
@@ -101,14 +103,14 @@ afterEach(() => {
 });
 
 describe("configuration", () => {
-  test("ingestKey only sends POST /logs3 to the API URL from the key", async () => {
+  test("ingestKey only sends POST requests to the URL from the key", async () => {
     const { logger, requests } = setup();
 
     logger.log({ input: "question", output: "answer" });
     await logger.flush();
 
     expect(requests.map((r) => `${r.method} ${r.url}`)).toEqual([
-      "POST https://api.ingest.test/logs3",
+      "POST https://api.ingest.test/ingest",
     ]);
     expect(requests[0].authorization).toBe("Bearer bt-ik-secret");
     const [row] = loggedRows(requests);
@@ -120,18 +122,22 @@ describe("configuration", () => {
     expect(row).not.toHaveProperty("project_id");
   });
 
-  test("apiKey accepts ingest keys and keeps the path prefix", async () => {
-    const { logger, requests } = setup({
-      apiKey: "https://bt-ik-secret@self-hosted.test/api/logs3",
-    });
+  test.each(["/ingest", "/logs3", "/api/ingest", "/v2/other?region=eu"])(
+    "apiKey accepts ingest keys and sends logs to their URL ending in %s",
+    async (endpoint) => {
+      const { logger, requests } = setup({
+        apiKey: `https://bt-ik-secret@self-hosted.test${endpoint}`,
+      });
 
-    logger.log({ input: "question" });
-    await logger.flush();
+      logger.log({ input: "question" });
+      await logger.flush();
 
-    expect(requests.map((r) => r.url)).toEqual([
-      "https://self-hosted.test/api/logs3",
-    ]);
-  });
+      expect(requests.map((r) => `${r.method} ${r.url}`)).toEqual([
+        `POST https://self-hosted.test${endpoint}`,
+      ]);
+      expect(requests[0].authorization).toBe("Bearer bt-ik-secret");
+    },
+  );
 
   test("apiKey takes precedence over ingestKey", async () => {
     const { logger, requests } = setup({ apiKey: "sk-normal" });
@@ -151,7 +157,7 @@ describe("configuration", () => {
     await logger.flush();
 
     expect(requests.map((r) => r.url)).toEqual([
-      "https://api.ingest.test/logs3",
+      "https://api.ingest.test/ingest",
     ]);
   });
 
@@ -161,7 +167,7 @@ describe("configuration", () => {
     withIngestKey.logger.log({ input: "question" });
     await withIngestKey.logger.flush();
     expect(withIngestKey.requests.map((r) => r.url)).toEqual([
-      "https://api.ingest.test/logs3",
+      "https://api.ingest.test/ingest",
     ]);
 
     vi.stubEnv("BRAINTRUST_API_KEY", "sk-env");
@@ -192,7 +198,7 @@ describe("configuration", () => {
       await logger.flush();
 
       expect(requests.map((r) => r.url)).toEqual([
-        "https://api.ingest.test/logs3",
+        "https://api.ingest.test/ingest",
       ]);
       expect(loggedRows(requests)[0].span_parents).toEqual([
         "b7ad6b7169203331",
@@ -219,8 +225,8 @@ describe("configuration", () => {
     expect(exported.data.compute_object_metadata_args).toEqual({});
     expect(span.inject()).not.toHaveProperty("baggage");
     expect(requests.map((r) => r.url)).toEqual([
-      "https://api.ingest.test/logs3",
-      "https://api.ingest.test/logs3",
+      "https://api.ingest.test/ingest",
+      "https://api.ingest.test/ingest",
     ]);
   });
 
@@ -264,13 +270,13 @@ describe("configuration", () => {
 
     expect(headers).not.toHaveProperty("baggage");
     expect(requests.map((r) => r.url)).toEqual([
-      "https://api.ingest.test/logs3",
+      "https://api.ingest.test/ingest",
     ]);
   });
 
   test.each([
     ["a bare token", "bt-ik-secret", /full ingest key URL/],
-    ["a non-ingest URL", "https://api.ingest.test/logs3", /must be an ingest/],
+    ["a non-ingest URL", "https://api.ingest.test/ingest", /must be an ingest/],
   ])("ingestKey rejects %s", async (_name, ingestKey, error) => {
     const { logger, requests, onFlushError } = setup({ ingestKey });
 
@@ -323,7 +329,7 @@ describe("rows", () => {
     await logger.flush();
 
     expect(requests.map((r) => r.url)).toEqual([
-      "https://api.ingest.test/logs3",
+      "https://api.ingest.test/ingest",
     ]);
     expect(loggedRows(requests)[0].input.state[0].data).toMatchObject({
       type: "braintrust_attachment",
@@ -619,7 +625,7 @@ describe("errors", () => {
     logger.log({ input: "a" });
     await logger.flush();
     await state.login({
-      ingestKey: "https://bt-ik-replacement@api.ingest.test/logs3",
+      ingestKey: "https://bt-ik-replacement@api.ingest.test/ingest",
       forceLogin: true,
     });
     logger.log({ input: "b" });

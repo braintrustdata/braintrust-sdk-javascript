@@ -5,7 +5,7 @@ async function main() {
   const testRunId = getTestRunId();
   // The harness also sets BRAINTRUST_API_KEY. The ingestKey option takes
   // precedence over it.
-  const ingestKey = new URL("/logs3", process.env.BRAINTRUST_API_URL);
+  const ingestKey = new URL("/ingest", process.env.BRAINTRUST_API_URL);
   ingestKey.username = "bt-ik-e2e-ingest-key";
   const logger = initLogger({ ingestKey: ingestKey.toString() });
 

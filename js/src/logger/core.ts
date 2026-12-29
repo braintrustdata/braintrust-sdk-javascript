@@ -143,8 +143,8 @@ export const RESET_CONTEXT_MANAGER_STATE: unique symbol = Symbol.for(
 export const DEFAULT_MAX_REQUEST_SIZE: number = 6 * 1024 * 1024;
 
 const INGEST_KEY_TOKEN_PREFIX = "bt-ik-";
-// Stay within the default limits of new ingest keys (6 MiB and 100 rows per
-// request), because the data plane rejects the whole batch above them.
+// Default ingest key limits allow at least 6 MiB and 100 rows per request. Stay
+// within them, because the data plane rejects the whole batch above the limits.
 const INGEST_KEY_MAX_REQUEST_SIZE = 5 * 1024 * 1024;
 const INGEST_KEY_MAX_BATCH_ROWS = 100;
 const INGEST_KEY_REJECTED_PAUSE_MS = 60_000;
@@ -187,16 +187,16 @@ function warnIngestKeyOnce(message: string): void {
 
 /**
  * Parse an ingest key, which is the full configuration URL such as
- * `https://bt-ik-...@api.braintrust.dev/logs3`. Returns undefined for other
+ * `https://bt-ik-...@api.braintrust.dev/ingest`. Returns undefined for other
  * credentials.
  */
 function parseIngestKey(
   credential: string,
-): { token: string; apiUrl: string } | undefined {
+): { token: string; url: string } | undefined {
   const trimmed = credential.trim();
   if (trimmed.startsWith(INGEST_KEY_TOKEN_PREFIX)) {
     throw new Error(
-      "Pass the full ingest key URL (https://bt-ik-...@<api-host>/logs3), not only the bt-ik- token.",
+      "Pass the full ingest key URL (https://bt-ik-...@<api-host>/ingest), not only the bt-ik- token.",
     );
   }
   let url: URL;
@@ -210,19 +210,16 @@ function parseIngestKey(
     return undefined;
   }
   // Browsers reject fetch URLs with credentials, so the token is sent as a
-  // bearer token to the plain API URL instead.
+  // bearer token instead. The rest of the URL is the endpoint for logs.
   url.username = "";
   url.password = "";
-  url.search = "";
-  url.hash = "";
-  url.pathname = url.pathname.replace(/\/logs3\/?$/, "");
-  return { token, apiUrl: url.toString().replace(/\/$/, "") };
+  return { token, url: url.toString() };
 }
 
 function validateIngestKey(credential: string, source: string): string {
   if (!parseIngestKey(credential)) {
     throw new Error(
-      `${source} must be an ingest key URL (https://bt-ik-...@<api-host>/logs3).`,
+      `${source} must be an ingest key URL (https://bt-ik-...@<api-host>/ingest).`,
     );
   }
   return credential;
@@ -1985,8 +1982,9 @@ export class HTTPConnection {
   }
 }
 
-// Ingest keys only authorize `POST /logs3`. Rejecting everything else locally
-// keeps unsupported SDK APIs from sending the key anywhere else.
+// Ingest keys only authorize sending logs to the URL in the key, which is the
+// base URL of this connection. Rejecting everything else locally keeps
+// unsupported SDK APIs from sending the key anywhere else.
 class IngestKeyHTTPConnection extends HTTPConnection {
   // The browser's limit applies to all connections together.
   private static keepaliveBytes = 0;
@@ -2013,7 +2011,7 @@ class IngestKeyHTTPConnection extends HTTPConnection {
       IngestKeyHTTPConnection.keepaliveBytes += bytes;
     }
     try {
-      return await super.post(path, params, { keepalive, ...config }, retries);
+      return await super.post("", params, { keepalive, ...config }, retries);
     } finally {
       if (keepalive) {
         IngestKeyHTTPConnection.keepaliveBytes -= bytes;
@@ -4875,7 +4873,7 @@ export type InitLoggerOptions = FullLoginOptions & {
  * @param options.appUrl The URL of the Braintrust App. Defaults to https://www.braintrust.dev.
  * @param options.apiKey The API key to use. If the parameter is not specified, will try to use the `BRAINTRUST_API_KEY` environment variable. In Node.js,
  * if that is unset, will try the nearest `.env.braintrust` file in the current working directory or parent directories. If no API key is specified, will prompt the user to login.
- * @param options.ingestKey An ingest key URL (`https://bt-ik-...@<api-host>/logs3`). Ingest keys can only send logs to their own project. If `apiKey` is also specified, `apiKey` takes precedence. Falls back to the `BRAINTRUST_INGEST_KEY` environment variable after `BRAINTRUST_API_KEY`.
+ * @param options.ingestKey An ingest key URL (`https://bt-ik-...@<api-host>/ingest`). Ingest keys can only send logs to their own project. If `apiKey` is also specified, `apiKey` takes precedence. Falls back to the `BRAINTRUST_INGEST_KEY` environment variable after `BRAINTRUST_API_KEY`.
  * @param options.orgName (Optional) The name of a specific organization to connect to. This is useful if you belong to multiple.
  * @param options.forceLogin Login again, even if you have already logged in (by default, the logger will not login if you are already logged in)
  * @param options.debugLogLevel Enables internal Braintrust SDK troubleshooting output. Use `"error"`, `"warn"`, `"info"`, or `"debug"` to choose an explicit level, or `false` to explicitly disable it. If omitted, the SDK stays silent unless `BRAINTRUST_DEBUG_LOG_LEVEL` is set.
@@ -4993,7 +4991,7 @@ export interface LoginOptions {
   apiKey?: string;
   /**
    * An ingest key, which is the full URL from the project's ingest key settings, such as
-   * `https://bt-ik-...@api.braintrust.dev/logs3`. Ingest keys can only send logs to their project.
+   * `https://bt-ik-...@api.braintrust.dev/ingest`. Ingest keys can only send logs to their project.
    * `apiKey` takes precedence. If neither is specified, will try `BRAINTRUST_API_KEY` and then the
    * `BRAINTRUST_INGEST_KEY` environment variable. `apiKey` and `BRAINTRUST_API_KEY` also accept ingest keys.
    */
@@ -5218,7 +5216,7 @@ export async function loginToState(
     // Ingest keys can't call the login endpoint. The URL already identifies
     // the data plane, and the data plane infers the org and project.
     state.usesIngestKey = true;
-    state.apiUrl = ingestKeyInfo.apiUrl;
+    state.apiUrl = ingestKeyInfo.url;
     conn = state.apiConn();
     conn.set_token(ingestKeyInfo.token);
     conn.make_long_lived();

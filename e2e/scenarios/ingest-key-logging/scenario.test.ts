@@ -26,7 +26,7 @@ test("ingest-key-logging only sends logs with the ingest key", async () => {
       const requests = requestsAfter(cursor);
       expect(requests.length).toBeGreaterThan(0);
       for (const request of requests) {
-        expect(`${request.method} ${request.path}`).toBe("POST /logs3");
+        expect(`${request.method} ${request.path}`).toBe("POST /ingest");
         expect(request.headers.authorization).toBe(
           "Bearer bt-ik-e2e-ingest-key",
         );
