@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { newGlobalInvocationHook } from "../../global-instrumentation-hooks";
 vi.mock("../../global-instrumentation-hooks", async (importOriginal) => ({
@@ -22,6 +23,7 @@ const telemetryMocks = vi.hoisted(() => ({
 // Mock platform context independently of invocation hooks.
 vi.mock("#braintrust-platform", () => ({
   default: {
+    newAsyncLocalStorage: <T>() => new AsyncLocalStorage<T>(),
     getEnv: (name: string) =>
       name === "BRAINTRUST_AUTO_CAPTURE_ATTACHMENTS" ? "true" : undefined,
   },
@@ -347,6 +349,44 @@ describe("registerAISDKInstrumentation", () => {
   });
 
   describe("AI SDK v7 telemetry dispatcher", () => {
+    it("registers stream telemetry once and preserves per-call overrides", () => {
+      const global = { onStart: vi.fn() };
+      const local = { onEnd: vi.fn() };
+      const explicit = { [BRAINTRUST_AI_SDK_V7_TELEMETRY]: true };
+      vi.stubGlobal("AI_SDK_TELEMETRY_INTEGRATIONS", [global]);
+      try {
+        registerAISDKInstrumentation();
+        const intercept = mockChannels.get("orchestrion:ai:streamText.v7")!
+          .intercept.mock.calls[0][0];
+        const stream = (params: object, moduleVersion = "7.1.17") =>
+          intercept((options: object) => options, undefined, [params], {
+            moduleVersion,
+          });
+
+        expect(stream({}).telemetry.integrations).toEqual([
+          global,
+          telemetryMocks.telemetry,
+        ]);
+        const options = Object.freeze({
+          integrations: local,
+          recordOutputs: false,
+        });
+        expect(stream({ experimental_telemetry: options }).telemetry).toEqual({
+          recordOutputs: false,
+          integrations: [local, telemetryMocks.telemetry],
+        });
+        for (const params of [
+          { telemetry: { isEnabled: false } },
+          { telemetry: { integrations: [explicit] } },
+        ]) {
+          expect(stream(params)).toBe(params);
+        }
+        expect(stream({}, "7.1.16")).toEqual({});
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
     it("patches dispatcher callbacks through the standard channel", async () => {
       const existingOnEnd = vi.fn();
       const existingOnStart = vi.fn();

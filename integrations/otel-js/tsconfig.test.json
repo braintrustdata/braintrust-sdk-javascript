@@ -12,6 +12,6 @@
       "braintrust/instrumentation": ["../../js/src/instrumentation/index.ts"]
     }
   },
-  "include": ["src/**/*.test.ts", "tests/**/*.ts"],
+  "include": ["src/**/*.test.ts", "tests/**/*.ts", "../../js/src/**/*.d.ts"],
   "exclude": ["node_modules/**", "**/dist/**", "otel-v1/**", "otel-v2/**"]
 }
