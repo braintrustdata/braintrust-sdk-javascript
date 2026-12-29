@@ -143,8 +143,13 @@ export const RESET_CONTEXT_MANAGER_STATE: unique symbol = Symbol.for(
 export const DEFAULT_MAX_REQUEST_SIZE: number = 6 * 1024 * 1024;
 
 const INGEST_KEY_TOKEN_PREFIX = "bt-ik-";
+// Stay within the default limits of new ingest keys (6 MiB and 100 rows per
+// request), because the data plane rejects the whole batch above them.
 const INGEST_KEY_MAX_REQUEST_SIZE = 5 * 1024 * 1024;
-const INGEST_KEY_INVALID_PAUSE_MS = 60_000;
+const INGEST_KEY_MAX_BATCH_ROWS = 100;
+const INGEST_KEY_REJECTED_PAUSE_MS = 60_000;
+// Browsers fail `keepalive` requests once the bodies in flight exceed 64 KiB.
+const MAX_KEEPALIVE_BYTES = 60 * 1024;
 // Ingest key loggers never learn their project ID, because the data plane
 // pins rows to the key's project. Rows still need an object ID until the
 // background logger strips it, so they use this placeholder.
@@ -1701,10 +1706,16 @@ function braintrustRequestHeaders(
   for (const entry of entries) {
     byName.set(entry[0].toLowerCase(), entry);
   }
-  byName.set("x-bt-user-agent", [
-    "x-bt-user-agent",
-    `braintrust-sdk-javascript/${SDK_VERSION}`,
-  ]);
+  // Data planes don't allow this header in CORS preflights for ingest keys, so
+  // browsers would block the request.
+  if (
+    !defaults.Authorization?.startsWith(`Bearer ${INGEST_KEY_TOKEN_PREFIX}`)
+  ) {
+    byName.set("x-bt-user-agent", [
+      "x-bt-user-agent",
+      `braintrust-sdk-javascript/${SDK_VERSION}`,
+    ]);
+  }
   return Object.fromEntries(byName.values());
 }
 
@@ -1946,6 +1957,8 @@ export class HTTPConnection {
 // Ingest keys only authorize `POST /logs3`. Rejecting everything else locally
 // keeps unsupported SDK APIs from sending the key anywhere else.
 class IngestKeyHTTPConnection extends HTTPConnection {
+  private keepaliveBytes = 0;
+
   override async get(path: string): Promise<Response> {
     throw new Error(`GET ${path} ${INGEST_KEY_UNSUPPORTED_MESSAGE}`);
   }
@@ -1959,7 +1972,20 @@ class IngestKeyHTTPConnection extends HTTPConnection {
     if (path !== "logs3") {
       throw new Error(`POST ${path} ${INGEST_KEY_UNSUPPORTED_MESSAGE}`);
     }
-    return super.post(path, params, config, retries);
+    // `keepalive` lets requests finish after the page closes, so use it while
+    // the browser's limit allows it.
+    const bytes = typeof params === "string" ? utf8ByteLength(params) : 0;
+    const keepalive = this.keepaliveBytes + bytes <= MAX_KEEPALIVE_BYTES;
+    if (keepalive) {
+      this.keepaliveBytes += bytes;
+    }
+    try {
+      return await super.post(path, params, { keepalive, ...config }, retries);
+    } finally {
+      if (keepalive) {
+        this.keepaliveBytes -= bytes;
+      }
+    }
   }
 }
 
@@ -4132,14 +4158,31 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       : await this.getMaxRequestSize();
     const results: ({ type: "success" } | { type: "error"; value: unknown })[] =
       [];
-    for (const items of groupsWithMeta) {
+    const emptyRequestBytes = constructLogs3Data([]).length;
+    let oversizedRows = 0;
+    for (const group of groupsWithMeta) {
       // Later groups may depend on rows in a failed group, so stop sending.
       if (results.some((r) => r.type === "error")) break;
+      // Ingest keys can't use overflow uploads, so rows that don't fit into a
+      // request on their own would only be rejected.
+      const items = usesIngestKey
+        ? group.filter(
+            (item) =>
+              item.overflowMeta.input_row.byte_size + emptyRequestBytes <=
+              maxRequestSizeResult.maxRequestSize,
+          )
+        : group;
+      oversizedRows += group.length - items.length;
       const batches = batchItems({
         items,
-        batchMaxNumItems: batchSize,
+        batchMaxNumItems: usesIngestKey
+          ? Math.min(batchSize, INGEST_KEY_MAX_BATCH_ROWS)
+          : batchSize,
         batchMaxNumBytes: maxRequestSizeResult.maxRequestSize / 2,
-        getByteSize: (item) => item.str.length,
+        getByteSize: (item) =>
+          usesIngestKey
+            ? item.overflowMeta.input_row.byte_size
+            : item.str.length,
       });
       results.push(
         ...(await Promise.all(
@@ -4157,6 +4200,14 @@ class HTTPBackgroundLogger implements BackgroundLogger {
       );
     }
     this._pendingBytes = Math.max(0, this._pendingBytes - chunkBytes);
+    if (oversizedRows) {
+      results.push({
+        type: "error",
+        value: new Error(
+          `Dropped ${oversizedRows} rows, because they exceed the maximum request size of ${maxRequestSizeResult.maxRequestSize} bytes for ingest keys.`,
+        ),
+      });
+    }
     const failingResultErrors = results
       .map((r) => (r.type === "success" ? undefined : r.value))
       .filter((r) => r !== undefined);
@@ -4388,15 +4439,18 @@ class HTTPBackgroundLogger implements BackgroundLogger {
 
       if (usesIngestKey && error instanceof FailedHTTPResponse) {
         // Drop new batches while the data plane asks clients to wait.
-        // `Retry-After` is either a number of seconds or an HTTP date. Data
-        // planes return 401 only for invalid ingest keys.
+        // `Retry-After` is either a number of seconds or an HTTP date. Invalid
+        // keys (401) and pages on domains that the key doesn't allow (403) are
+        // rejected until someone changes the key, so pause for them too.
         const retryAfter = error.headers?.get("retry-after")?.trim();
         const pauseMs = retryAfter
           ? /^\d+$/.test(retryAfter)
             ? Number(retryAfter) * 1000
             : Date.parse(retryAfter) - Date.now()
-          : error.status === 401
-            ? INGEST_KEY_INVALID_PAUSE_MS
+          : error.status === 401 ||
+              (error.status === 403 &&
+                error.data.includes('"origin_not_allowed"'))
+            ? INGEST_KEY_REJECTED_PAUSE_MS
             : 0;
         // Concurrent requests can get different deadlines. Keep the latest.
         const until = Date.now() + pauseMs;

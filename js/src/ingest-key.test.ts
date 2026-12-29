@@ -33,6 +33,9 @@ type CapturedRequest = {
   url: string;
   method: string;
   authorization: string | null;
+  headerNames: string[];
+  keepalive: boolean | undefined;
+  bytes: number;
   body: any;
 };
 
@@ -46,6 +49,11 @@ function createFetch(
       url: String(input),
       method: init?.method ?? "GET",
       authorization: new Headers(init?.headers).get("Authorization"),
+      headerNames: Object.keys(init?.headers ?? {}).map((name) =>
+        name.toLowerCase(),
+      ),
+      keepalive: init?.keepalive,
+      bytes: Buffer.byteLength(String(init?.body ?? "")),
       body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
     };
     requests.push(request);
@@ -387,8 +395,88 @@ describe("propagation", () => {
   });
 });
 
+describe("requests", () => {
+  test("only send headers that data planes allow in CORS preflights", async () => {
+    const { logger, requests } = setup();
+    logger.log({ input: "a" });
+    await logger.flush();
+
+    expect(requests[0].headerNames.sort()).toEqual([
+      "accept", // Doesn't need to be allowed.
+      "authorization",
+      "content-type",
+    ]);
+  });
+
+  test("measure the size limit in bytes", async () => {
+    const { logger, requests, onFlushError } = setup();
+    for (let i = 0; i < 40; i++) {
+      logger.log({ input: "漢".repeat(120_000) });
+    }
+    await logger.flush();
+
+    expect(loggedRows(requests)).toHaveLength(40);
+    expect(Math.max(...requests.map((r) => r.bytes))).toBeLessThanOrEqual(
+      5 * 1024 * 1024,
+    );
+    expect(onFlushError).not.toHaveBeenCalled();
+  });
+
+  test("omit rows that exceed the size limit", async () => {
+    const { logger, requests, onFlushError } = setup();
+    logger.log({ input: "small" });
+    logger.log({ input: "漢".repeat(2 * 1024 * 1024) });
+    await logger.flush();
+
+    expect(loggedRows(requests).map((row) => row.input)).toEqual(["small"]);
+    expect(onFlushError).toHaveBeenCalledTimes(1);
+  });
+
+  test("contain at most 100 rows", async () => {
+    vi.stubEnv("BRAINTRUST_DEFAULT_BATCH_SIZE", "500");
+    const { logger, requests } = setup();
+    for (let i = 0; i < 250; i++) {
+      logger.log({ input: i });
+    }
+    await logger.flush();
+
+    expect(new Set(loggedRows(requests).map((row) => row.id)).size).toBe(250);
+    expect(Math.max(...requests.map((r) => r.body.rows.length))).toBe(100);
+  });
+
+  test("keep keepalive bodies below the browser limit", async () => {
+    let keepaliveBytes = 0;
+    let maxKeepaliveBytes = 0;
+    const { logger, requests, state } = setup({}, async (request) => {
+      if (request.keepalive) {
+        keepaliveBytes += request.bytes;
+        maxKeepaliveBytes = Math.max(maxKeepaliveBytes, keepaliveBytes);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      if (request.keepalive) {
+        keepaliveBytes -= request.bytes;
+      }
+      return Response.json({ ids: [] });
+    });
+
+    for (const input of ["a", "b", "c".repeat(80 * 1024)]) {
+      logger.log({ input: input.padEnd(40 * 1024) });
+    }
+    // Send all rows at the same time.
+    state.httpLogger().defaultBatchSize = 1;
+    await logger.flush();
+    logger.log({ input: "d" });
+    await logger.flush();
+
+    expect(maxKeepaliveBytes).toBeGreaterThan(0);
+    expect(maxKeepaliveBytes).toBeLessThanOrEqual(64 * 1024);
+    expect(requests.map((r) => r.keepalive)).toContain(false);
+    expect(requests.at(-1)?.keepalive).toBe(true);
+  });
+});
+
 describe("errors", () => {
-  test.each([413, 429, 500])(
+  test.each([403, 413, 429, 500])(
     "%s responses aren't retried and don't pause sending",
     async (status) => {
       const { logger, requests, onFlushError, state } = setup({}, () =>
@@ -411,12 +499,14 @@ describe("errors", () => {
     },
   );
 
-  test("invalid ingest keys pause sending for 60 seconds", async () => {
+  test.each([
+    ["invalid ingest keys", 401, "invalid_ingest_key"],
+    ["origins that aren't allowed", 403, "origin_not_allowed"],
+  ])("%s pause sending for 60 seconds", async (_name, status, reason) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
-      const { logger, requests, onFlushError, state } = setup(
-        {},
-        () => new Response("Invalid ingest key", { status: 401 }),
+      const { logger, requests, onFlushError, state } = setup({}, () =>
+        Response.json({ Code: "HTTPError", reason }, { status }),
       );
       state.httpLogger().numTries = 3;
 
