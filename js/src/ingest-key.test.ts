@@ -224,6 +224,50 @@ describe("configuration", () => {
     ]);
   });
 
+  test("credentials saved in the state apply before the login", async () => {
+    vi.stubEnv("BRAINTRUST_INGEST_KEY", INGEST_KEY);
+    const { fetch, requests } = createFetch(() =>
+      Response.json({
+        project: { id: "production-id", name: "production" },
+      }),
+    );
+    const state = new BraintrustState({
+      apiKey: "sk-saved",
+      fetch,
+      noExitFlush: true,
+    });
+    const logger = initLogger({ state, projectName: "production" });
+    logger.log({ input: "a" });
+    await logger.flush();
+
+    expect(
+      requests.find((r) => r.url.endsWith("/api/project/register"))?.body,
+    ).toMatchObject({ project_name: "production" });
+    expect(new Set(requests.map((r) => r.authorization))).toEqual(
+      new Set(["Bearer sk-saved"]),
+    );
+  });
+
+  test("an ingest key saved in the state applies before the login", async () => {
+    vi.stubEnv("BRAINTRUST_API_KEY", "sk-env");
+    const { fetch, requests } = createFetch();
+    const state = new BraintrustState({
+      ingestKey: INGEST_KEY,
+      fetch,
+      noExitFlush: true,
+    });
+    const logger = initLogger({ state, projectName: "ignored" });
+    const span = logger.startSpan();
+    const headers = span.inject();
+    span.end();
+    await logger.flush();
+
+    expect(headers).not.toHaveProperty("baggage");
+    expect(requests.map((r) => r.url)).toEqual([
+      "https://api.ingest.test/logs3",
+    ]);
+  });
+
   test.each([
     ["a bare token", "bt-ik-secret", /full ingest key URL/],
     ["a non-ingest URL", "https://api.ingest.test/logs3", /must be an ingest/],
@@ -481,6 +525,25 @@ describe("requests", () => {
     expect(maxKeepaliveBytes).toBeLessThanOrEqual(64 * 1024);
     expect(requests.map((r) => r.keepalive)).toContain(false);
     expect(requests.at(-1)?.keepalive).toBe(true);
+  });
+
+  test("share the keepalive limit across states", async () => {
+    const respond = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return Response.json({ ids: [] });
+    };
+    const setups = [setup({}, respond), setup({}, respond)];
+
+    for (const { logger } of setups) {
+      logger.log({ input: "a".repeat(40 * 1024) });
+    }
+    await Promise.all(setups.map(({ logger }) => logger.flush()));
+
+    expect(
+      setups.flatMap(({ requests }) =>
+        requests.filter((r) => r.bytes > 1024).map((r) => r.keepalive),
+      ),
+    ).toEqual([true, false]);
   });
 });
 

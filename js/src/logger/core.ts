@@ -1303,6 +1303,37 @@ export class BraintrustState {
     return this.debugLogLevelConfigured;
   }
 
+  /**
+   * Whether {@link login} with these options uses an ingest key, without
+   * waiting for the login. Keep the credential order in sync with `login()`.
+   *
+   * @internal
+   */
+  public _internalLoginUsesIngestKey({
+    apiKey,
+    ingestKey,
+    forceLogin,
+  }: Pick<LoginOptions, "apiKey" | "ingestKey"> & {
+    forceLogin?: boolean;
+  }): boolean {
+    if (this.apiUrl && !forceLogin) {
+      return this.usesIngestKey;
+    }
+    const credential =
+      apiKey ??
+      this.loginParams.apiKey ??
+      ingestKey ??
+      this.loginParams.ingestKey ??
+      ((iso.getBraintrustApiKeySync?.() ?? iso.getEnv("BRAINTRUST_API_KEY")) ||
+        iso.getEnv("BRAINTRUST_INGEST_KEY"));
+    try {
+      return !!credential && !!parseIngestKey(credential);
+    } catch {
+      // The login reports invalid ingest keys.
+      return false;
+    }
+  }
+
   public async login(
     loginParams: LoginOptions & { forceLogin?: boolean },
   ): Promise<void> {
@@ -1957,7 +1988,8 @@ export class HTTPConnection {
 // Ingest keys only authorize `POST /logs3`. Rejecting everything else locally
 // keeps unsupported SDK APIs from sending the key anywhere else.
 class IngestKeyHTTPConnection extends HTTPConnection {
-  private keepaliveBytes = 0;
+  // The browser's limit applies to all connections together.
+  private static keepaliveBytes = 0;
 
   override async get(path: string): Promise<Response> {
     throw new Error(`GET ${path} ${INGEST_KEY_UNSUPPORTED_MESSAGE}`);
@@ -1975,15 +2007,16 @@ class IngestKeyHTTPConnection extends HTTPConnection {
     // `keepalive` lets requests finish after the page closes, so use it while
     // the browser's limit allows it.
     const bytes = typeof params === "string" ? utf8ByteLength(params) : 0;
-    const keepalive = this.keepaliveBytes + bytes <= MAX_KEEPALIVE_BYTES;
+    const keepalive =
+      IngestKeyHTTPConnection.keepaliveBytes + bytes <= MAX_KEEPALIVE_BYTES;
     if (keepalive) {
-      this.keepaliveBytes += bytes;
+      IngestKeyHTTPConnection.keepaliveBytes += bytes;
     }
     try {
       return await super.post(path, params, { keepalive, ...config }, retries);
     } finally {
       if (keepalive) {
-        this.keepaliveBytes -= bytes;
+        IngestKeyHTTPConnection.keepaliveBytes -= bytes;
       }
     }
   }
@@ -4870,22 +4903,12 @@ export function initLogger(options: Readonly<InitLoggerOptions> = {}): Logger {
 
   // Spans can be exported, injected, or continued from a received trace
   // before the login, so detect ingest keys now. Otherwise spans would point
-  // to a project that the ingest key doesn't write to. Without `forceLogin`,
-  // an existing login is reused, so its credential applies.
-  let usesIngestKey = state.usesIngestKey;
-  if (!state.apiUrl || forceLogin) {
-    const syncCredential =
-      apiKey ??
-      ingestKey ??
-      ((iso.getBraintrustApiKeySync?.() ?? iso.getEnv("BRAINTRUST_API_KEY")) ||
-        iso.getEnv("BRAINTRUST_INGEST_KEY"));
-    try {
-      usesIngestKey = !!syncCredential && !!parseIngestKey(syncCredential);
-    } catch {
-      // The login reports invalid ingest keys.
-      usesIngestKey = false;
-    }
-  }
+  // to a project that the ingest key doesn't write to.
+  const usesIngestKey = state._internalLoginUsesIngestKey({
+    apiKey,
+    ingestKey,
+    forceLogin,
+  });
   if (usesIngestKey && (projectName || projectId || _createInProjectGroup)) {
     warnIngestKeyOnce(IGNORED_PROJECT_WARNING);
   }
