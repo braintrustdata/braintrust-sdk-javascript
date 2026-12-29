@@ -143,10 +143,10 @@ export const RESET_CONTEXT_MANAGER_STATE: unique symbol = Symbol.for(
 export const DEFAULT_MAX_REQUEST_SIZE: number = 6 * 1024 * 1024;
 
 const INGEST_KEY_TOKEN_PREFIX = "bt-ik-";
-// Default ingest key limits allow at least 6 MiB and 100 rows per request. Stay
-// within them, because the data plane rejects the whole batch above the limits.
+// Stay within the default limits of new ingest keys (6 MiB and 1,000 rows per
+// request), because the data plane rejects the whole batch above them.
 const INGEST_KEY_MAX_REQUEST_SIZE = 5 * 1024 * 1024;
-const INGEST_KEY_MAX_BATCH_ROWS = 100;
+const INGEST_KEY_MAX_BATCH_ROWS = 1000;
 const INGEST_KEY_REJECTED_PAUSE_MS = 60_000;
 // Browsers fail `keepalive` requests once the bodies in flight exceed 64 KiB.
 const MAX_KEEPALIVE_BYTES = 60 * 1024;

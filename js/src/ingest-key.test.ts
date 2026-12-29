@@ -491,16 +491,16 @@ describe("requests", () => {
     expect(onFlushError).toHaveBeenCalledTimes(1);
   });
 
-  test("contain at most 100 rows", async () => {
-    vi.stubEnv("BRAINTRUST_DEFAULT_BATCH_SIZE", "500");
+  test("contain at most 1,000 rows", async () => {
+    vi.stubEnv("BRAINTRUST_DEFAULT_BATCH_SIZE", "5000");
     const { logger, requests } = setup();
-    for (let i = 0; i < 250; i++) {
+    for (let i = 0; i < 2500; i++) {
       logger.log({ input: i });
     }
     await logger.flush();
 
-    expect(new Set(loggedRows(requests).map((row) => row.id)).size).toBe(250);
-    expect(Math.max(...requests.map((r) => r.body.rows.length))).toBe(100);
+    expect(new Set(loggedRows(requests).map((row) => row.id)).size).toBe(2500);
+    expect(Math.max(...requests.map((r) => r.body.rows.length))).toBe(1000);
   });
 
   test("keep keepalive bodies below the browser limit", async () => {
