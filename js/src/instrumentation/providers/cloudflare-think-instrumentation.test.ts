@@ -356,17 +356,15 @@ describe("Cloudflare Think instrumentation", () => {
         class Think {
           async _runInferenceLoop() {
             return aiSDKChannels.streamTextV7.invoke(
-              () => {
+              ({ telemetry }) => {
+                // AI SDK 7.1.17 only sends onEnd if an integration declares it.
+                expect(telemetry?.integrations).toEqual([
+                  expect.objectContaining({ onEnd: expect.any(Function) }),
+                ]);
                 dispatcher = aiSDKChannels.v7CreateTelemetryDispatcher.invoke(
                   () => ({ ...explicitTelemetry }),
                   undefined,
-                  [
-                    {
-                      telemetry: explicitTelemetry
-                        ? { integrations: [explicitTelemetry] }
-                        : undefined,
-                    },
-                  ],
+                  [{ telemetry }],
                   {},
                 );
                 dispatcher.onStart({
@@ -377,8 +375,12 @@ describe("Cloudflare Think instrumentation", () => {
                 return {};
               },
               undefined,
-              [{}],
-              {},
+              [
+                explicitTelemetry
+                  ? { telemetry: { integrations: [explicitTelemetry] } }
+                  : {},
+              ],
+              { moduleVersion: "7.1.17" },
             );
           }
         }

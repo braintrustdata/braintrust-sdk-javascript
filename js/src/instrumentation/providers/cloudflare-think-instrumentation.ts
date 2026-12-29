@@ -35,6 +35,7 @@ import {
   patchAISDKStreamingResult,
   patchAISDKV7TelemetryDispatcher,
   prepareAISDKAgentCallInput,
+  withAISDKV7StreamCompletion,
 } from "./ai-sdk-instrumentation";
 import { cloudflareThinkChannels } from "./cloudflare-think-interceptors";
 import {
@@ -97,20 +98,27 @@ class CloudflareThinkInstrumentationConsumer {
         return dispatcher;
       },
     );
-    aiSDKChannels.streamTextV7.intercept((target, receiver, args) => {
-      const harnessRun = cloudflareThinkHarnessRun(args[0]);
-      if (harnessRun)
-        return withCurrent(harnessRun.span, () =>
-          Reflect.apply(target, receiver, args),
-        );
-      const state = this.currentState();
-      const result = Reflect.apply(target, receiver, args);
-      const telemetry = args[0]?.telemetry ?? args[0]?.experimental_telemetry;
-      if (state && telemetry?.isEnabled !== false) {
-        state.aiResultPatched = true;
-      }
-      return result;
-    });
+    aiSDKChannels.streamTextV7.intercept(
+      (target, receiver, args, { moduleVersion }) => {
+        const harnessRun = cloudflareThinkHarnessRun(args[0]);
+        const state = harnessRun ? undefined : this.currentState();
+        if (!harnessRun && !state) {
+          return Reflect.apply(target, receiver, args);
+        }
+        // Think also owns stream completion when the AI SDK integration is off.
+        const streamArgs = withAISDKV7StreamCompletion(args, moduleVersion);
+        if (harnessRun)
+          return withCurrent(harnessRun.span, () =>
+            Reflect.apply(target, receiver, streamArgs),
+          );
+        const result = Reflect.apply(target, receiver, streamArgs);
+        const telemetry = args[0]?.telemetry ?? args[0]?.experimental_telemetry;
+        if (state && telemetry?.isEnabled !== false) {
+          state.aiResultPatched = true;
+        }
+        return result;
+      },
+    );
   }
 
   private subscribeToThinkRuns(): void {

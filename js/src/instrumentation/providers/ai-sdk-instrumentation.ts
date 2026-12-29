@@ -1873,44 +1873,55 @@ function resolveAISDKV7Integrations(
   return Array.isArray(integrations) ? integrations : [integrations];
 }
 
-function interceptAISDKV7TelemetryDispatcher(): void {
-  // Since 7.1.17, both streamText variants skip dispatcher.onEnd unless an
-  // integration declares it. Keep the actual callback on the dispatcher so
-  // it shares the operation key with the other events.
-  const streamCompletion = { onEnd() {} };
-  aiSDKChannels.streamTextV7.intercept(
-    (target, receiver, args, { moduleVersion }) => {
-      const [, minor, patch] = moduleVersion?.split(".").map(Number) ?? [];
-      const options = args[0];
-      const settings = options?.telemetry ?? options?.experimental_telemetry;
-      if (
-        !options ||
-        !minor ||
-        (minor === 1 && patch < 17) ||
-        settings?.isEnabled === false ||
-        isAutoInstrumentationSuppressed()
-      ) {
-        return Reflect.apply(target, receiver, args);
-      }
-      const integrations = resolveAISDKV7Integrations(settings);
-      if (
-        integrations.some(
-          (integration) =>
-            isObject(integration) && typeof integration.onEnd === "function",
-        )
-      ) {
-        return Reflect.apply(target, receiver, args);
-      }
-      return Reflect.apply(target, receiver, [
-        {
-          ...options,
-          telemetry: {
-            ...settings,
-            integrations: [...integrations, streamCompletion],
-          },
-        },
-      ]);
+// Since 7.1.17, both streamText variants skip dispatcher.onEnd unless an
+// integration declares it. Keep the actual callback on the dispatcher so
+// it shares the operation key with the other events.
+const streamCompletion = { onEnd() {} };
+
+export function withAISDKV7StreamCompletion(
+  args: [AISDKCallParams],
+  moduleVersion?: string,
+): [AISDKCallParams] {
+  const [, minor, patch] = moduleVersion?.split(".").map(Number) ?? [];
+  const options = args[0];
+  const settings = options?.telemetry ?? options?.experimental_telemetry;
+  if (
+    !options ||
+    !minor ||
+    (minor === 1 && patch < 17) ||
+    settings?.isEnabled === false ||
+    isAutoInstrumentationSuppressed()
+  ) {
+    return args;
+  }
+  const integrations = resolveAISDKV7Integrations(settings);
+  if (
+    integrations.some(
+      (integration) =>
+        isObject(integration) && typeof integration.onEnd === "function",
+    )
+  ) {
+    return args;
+  }
+  return [
+    {
+      ...options,
+      telemetry: {
+        ...settings,
+        integrations: [...integrations, streamCompletion],
+      },
     },
+  ];
+}
+
+function interceptAISDKV7TelemetryDispatcher(): void {
+  aiSDKChannels.streamTextV7.intercept(
+    (target, receiver, args, { moduleVersion }) =>
+      Reflect.apply(
+        target,
+        receiver,
+        withAISDKV7StreamCompletion(args, moduleVersion),
+      ),
   );
 
   const telemetry = braintrustAISDKTelemetry();
