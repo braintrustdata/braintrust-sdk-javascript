@@ -339,14 +339,19 @@ describe("propagation", () => {
     expect(loggedRows(requests)[0]).not.toHaveProperty("project_id");
   });
 
-  test("inject() doesn't forward a received destination", async () => {
+  test.each([
+    "project_id:upstream-project",
+    "project_name:upstream-project",
+    "experiment_id:upstream-experiment",
+    "malformed",
+  ])("ignores the received destination %s", async (destination) => {
     const { logger, requests, state } = setup();
 
     const headers = await traced((span) => span.inject(), {
       state,
       parent: extractTraceContextFromHeaders({
         traceparent: "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
-        baggage: "braintrust.parent=project_id:upstream-project",
+        baggage: `braintrust.parent=${destination}`,
       }),
     });
     await logger.flush();
@@ -354,6 +359,10 @@ describe("propagation", () => {
     expect(headers.traceparent).toContain("0af7651916cd43dd8448eb211c80319c");
     expect(headers).not.toHaveProperty("baggage");
     expect(loggedRows(requests)[0]).not.toHaveProperty("project_id");
+    expect(loggedRows(requests)[0]).toMatchObject({
+      root_span_id: "0af7651916cd43dd8448eb211c80319c",
+      span_parents: ["b7ad6b7169203331"],
+    });
   });
 
   test("inject() only sends the trace context", async () => {
@@ -500,33 +509,42 @@ describe("errors", () => {
   );
 
   test.each([
-    ["invalid ingest keys", 401, "invalid_ingest_key"],
-    ["origins that aren't allowed", 403, "origin_not_allowed"],
-  ])("%s pause sending for 60 seconds", async (_name, status, reason) => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    try {
-      const { logger, requests, onFlushError, state } = setup({}, () =>
-        Response.json({ Code: "HTTPError", reason }, { status }),
-      );
-      state.httpLogger().numTries = 3;
+    ["invalid ingest keys", 401, "invalid_ingest_key", {}],
+    ["origins that aren't allowed", 403, "origin_not_allowed", {}],
+    [
+      "unreadable Retry-After headers of rejected keys",
+      401,
+      "invalid_ingest_key",
+      { "Retry-After": "soon" },
+    ],
+  ])(
+    "%s pause sending for 60 seconds",
+    async (_name, status, reason, headers) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      try {
+        const { logger, requests, onFlushError, state } = setup({}, () =>
+          Response.json({ Code: "HTTPError", reason }, { status, headers }),
+        );
+        state.httpLogger().numTries = 3;
 
-      logger.log({ input: "a" });
-      await logger.flush();
-      expect(requests).toHaveLength(1);
+        logger.log({ input: "a" });
+        await logger.flush();
+        expect(requests).toHaveLength(1);
 
-      logger.log({ input: "b" });
-      await logger.flush();
-      expect(requests).toHaveLength(1);
-      expect(onFlushError).toHaveBeenCalledTimes(2);
+        logger.log({ input: "b" });
+        await logger.flush();
+        expect(requests).toHaveLength(1);
+        expect(onFlushError).toHaveBeenCalledTimes(2);
 
-      vi.advanceTimersByTime(60_000);
-      logger.log({ input: "c" });
-      await logger.flush();
-      expect(requests).toHaveLength(2);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
+        vi.advanceTimersByTime(60_000);
+        logger.log({ input: "c" });
+        await logger.flush();
+        expect(requests).toHaveLength(2);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 
   test("a new ingest key is not paused", async () => {
     const { logger, requests, state } = setup({}, (request) =>

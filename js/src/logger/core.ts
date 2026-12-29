@@ -4442,14 +4442,16 @@ class HTTPBackgroundLogger implements BackgroundLogger {
         // `Retry-After` is either a number of seconds or an HTTP date. Invalid
         // keys (401) and pages on domains that the key doesn't allow (403) are
         // rejected until someone changes the key, so pause for them too.
-        const retryAfter = error.headers?.get("retry-after")?.trim();
-        const pauseMs = retryAfter
-          ? /^\d+$/.test(retryAfter)
-            ? Number(retryAfter) * 1000
-            : Date.parse(retryAfter) - Date.now()
-          : error.status === 401 ||
-              (error.status === 403 &&
-                error.data.includes('"origin_not_allowed"'))
+        const retryAfter = error.headers?.get("retry-after")?.trim() ?? "";
+        const retryAfterMs = /^\d+$/.test(retryAfter)
+          ? Number(retryAfter) * 1000
+          : Date.parse(retryAfter) - Date.now();
+        const isRejected =
+          error.status === 401 ||
+          (error.status === 403 && error.data.includes('"origin_not_allowed"'));
+        const pauseMs = !Number.isNaN(retryAfterMs)
+          ? retryAfterMs
+          : isRejected
             ? INGEST_KEY_REJECTED_PAUSE_MS
             : 0;
         // Concurrent requests can get different deadlines. Keep the latest.
@@ -5833,20 +5835,18 @@ function resolveW3cParent(
   const { traceId, spanId, traceFlags } = parsed;
 
   // Determine the Braintrust container: baggage -> current logger/experiment.
-  let braintrustParent: string | undefined = undefined;
+  // The data plane pins ingest key rows to the key's project, so ingest key
+  // loggers ignore the received container and don't forward the placeholder.
+  const { usesIngestKey } = state ?? _internalGetGlobalState();
+  let braintrustParent = usesIngestKey
+    ? `project_id:${INGEST_KEY_PROJECT_ID}`
+    : undefined;
   const baggageValue = getHeader(context, BAGGAGE_HEADER);
-  if (baggageValue) {
+  if (!braintrustParent && baggageValue) {
     braintrustParent = parseBaggage(baggageValue)[BRAINTRUST_PARENT_KEY];
   }
   if (!braintrustParent) {
     braintrustParent = currentBraintrustParent(state);
-  }
-  // Ingest key loggers don't know their project, because the data plane pins
-  // their rows to the key's project. Don't forward the placeholder downstream.
-  const usesIngestKeyFallback =
-    !braintrustParent && (state ?? _internalGetGlobalState()).usesIngestKey;
-  if (usesIngestKeyFallback) {
-    braintrustParent = `project_id:${INGEST_KEY_PROJECT_ID}`;
   }
   if (!braintrustParent) {
     debugLogger.warn(
@@ -5884,7 +5884,7 @@ function resolveW3cParent(
     propagatedState: {
       tracestate,
       traceFlags,
-      braintrustParent: usesIngestKeyFallback ? undefined : braintrustParent,
+      braintrustParent: usesIngestKey ? undefined : braintrustParent,
     },
   };
 }
