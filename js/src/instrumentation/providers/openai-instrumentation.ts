@@ -1,3 +1,8 @@
+import {
+  applyVercelAutoRoutingCost,
+  isVercelAutoRouted,
+  vercelAutoRoutingMetadata,
+} from "./vercel-ai-gateway";
 import { serviceTierMetadata } from "../core/service-tier";
 import {
   _internalCaptureAttachmentsEnabled,
@@ -23,6 +28,7 @@ import type {
 import {
   traceAsyncCall,
   traceStreamingCall,
+  type StreamingChannelSpanConfig,
   traceSyncStreamCall,
 } from "../core/tracing";
 import {
@@ -132,6 +138,54 @@ export function registerOpenAIInstrumentation(): void {
       ),
   );
 
+  const chatCompletionConfig = {
+    name: "Chat Completion",
+    type: SpanTypeAttribute.LLM,
+    extractInput: ([params]) => extractOpenAIChatInput(params),
+    extractChunkMetadata: (chunk) =>
+      serviceTierMetadata({
+        served: isObject(chunk) ? chunk.service_tier : undefined,
+      }),
+    extractMetadata: (result, event) => ({
+      ...serviceTierMetadata({ served: result?.service_tier }),
+      ...vercelAutoRoutingMetadata(
+        result?.choices?.[0]?.message?.provider_metadata?.gateway,
+        event?.arguments?.[0].model,
+      ),
+    }),
+    extractOutput: (result, event) =>
+      processChatCompletionOutput(
+        result?.choices,
+        event?.arguments?.[0].audio?.format,
+        event?.arguments?.[0].model,
+      ),
+    extractMetrics: (result, startTime, event) => {
+      const metrics = withCachedMetric(
+        parseMetricsFromUsage(result?.usage),
+        result,
+        event,
+      );
+      applyVercelAutoRoutingCost(
+        metrics,
+        result?.choices?.[0]?.message?.provider_metadata?.gateway,
+        event?.arguments?.[0].model,
+      );
+      if (startTime) {
+        metrics.time_to_first_token = getCurrentUnixTimestamp() - startTime;
+      }
+      return metrics;
+    },
+    aggregateChunks: (chunks, result, event) =>
+      aggregateChatCompletionChunks(
+        chunks,
+        result,
+        event,
+        event?.arguments?.[0].model,
+      ),
+  } satisfies StreamingChannelSpanConfig<
+    typeof openAIChannels.chatCompletionsCreate
+  >;
+
   // Chat Completions - supports streaming
   openAIChannels.chatCompletionsCreate.intercept(
     (target, receiver, args, additional) =>
@@ -147,33 +201,7 @@ export function registerOpenAIInstrumentation(): void {
         },
         {
           instrumentationName: INSTRUMENTATION_NAMES.OPENAI,
-          name: "Chat Completion",
-          type: SpanTypeAttribute.LLM,
-          extractInput: ([params]) => extractOpenAIChatInput(params),
-          extractChunkMetadata: (chunk) =>
-            serviceTierMetadata({
-              served: isObject(chunk) ? chunk.service_tier : undefined,
-            }),
-          extractMetadata: (result) =>
-            serviceTierMetadata({ served: result?.service_tier }),
-          extractOutput: (result, event) =>
-            processChatCompletionOutput(
-              result?.choices,
-              event?.arguments?.[0].audio?.format,
-            ),
-          extractMetrics: (result, startTime, endEvent) => {
-            const metrics = withCachedMetric(
-              parseMetricsFromUsage(result?.usage),
-              result,
-              endEvent,
-            );
-            if (startTime) {
-              metrics.time_to_first_token =
-                getCurrentUnixTimestamp() - startTime;
-            }
-            return metrics;
-          },
-          aggregateChunks: aggregateChatCompletionChunks,
+          ...chatCompletionConfig,
         },
       ),
   );
@@ -234,41 +262,18 @@ export function registerOpenAIInstrumentation(): void {
         },
         {
           instrumentationName: INSTRUMENTATION_NAMES.OPENAI,
-          name: "Chat Completion",
-          type: SpanTypeAttribute.LLM,
-          extractInput: ([params]) => extractOpenAIChatInput(params),
-          extractChunkMetadata: (chunk) =>
-            serviceTierMetadata({
-              served: isObject(chunk) ? chunk.service_tier : undefined,
-            }),
-          extractMetadata: (result) =>
-            serviceTierMetadata({ served: result?.service_tier }),
-          extractOutput: (result, event) =>
-            processChatCompletionOutput(
-              result?.choices,
-              event?.arguments?.[0].audio?.format,
-            ),
-          extractMetrics: (result, startTime, endEvent) => {
-            const metrics = withCachedMetric(
-              parseMetricsFromUsage(result?.usage),
-              result,
-              endEvent,
-            );
-            if (startTime) {
-              metrics.time_to_first_token =
-                getCurrentUnixTimestamp() - startTime;
-            }
-            return metrics;
-          },
-          aggregateChunks: aggregateChatCompletionChunks,
+          ...chatCompletionConfig,
         },
       ),
   );
 
   // Beta Chat Completions Stream (sync method returning event-based stream)
   openAIChannels.betaChatCompletionsStream.intercept(
-    (target, receiver, args, additional) =>
-      traceSyncStreamCall<typeof openAIChannels.betaChatCompletionsStream>(
+    (target, receiver, args, additional) => {
+      let routed = false;
+      return traceSyncStreamCall<
+        typeof openAIChannels.betaChatCompletionsStream
+      >(
         () => Reflect.apply(target, receiver, args),
         {
           ...additional,
@@ -283,12 +288,42 @@ export function registerOpenAIInstrumentation(): void {
           name: "Chat Completion",
           type: SpanTypeAttribute.LLM,
           extractInput: ([params]) => extractOpenAIChatInput(params),
-          extractChunkMetadata: (chunk) =>
-            serviceTierMetadata({
-              served: isObject(chunk) ? chunk.service_tier : undefined,
-            }),
+          extractFromChunk: (chunk) => {
+            const gateway =
+              chunk?.choices?.[0]?.delta?.provider_metadata?.gateway;
+            const metadata = serviceTierMetadata({
+              served: chunk?.service_tier,
+            });
+            const route =
+              gateway && vercelAutoRoutingMetadata(gateway, args[0].model);
+            if (route) routed = true;
+            // A usage-only chunk can follow the final routing delta.
+            if (!route && !(routed && chunk?.usage)) return { metadata };
+            const metrics = parseMetricsFromUsage(chunk?.usage);
+            applyVercelAutoRoutingCost(metrics, gateway, args[0].model);
+            return {
+              metadata: { ...metadata, ...route },
+              metrics: Object.keys(metrics).length ? metrics : undefined,
+            };
+          },
+          // The SDK can also copy the final delta onto the assembled message.
+          extractChatCompletionOutput: (choices) =>
+            Array.isArray(choices) &&
+            choices.some((choice) =>
+              isVercelAutoRouted(
+                choice.message?.provider_metadata?.gateway,
+                args[0].model,
+              ),
+            )
+              ? processChatCompletionOutput(
+                  choices,
+                  args[0].audio?.format,
+                  args[0].model,
+                )
+              : choices,
         },
-      ),
+      );
+    },
   );
 
   // Moderations
@@ -329,6 +364,41 @@ export function registerOpenAIInstrumentation(): void {
       ),
   );
 
+  const responseConfig = {
+    name: "openai.responses.create",
+    type: SpanTypeAttribute.LLM,
+    extractInput: ([params]) => extractOpenAIResponsesInput(params),
+    extractChunkMetadata: (chunk) =>
+      serviceTierMetadata({ served: chunk?.response?.service_tier }),
+    extractOutput: (result) => {
+      return processImagesInOutput(result?.output);
+    },
+    extractMetadata: (result, event) =>
+      extractOpenAIResponsesMetadata(result, event?.arguments?.[0].model),
+    extractMetrics: (result, startTime, event) => {
+      const metrics = withCachedMetric(
+        parseMetricsFromUsage(result?.usage),
+        result,
+        event,
+      );
+      applyVercelAutoRoutingCost(
+        metrics,
+        result?.provider_metadata?.gateway,
+        event?.arguments?.[0].model,
+      );
+      if (startTime) {
+        metrics.time_to_first_token = getCurrentUnixTimestamp() - startTime;
+      }
+      return metrics;
+    },
+    aggregateChunks: (chunks, result, event) =>
+      aggregateResponseStreamEvents(
+        chunks,
+        result,
+        event,
+        event?.arguments?.[0].model,
+      ),
+  } satisfies StreamingChannelSpanConfig<typeof openAIChannels.responsesCreate>;
   const responseStreamSpans = new WeakSet();
 
   // Responses API - create (supports streaming via stream=true param)
@@ -346,8 +416,7 @@ export function registerOpenAIInstrumentation(): void {
         },
         {
           instrumentationName: INSTRUMENTATION_NAMES.OPENAI,
-          name: "openai.responses.create",
-          type: SpanTypeAttribute.LLM,
+          ...responseConfig,
           shouldTrace: ([, options]) => {
             // Only skip the helper's own request. User listeners can start
             // other requests in the same async context. OpenAI moved the
@@ -362,26 +431,6 @@ export function registerOpenAIInstrumentation(): void {
                 options.__metadata.helperMethod === "stream")
             );
           },
-          extractInput: ([params]) => extractOpenAIResponsesInput(params),
-          extractChunkMetadata: (chunk) =>
-            serviceTierMetadata({ served: chunk?.response?.service_tier }),
-          extractOutput: (result) => {
-            return processImagesInOutput(result?.output);
-          },
-          extractMetadata: (result) => extractOpenAIResponsesMetadata(result),
-          extractMetrics: (result, startTime, endEvent) => {
-            const metrics = withCachedMetric(
-              parseMetricsFromUsage(result?.usage),
-              result,
-              endEvent,
-            );
-            if (startTime) {
-              metrics.time_to_first_token =
-                getCurrentUnixTimestamp() - startTime;
-            }
-            return metrics;
-          },
-          aggregateChunks: aggregateResponseStreamEvents,
           onComplete: ({ chunks, result, span }) => {
             if (span === NOOP_SPAN) return;
             const responses = chunks
@@ -416,15 +465,19 @@ export function registerOpenAIInstrumentation(): void {
         },
         {
           instrumentationName: INSTRUMENTATION_NAMES.OPENAI,
-          name: "openai.responses.create",
-          type: SpanTypeAttribute.LLM,
+          ...responseConfig,
           extractInput: ([params], _event, span) => {
             if (span !== NOOP_SPAN) responseStreamSpans.add(span);
             return extractOpenAIResponsesInput(params);
           },
           extractFromEvent: (event) =>
             TERMINAL_RESPONSE_EVENT_TYPES.has(event.type)
-              ? aggregateResponseStreamEvents([event])
+              ? aggregateResponseStreamEvents(
+                  [event],
+                  undefined,
+                  undefined,
+                  args[0].model,
+                )
               : {
                   metadata: serviceTierMetadata({
                     served: (event as OpenAIResponseStreamEvent).response
@@ -450,28 +503,8 @@ export function registerOpenAIInstrumentation(): void {
         },
         {
           instrumentationName: INSTRUMENTATION_NAMES.OPENAI,
+          ...responseConfig,
           name: "openai.responses.parse",
-          type: SpanTypeAttribute.LLM,
-          extractInput: ([params]) => extractOpenAIResponsesInput(params),
-          extractChunkMetadata: (chunk) =>
-            serviceTierMetadata({ served: chunk?.response?.service_tier }),
-          extractOutput: (result) => {
-            return processImagesInOutput(result?.output);
-          },
-          extractMetadata: (result) => extractOpenAIResponsesMetadata(result),
-          extractMetrics: (result, startTime, endEvent) => {
-            const metrics = withCachedMetric(
-              parseMetricsFromUsage(result?.usage),
-              result,
-              endEvent,
-            );
-            if (startTime) {
-              metrics.time_to_first_token =
-                getCurrentUnixTimestamp() - startTime;
-            }
-            return metrics;
-          },
-          aggregateChunks: aggregateResponseStreamEvents,
         },
       ),
   );
@@ -518,34 +551,34 @@ export function registerOpenAIInstrumentation(): void {
 function processChatCompletionOutput(
   choices: OpenAIChatChoice[] | undefined,
   audioFormat: string | undefined,
+  requestedModel: unknown,
 ): unknown {
   const captureAttachments = _internalCaptureAttachmentsEnabled();
-  return choices?.map((choice) => ({
-    ...choice,
+  return choices?.map((choice) => {
+    const message = { ...choice.message };
+    if (
+      isVercelAutoRouted(message.provider_metadata?.gateway, requestedModel)
+    ) {
+      delete message.provider_metadata;
+    }
     // Parsed outputs and tool arguments are application JSON, not media parts.
-    message: {
-      ...choice.message,
-      ...(Array.isArray(choice.message.content)
-        ? {
-            content: processOpenAIInputAttachments(
-              choice.message.content,
-              captureAttachments,
-            ),
-          }
-        : {}),
-      ...(choice.message.audio
-        ? {
-            audio: (
-              processOpenAIInputAttachments(
-                { role: "assistant", audio: choice.message.audio },
-                captureAttachments,
-                audioFormat,
-              ) as { audio: unknown }
-            ).audio,
-          }
-        : {}),
-    },
-  }));
+    if (Array.isArray(message.content)) {
+      message.content = processOpenAIInputAttachments(
+        message.content,
+        captureAttachments,
+      );
+    }
+    if (message.audio) {
+      const processed = processOpenAIInputAttachments(
+        { role: "assistant", audio: message.audio },
+        captureAttachments,
+        audioFormat,
+      );
+      if (isObject(processed))
+        Object.assign(message, { audio: processed.audio });
+    }
+    return { ...choice, message };
+  });
 }
 
 function getCachedMetricFromEndEvent(endEvent: unknown): number | undefined {
@@ -737,6 +770,7 @@ export function aggregateChatCompletionChunks(
   chunks: OpenAIChatCompletionChunk[],
   streamResult?: unknown,
   endEvent?: unknown,
+  requestedModel?: unknown,
 ): {
   output: OpenAIChatChoice[];
   metrics: Record<string, number>;
@@ -787,6 +821,15 @@ export function aggregateChatCompletionChunks(
 
       if (delta.finish_reason) {
         aggregatedChoice.finish_reason = delta.finish_reason;
+      }
+
+      const gateway = delta.provider_metadata?.gateway;
+      if (gateway) {
+        Object.assign(
+          metadata,
+          vercelAutoRoutingMetadata(gateway, requestedModel),
+        );
+        applyVercelAutoRoutingCost(metrics, gateway, requestedModel);
       }
 
       if (!aggregatedChoice.role && delta.role) {
@@ -897,6 +940,7 @@ export function aggregateResponseStreamEvents(
   chunks: OpenAIResponseStreamEvent[],
   _streamResult?: unknown,
   endEvent?: unknown,
+  requestedModel?: unknown,
 ): {
   output: any;
   metrics: Record<string, number>;
@@ -920,12 +964,15 @@ export function aggregateResponseStreamEvents(
       output = processImagesInOutput(response.output);
     }
 
-    const { usage: _usage, output: _output, ...rest } = response;
-    if (Object.keys(rest).length > 0) {
-      metadata = Object.assign({}, metadata, rest);
-    }
+    const rest = extractOpenAIResponsesMetadata(response, requestedModel);
+    if (rest) metadata = { ...(metadata ?? {}), ...rest };
 
     metrics = parseMetricsFromUsage(response.usage);
+    applyVercelAutoRoutingCost(
+      metrics,
+      response.provider_metadata?.gateway,
+      requestedModel,
+    );
     if (chunk.type === "response.failed" && response.error) {
       error = `${response.error.code}: ${response.error.message}`;
     }

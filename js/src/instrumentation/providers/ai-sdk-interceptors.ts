@@ -27,6 +27,7 @@ import type {
   AISDKHarnessAgentCreateSessionParams,
   AISDKHarnessAgentSession,
   AISDKLanguageModel,
+  AISDKModel,
   AISDKModelStreamChunk,
   AISDKRerankParams,
   AISDKRerankResult,
@@ -78,6 +79,9 @@ export const aiSDKChannels = defineInterceptor("ai", {
   >({ channelName: "RealtimeSession.connect" }),
   realtimeDisconnect: channel<[], void>({
     channelName: "RealtimeSession.disconnect",
+  }),
+  resolveLanguageModel: channel<[AISDKModel], AISDKLanguageModel>({
+    channelName: "resolveLanguageModel",
   }),
   modelGenerate: channel<
     [AISDKCallParams],

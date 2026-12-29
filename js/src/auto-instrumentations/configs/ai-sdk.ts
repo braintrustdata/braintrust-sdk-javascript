@@ -153,6 +153,14 @@ export const aiSDKConfigs: InstrumentationConfig[] = [
     },
   })),
 
+  // A v6 string model resolves against the SDK's private default Gateway.
+  // The public generation functions only receive the string in hook mode.
+  ...["dist/index.mjs", "dist/index.js"].map((filePath) => ({
+    channelName: aiSDKChannels.resolveLanguageModel.channelName,
+    module: { name: "ai", versionRange: ">=6.0.0 <7.0.0", filePath },
+    functionQuery: { functionName: "resolveLanguageModel" },
+  })),
+
   // Async generation and embedding functions supported by AI SDK v4-v6.
   ...[
     ["generateText", aiSDKChannels.generateText.channelName],

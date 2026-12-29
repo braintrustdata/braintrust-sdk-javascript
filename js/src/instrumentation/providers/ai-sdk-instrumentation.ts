@@ -1,6 +1,11 @@
 import { DEFAULT_STREAMING_ATTACHMENT_BUFFER_BYTES } from "../config";
 import { pickExtractionProperties } from "./extraction-properties";
 import { serviceTierMetadata } from "../core/service-tier";
+import type { VercelGatewayMetadata } from "../../vendor-sdk-types/vercel-ai-gateway";
+import {
+  isVercelAutoRouted,
+  vercelAutoRoutingMetadata,
+} from "./vercel-ai-gateway";
 import { aiSDKServiceTierMetadata } from "./ai-sdk-service-tier";
 import { traceAISDKCodeMode } from "./ai-sdk-code-mode";
 import {
@@ -75,6 +80,7 @@ import {
 import { zodToJsonSchema } from "../../zod/utils";
 import {
   aiSDKChannels,
+  type AISDKChannelContext,
   BRAINTRUST_WRAPPED_AI_SDK_MODEL,
   harnessAgentChannels,
   workflowAgentChannels,
@@ -326,6 +332,17 @@ class AISDKInstrumentationConsumer {
         },
       ),
     );
+    aiSDKChannels.resolveLanguageModel.intercept((target, receiver, args) => {
+      const model = Reflect.apply(target, receiver, args);
+      if (typeof args[0] !== "string") return model;
+      const patch = pendingGatewayModels.get(currentSpan());
+      if (!patch) return model;
+      return (
+        runInstrumentation(() =>
+          model.provider === "gateway" ? patch(model) : model,
+        ) ?? model
+      );
+    });
     interceptAISDKModelGenerate(denyOutputPaths);
     interceptAISDKModelStream(denyOutputPaths);
     interceptAISDKRealtimeSession(denyOutputPaths);
@@ -1924,10 +1941,12 @@ function interceptAISDKModelGenerate(
           output: processAISDKOutput(
             result,
             additional.denyOutputPaths ?? defaultDenyOutputPaths,
+            undefined,
+            additional.model.modelId,
           ),
           metrics,
           ...mergeMetadataPayload(
-            buildResolvedMetadataPayload(result),
+            buildResolvedMetadataPayload(result, additional.model.modelId),
             buildMissingUsageMetadata(
               result,
               metrics,
@@ -2007,10 +2026,15 @@ function interceptAISDKModelStream(
           output: processAISDKOutput(
             aggregatedResult,
             additional.denyOutputPaths ?? defaultDenyOutputPaths,
+            undefined,
+            additional.model.modelId,
           ),
           metrics,
           ...mergeMetadataPayload(
-            buildResolvedMetadataPayload(aggregatedResult),
+            buildResolvedMetadataPayload(
+              aggregatedResult,
+              additional.model.modelId,
+            ),
             missingUsageMetadata,
           ),
         });
@@ -2236,10 +2260,14 @@ function processAISDKCallOutput(
   event: Parameters<typeof resolveDenyOutputPaths>[0],
   defaultDenyOutputPaths: string[],
 ): Record<string, unknown> | AISDKResult {
+  const params = event?.arguments?.[0];
+  const model = isObject(params) ? params.model : undefined;
   return applyAISDKToolModelOutputs(
     processAISDKOutput(
       result,
       resolveDenyOutputPaths(event, defaultDenyOutputPaths),
+      undefined,
+      isObject(model) ? model.modelId : model,
     ),
     aiSDKModelOutputToolNamesFromEvent(event),
   );
@@ -2782,6 +2810,25 @@ export function processAISDKWorkflowAgentModelCallInput(
   };
 }
 
+// Only the active call may claim a model resolved by the v6 hook. Reuse
+// the same patch and cleanup as when the caller supplied a model object.
+type GatewayModelPatch = (model: AISDKLanguageModel) => AISDKLanguageModel;
+const gatewayModelsKey = Symbol.for("braintrust.ai-sdk.pending-gateway-models");
+const wrapperSpansKey = Symbol.for("braintrust.ai-sdk.pending-wrapper-spans");
+const shared: typeof globalThis & {
+  [gatewayModelsKey]?: WeakMap<Span, GatewayModelPatch>;
+  [wrapperSpansKey]?: WeakSet<Span>;
+} = globalThis;
+const pendingGatewayModels = (shared[gatewayModelsKey] ??= new WeakMap<
+  Span,
+  GatewayModelPatch
+>());
+
+// A v7 wrapper and telemetry can come from different copies of the SDK.
+// The wrapper owns the parent and telemetry owns its model calls.
+export const pendingAISDKWrapperSpans = (shared[wrapperSpansKey] ??=
+  new WeakSet<Span>());
+
 function prepareAISDKCallInput(
   params: AISDKCallParams,
   event: {
@@ -2816,12 +2863,19 @@ function prepareAISDKCallInput(
   const metadata = extractMetadataFromCallParams(params, event.self);
   const childTracing = prepareAISDKChildTracing(
     params,
-    event.self,
+    event,
     span,
     defaultDenyOutputPaths,
-    event.aiSDK,
     childTracingOptions,
   );
+  if (
+    event.aiSDK &&
+    "registerTelemetry" in event.aiSDK &&
+    !childTracingOptions.agentOwner &&
+    span.spanId
+  ) {
+    pendingAISDKWrapperSpans.add(span);
+  }
   event.modelWrapped = childTracing.modelWrapped;
   if (childTracing.cleanup) {
     event.__braintrust_ai_sdk_cleanup = childTracing.cleanup;
@@ -2922,10 +2976,9 @@ function prepareAISDKWorkflowAgentInput(
   const metadata = extractWorkflowMetadataFromCallParams(params, event.self);
   const childTracing = prepareAISDKChildTracing(
     params,
-    event.self,
+    event,
     span,
     defaultDenyOutputPaths,
-    event.aiSDK,
     { agentOwner: true, workflowAgent: true },
   );
   event.modelWrapped = childTracing.modelWrapped;
@@ -2962,10 +3015,9 @@ export function prepareAISDKAgentCallInput(
   const metadata = extractMetadataFromCallParams(params, event.self);
   const childTracing = prepareAISDKChildTracing(
     params,
-    event.self,
+    event,
     span,
     defaultDenyOutputPaths,
-    event.aiSDK,
     { agentOwner: true },
   );
   event.modelWrapped = childTracing.modelWrapped;
@@ -3647,15 +3699,15 @@ function closeOpenAISDKModelPatchSpans(entry: AISDKModelPatchEntry): void {
 
 function prepareAISDKChildTracing(
   params: AISDKCallParams,
-  self: unknown,
+  event: AISDKChannelContext & { modelWrapped?: boolean },
   parentSpan: Span,
   denyOutputPaths: string[],
-  aiSDK?: AISDK,
   childTracingOptions: AISDKChildTracingOptions = {},
 ): {
   cleanup?: () => void;
   modelWrapped: boolean;
 } {
+  const { self, aiSDK } = event;
   const cleanup: Array<() => void> = [];
   const patchedModels = new WeakMap<object, AISDKModel>();
   const patchedTools = new WeakSet<object>();
@@ -3775,7 +3827,7 @@ function prepareAISDKChildTracing(
       callOptions: AISDKCallParams,
     ) {
       const activeEntry = activeAISDKChildPatchEntry(state.entries);
-      if (!activeEntry) {
+      if (!activeEntry || isAISDKTelemetryModelCall()) {
         return Reflect.apply(originalDoGenerate, resolvedModel, [callOptions]);
       }
 
@@ -3793,9 +3845,14 @@ function prepareAISDKChildTracing(
             const output = processAISDKOutput(
               result,
               activeEntry.denyOutputPaths,
+              undefined,
+              activeEntry.model.modelId,
             );
             const metrics = extractTokenMetrics(result);
-            const metadataPayload = buildResolvedMetadataPayload(result);
+            const metadataPayload = buildResolvedMetadataPayload(
+              result,
+              activeEntry.model.modelId,
+            );
             const missingUsageMetadata = buildMissingUsageMetadata(
               output,
               metrics,
@@ -3833,7 +3890,7 @@ function prepareAISDKChildTracing(
         callOptions: AISDKCallParams,
       ) {
         const activeEntry = activeAISDKChildPatchEntry(state.entries);
-        if (!activeEntry) {
+        if (!activeEntry || isAISDKTelemetryModelCall()) {
           return Reflect.apply(originalDoStream, resolvedModel, [callOptions]);
         }
 
@@ -3868,7 +3925,10 @@ function prepareAISDKChildTracing(
         let object: unknown = undefined;
         let streamSpanEnded = false;
 
-        const logAndEndStreamSpan = (usageUnavailableReason?: string): void => {
+        const logAndEndStreamSpan = (
+          usageUnavailableReason?: string,
+          providerMetadata?: AISDKModelStreamChunk["providerMetadata"],
+        ): void => {
           if (streamSpanEnded) {
             return;
           }
@@ -3881,7 +3941,12 @@ function prepareAISDKChildTracing(
             output.object = object;
           }
 
-          const metrics = extractTokenMetrics(output as AISDKResult);
+          // A finish event carries the Gateway price separately from usage.
+          // Keep the raw routing data out of output and preserve fixed-model labels.
+          const gateway = providerMetadata?.gateway;
+          const metrics = extractTokenMetrics(
+            gateway ? { ...output, providerMetadata: { gateway } } : output,
+          );
           // Durable replays reuse recorded step results instead of calling
           // doStream again, so this local measurement is also valid for
           // WorkflowAgent model calls.
@@ -3893,7 +3958,9 @@ function prepareAISDKChildTracing(
           }
 
           const metadataPayload = buildResolvedMetadataPayload(
-            output as AISDKResult,
+            output,
+            activeEntry.model.modelId,
+            gateway,
           );
           const missingUsageMetadata = usageUnavailableReason
             ? { usage_unavailable_reason: usageUnavailableReason }
@@ -3971,7 +4038,7 @@ function prepareAISDKChildTracing(
                 output.finishReason = chunk.finishReason;
                 output.usage = chunk.usage;
 
-                logAndEndStreamSpan();
+                logAndEndStreamSpan(undefined, chunk.providerMetadata);
                 break;
             }
             controller.enqueue(chunk);
@@ -4152,6 +4219,18 @@ function prepareAISDKChildTracing(
       cleanup.push(() => {
         params.model = originalParamModel;
       });
+    }
+    if (
+      !modelWrapped &&
+      typeof originalParamModel === "string" &&
+      parentSpan.spanId
+    ) {
+      pendingGatewayModels.set(parentSpan, (model) => {
+        const patched = patchModel(model);
+        event.modelWrapped = modelWrapped;
+        return typeof patched === "object" ? patched : model;
+      });
+      cleanup.push(() => pendingGatewayModels.delete(parentSpan));
     }
     patchTools(params.tools);
   }
@@ -4902,14 +4981,26 @@ function buildAISDKChildMetadata(
   };
 }
 
-function buildResolvedMetadataPayload(result: AISDKResult): {
+function buildResolvedMetadataPayload(
+  result: AISDKResult,
+  requestedModel?: string,
+  streamGateway?: VercelGatewayMetadata,
+): {
   metadata?: Record<string, unknown>;
 } {
-  const gatewayInfo = extractGatewayRoutingInfo(result);
-  const metadata: Record<string, unknown> = aiSDKServiceTierMetadata(
+  const providerMetadata =
     safeSerializableFieldRead(result, "providerMetadata") ??
-      safeSerializableFieldRead(result, "experimental_providerMetadata"),
+    safeSerializableFieldRead(result, "experimental_providerMetadata");
+  const metadata: Record<string, unknown> = aiSDKServiceTierMetadata(
+    providerMetadata,
     "served",
+  );
+  const routed = vercelAutoRoutingMetadata(
+    streamGateway ??
+      (isObject(providerMetadata) && isObject(providerMetadata.gateway)
+        ? providerMetadata.gateway
+        : undefined),
+    requestedModel,
   );
 
   // Older providers keep the served tier only in the raw response body.
@@ -4932,11 +5023,12 @@ function buildResolvedMetadataPayload(result: AISDKResult): {
     }
   }
 
-  if (gatewayInfo?.provider) {
-    metadata.provider = gatewayInfo.provider;
-  }
-  if (gatewayInfo?.model) {
-    metadata.model = gatewayInfo.model;
+  if (routed) {
+    Object.assign(metadata, routed);
+  } else {
+    const gatewayInfo = extractGatewayRoutingInfo(result);
+    if (gatewayInfo?.provider) metadata.provider = gatewayInfo.provider;
+    if (gatewayInfo?.model) metadata.model = gatewayInfo.model;
   }
 
   let finishReason: unknown;
@@ -5046,6 +5138,7 @@ export function processAISDKOutput(
   output: AISDKResult,
   denyOutputPaths: string[],
   captureAttachments = _internalCaptureAttachmentsEnabled(),
+  requestedModel?: unknown,
 ): Record<string, unknown> | AISDKResult {
   if (!output) return output;
 
@@ -5064,6 +5157,27 @@ export function processAISDKOutput(
           Array.isArray(value)
         ) {
           return [key, processInputAttachments(value, captureAttachments)];
+        }
+        // The router can include client session IDs, provider errors and a
+        // full ranked lineup. Its useful fields are recorded on the LLM span.
+        if (
+          (key === "providerMetadata" ||
+            key === "experimental_providerMetadata") &&
+          isObject(value) &&
+          isObject(value.gateway) &&
+          isVercelAutoRouted(
+            value.gateway,
+            (isObject(container.model)
+              ? container.model.modelId
+              : container.model) ?? requestedModel,
+          )
+        ) {
+          const { gateway: _gateway, ...rest } = value;
+          if (isObject(rest.vertex)) {
+            const { continuationToken: _token, ...vertex } = rest.vertex;
+            rest.vertex = vertex;
+          }
+          return [key, rest];
         }
         if (key === "steps" && Array.isArray(value)) {
           return [

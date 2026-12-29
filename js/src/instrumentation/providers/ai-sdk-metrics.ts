@@ -1,4 +1,5 @@
 import { isPromiseLike } from "../../../util";
+import { vercelGatewayCost } from "./vercel-ai-gateway";
 import type { AISDKResult } from "../../vendor-sdk-types/ai-sdk";
 
 function safeFieldRead(obj: unknown, field: string): unknown {
@@ -22,54 +23,51 @@ function firstNumber(...values: unknown[]): number | undefined {
   return values.find((value): value is number => typeof value === "number");
 }
 
-function parseGatewayCost(cost: unknown): number | undefined {
-  if (typeof cost === "number") {
-    return cost;
-  }
-  if (typeof cost === "string") {
-    const parsed = Number.parseFloat(cost);
-    return Number.isNaN(parsed) ? undefined : parsed;
-  }
-  return undefined;
-}
-
 function extractCost(result: AISDKResult): number | undefined {
   const steps = safeFieldRead(result, "steps");
-  if (Array.isArray(steps)) {
+  if (Array.isArray(steps) && steps.length) {
     let total = 0;
-    let found = false;
     for (const step of steps) {
-      const providerMetadata = safeFieldRead(step, "providerMetadata");
-      const gateway = safeFieldRead(providerMetadata, "gateway");
-      const cost =
-        parseGatewayCost(safeFieldRead(gateway, "cost")) ??
-        parseGatewayCost(safeFieldRead(gateway, "marketCost"));
-      if (cost !== undefined && cost > 0) {
-        total += cost;
-        found = true;
-      }
+      const gateway = safeFieldRead(
+        safeFieldRead(step, "providerMetadata"),
+        "gateway",
+      );
+      if (!gateway) return undefined;
+      const cost = vercelGatewayCost(
+        safeFieldRead(gateway, "cost"),
+        safeFieldRead(gateway, "marketCost"),
+      );
+      // A partial sum (or the final step's price) is not the call total.
+      if (cost === undefined) return undefined;
+      total += cost;
     }
-    if (found) {
-      return total;
-    }
+    return Number.isFinite(total) ? total : undefined;
   }
-
-  const providerMetadata = safeFieldRead(result, "providerMetadata");
-  const gateway = safeFieldRead(providerMetadata, "gateway");
-  const cost =
-    parseGatewayCost(safeFieldRead(gateway, "cost")) ??
-    parseGatewayCost(safeFieldRead(gateway, "marketCost"));
-  return cost !== undefined && cost > 0 ? cost : undefined;
+  const gateway = safeFieldRead(
+    safeFieldRead(result, "providerMetadata"),
+    "gateway",
+  );
+  if (!gateway) return undefined;
+  return vercelGatewayCost(
+    safeFieldRead(gateway, "cost"),
+    safeFieldRead(gateway, "marketCost"),
+  );
 }
 
 /** Normalize token and cost metrics across AI SDK provider interface versions. */
 export function extractTokenMetrics(
   result: AISDKResult,
 ): Record<string, number> {
+  const metrics: Record<string, number> = {};
+  const cost = extractCost(result);
+  if (cost !== undefined) {
+    metrics.estimated_cost = cost;
+  }
+
   const totalUsage = safeFieldRead(result, "totalUsage");
   const usageValue = totalUsage ?? safeFieldRead(result, "usage");
   if (!usageValue || typeof usageValue !== "object") {
-    return {};
+    return metrics;
   }
 
   const usage = usageValue;
@@ -79,7 +77,6 @@ export function extractTokenMetrics(
   const providerMetadata = safeFieldRead(result, "providerMetadata");
   const anthropicMetadata = safeFieldRead(providerMetadata, "anthropic");
   const anthropicUsage = safeFieldRead(anthropicMetadata, "usage");
-  const metrics: Record<string, number> = {};
 
   const promptTokens = firstNumber(
     safeFieldRead(inputTokensValue, "total"),
@@ -210,11 +207,6 @@ export function extractTokenMetrics(
   );
   if (completionAudioTokens !== undefined) {
     metrics.completion_audio_tokens = completionAudioTokens;
-  }
-
-  const cost = extractCost(result);
-  if (cost !== undefined) {
-    metrics.estimated_cost = cost;
   }
 
   return metrics;

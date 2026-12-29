@@ -411,6 +411,7 @@ const CASSETTE_PROVIDER_KEYS: Array<{
   envVars: string[];
   placeholder: string;
 }> = [
+  { envVars: ["AI_GATEWAY_API_KEY"], placeholder: "cassette-placeholder" },
   {
     envVars: ["ANTHROPIC_API_KEY"],
     placeholder: "sk-ant-cassette-placeholder",

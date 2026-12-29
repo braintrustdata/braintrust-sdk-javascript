@@ -7,6 +7,326 @@ span_tree:
       "workflowV2Version": "2.0.59",
       "workflowVersion": "1.0.8"
     }
+    ├── ai-sdk-auto-routing-operation
+    │   metadata: {
+    │     "finalProvider": "vertex",
+    │     "gatewayCost": "0.0003394",
+    │     "operation": "auto-routing",
+    │     "servedModel": "google/gemini-helium",
+    │     "testRunId": "<run:1>"
+    │   }
+    │   └── generateText [function]
+    │       input: {
+    │         "maxOutputTokens": 32,
+    │         "maxRetries": 0,
+    │         "messages": [
+    │           {
+    │             "content": "Reply with the single word blue.",
+    │             "role": "user"
+    │           }
+    │         ],
+    │         "model": {
+    │           "modelId": "vercel/auto",
+    │           "provider": "gateway"
+    │         }
+    │       }
+    │       output: {
+    │         "content": [
+    │           {
+    │             "text": "[REDACTED]",
+    │             "type": "reasoning"
+    │           }
+    │         ],
+    │         "finishReason": "length",
+    │         "providerMetadata": {
+    │           "vertex": {
+    │             "finishMessage": null,
+    │             "groundingMetadata": null,
+    │             "promptFeedback": null,
+    │             "safetyRatings": null,
+    │             "serviceTier": null,
+    │             "urlContextMetadata": null,
+    │             "usageMetadata": {
+    │               "candidatesTokenCount": 1,
+    │               "candidatesTokensDetails": [
+    │                 {
+    │                   "modality": "TEXT",
+    │                   "tokenCount": 1
+    │                 }
+    │               ],
+    │               "promptTokenCount": 41,
+    │               "promptTokensDetails": [
+    │                 {
+    │                   "modality": "TEXT",
+    │                   "tokenCount": 41
+    │                 }
+    │               ],
+    │               "thoughtsTokenCount": 31,
+    │               "totalTokenCount": 73,
+    │               "trafficType": "ON_DEMAND"
+    │             }
+    │           }
+    │         },
+    │         "response": {
+    │           "messages": [
+    │             {
+    │               "content": [
+    │                 {
+    │                   "text": "[REDACTED]",
+    │                   "type": "reasoning"
+    │                 }
+    │               ],
+    │               "role": "assistant"
+    │             }
+    │           ],
+    │           "modelId": "vercel/auto",
+    │           "timestamp": "<timestamp>"
+    │         },
+    │         "responseMessages": "<omitted>",
+    │         "steps": [
+    │           {
+    │             "callId": "<callId:1>",
+    │             "content": [
+    │               {
+    │                 "text": "[REDACTED]",
+    │                 "type": "reasoning"
+    │               }
+    │             ],
+    │             "finishReason": "length",
+    │             "model": {
+    │               "modelId": "vercel/auto",
+    │               "provider": "gateway"
+    │             },
+    │             "providerMetadata": {
+    │               "vertex": {
+    │                 "finishMessage": null,
+    │                 "groundingMetadata": null,
+    │                 "promptFeedback": null,
+    │                 "safetyRatings": null,
+    │                 "serviceTier": null,
+    │                 "urlContextMetadata": null,
+    │                 "usageMetadata": {
+    │                   "candidatesTokenCount": 1,
+    │                   "candidatesTokensDetails": [
+    │                     {
+    │                       "modality": "TEXT",
+    │                       "tokenCount": 1
+    │                     }
+    │                   ],
+    │                   "promptTokenCount": 41,
+    │                   "promptTokensDetails": [
+    │                     {
+    │                       "modality": "TEXT",
+    │                       "tokenCount": 41
+    │                     }
+    │                   ],
+    │                   "thoughtsTokenCount": 31,
+    │                   "totalTokenCount": 73,
+    │                   "trafficType": "ON_DEMAND"
+    │                 }
+    │               }
+    │             },
+    │             "rawFinishReason": "MAX_TOKENS",
+    │             "response": {
+    │               "messages": [
+    │                 {
+    │                   "content": [
+    │                     {
+    │                       "text": "[REDACTED]",
+    │                       "type": "reasoning"
+    │                     }
+    │                   ],
+    │                   "role": "assistant"
+    │                 }
+    │               ],
+    │               "modelId": "vercel/auto",
+    │               "timestamp": "<timestamp>"
+    │             },
+    │             "runtimeContext": {},
+    │             "stepNumber": 0,
+    │             "toolsContext": {},
+    │             "usage": {
+    │               "inputTokenDetails": {
+    │                 "cacheReadTokens": 0,
+    │                 "noCacheTokens": 41
+    │               },
+    │               "inputTokens": 41,
+    │               "outputTokenDetails": {
+    │                 "reasoningTokens": 31,
+    │                 "textTokens": 1
+    │               },
+    │               "outputTokens": 32,
+    │               "raw": {
+    │                 "candidatesTokenCount": 1,
+    │                 "candidatesTokensDetails": [
+    │                   {
+    │                     "modality": "TEXT",
+    │                     "tokenCount": 1
+    │                   }
+    │                 ],
+    │                 "promptTokenCount": 41,
+    │                 "promptTokensDetails": [
+    │                   {
+    │                     "modality": "TEXT",
+    │                     "tokenCount": 41
+    │                   }
+    │                 ],
+    │                 "thoughtsTokenCount": 31,
+    │                 "totalTokenCount": 73,
+    │                 "trafficType": "ON_DEMAND"
+    │               },
+    │               "totalTokens": 73
+    │             },
+    │             "warnings": []
+    │           }
+    │         ],
+    │         "text": "",
+    │         "toolCalls": [],
+    │         "toolResults": [],
+    │         "totalUsage": {
+    │           "inputTokenDetails": {
+    │             "cacheReadTokens": 0,
+    │             "noCacheTokens": 41
+    │           },
+    │           "inputTokens": 41,
+    │           "outputTokenDetails": {
+    │             "reasoningTokens": 31,
+    │             "textTokens": 1
+    │           },
+    │           "outputTokens": 32,
+    │           "totalTokens": 73
+    │         },
+    │         "usage": {
+    │           "inputTokenDetails": {
+    │             "cacheReadTokens": 0,
+    │             "noCacheTokens": 41
+    │           },
+    │           "inputTokens": 41,
+    │           "outputTokenDetails": {
+    │             "reasoningTokens": 31,
+    │             "textTokens": 1
+    │           },
+    │           "outputTokens": 32,
+    │           "totalTokens": 73
+    │         },
+    │         "warnings": []
+    │       }
+    │       metadata: {
+    │         "braintrust": {
+    │           "integration_name": "ai-sdk",
+    │           "sdk_language": "typescript"
+    │         },
+    │         "model": "auto",
+    │         "provider": "vercel"
+    │       }
+    │       └── doGenerate [llm]
+    │           input: {
+    │             "maxOutputTokens": 32,
+    │             "messages": [
+    │               {
+    │                 "content": "Reply with the single word blue.",
+    │                 "role": "user"
+    │               }
+    │             ],
+    │             "model": {
+    │               "modelId": "vercel/auto",
+    │               "provider": "gateway"
+    │             }
+    │           }
+    │           output: {
+    │             "content": [
+    │               {
+    │                 "text": "[REDACTED]",
+    │                 "type": "reasoning"
+    │               }
+    │             ],
+    │             "finishReason": "length",
+    │             "providerMetadata": {
+    │               "vertex": {
+    │                 "finishMessage": null,
+    │                 "groundingMetadata": null,
+    │                 "promptFeedback": null,
+    │                 "safetyRatings": null,
+    │                 "serviceTier": null,
+    │                 "urlContextMetadata": null,
+    │                 "usageMetadata": {
+    │                   "candidatesTokenCount": 1,
+    │                   "candidatesTokensDetails": [
+    │                     {
+    │                       "modality": "TEXT",
+    │                       "tokenCount": 1
+    │                     }
+    │                   ],
+    │                   "promptTokenCount": 41,
+    │                   "promptTokensDetails": [
+    │                     {
+    │                       "modality": "TEXT",
+    │                       "tokenCount": 41
+    │                     }
+    │                   ],
+    │                   "thoughtsTokenCount": 31,
+    │                   "totalTokenCount": 73,
+    │                   "trafficType": "ON_DEMAND"
+    │                 }
+    │               }
+    │             },
+    │             "response": {},
+    │             "usage": {
+    │               "inputTokenDetails": {
+    │                 "cacheReadTokens": 0,
+    │                 "noCacheTokens": 41
+    │               },
+    │               "inputTokens": 41,
+    │               "outputTokenDetails": {
+    │                 "reasoningTokens": 31,
+    │                 "textTokens": 1
+    │               },
+    │               "outputTokens": 32,
+    │               "raw": {
+    │                 "candidatesTokenCount": 1,
+    │                 "candidatesTokensDetails": [
+    │                   {
+    │                     "modality": "TEXT",
+    │                     "tokenCount": 1
+    │                   }
+    │                 ],
+    │                 "promptTokenCount": 41,
+    │                 "promptTokensDetails": [
+    │                   {
+    │                     "modality": "TEXT",
+    │                     "tokenCount": 41
+    │                   }
+    │                 ],
+    │                 "thoughtsTokenCount": 31,
+    │                 "totalTokenCount": 73,
+    │                 "trafficType": "ON_DEMAND"
+    │               },
+    │               "totalTokens": 73
+    │             }
+    │           }
+    │           metadata: {
+    │             "braintrust": {
+    │               "integration_name": "ai-sdk",
+    │               "sdk_language": "typescript"
+    │             },
+    │             "gateway": {
+    │               "decision_cost_usd": 0.0000379,
+    │               "final_provider": "vertex",
+    │               "outcome": "rated",
+    │               "router": "auto",
+    │               "tier": "light"
+    │             },
+    │             "model": "google/gemini-helium",
+    │             "provider": "vercel_ai_gateway",
+    │             "requested_model": "vercel/auto"
+    │           }
+    │           metrics: {
+    │             "completion_tokens": 32,
+    │             "estimated_cost": 0.0003394,
+    │             "prompt_cached_tokens": 0,
+    │             "prompt_tokens": 41,
+    │             "tokens": 73
+    │           }
     ├── ai-sdk-direct-model-generate-operation
     │   metadata: {
     │     "operation": "direct-model-generate",

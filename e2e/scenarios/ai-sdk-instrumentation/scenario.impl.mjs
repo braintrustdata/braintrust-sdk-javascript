@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   completeAISDKVideoTrace,
+  currentSpan,
   startAISDKVideoTrace,
   wrapAISDK,
 } from "braintrust";
@@ -665,6 +666,54 @@ async function runAISDKInstrumentationScenario(
 
   await runTracedScenario({
     callback: async () => {
+      if (sdkMajorVersion >= 6) {
+        await runOperation(
+          "ai-sdk-auto-routing-operation",
+          "auto-routing",
+          async () => {
+            // Exercise the default string resolver in v6. Replacing the default
+            // provider would bypass the code path used by the import hook.
+            // Use the same recorded v3 Gateway response via v7's v3 adapter.
+            const originalFetch = globalThis.fetch;
+            const cassetteURL = process.env.BRAINTRUST_E2E_CASSETTE_SERVER_URL;
+            if (cassetteURL) {
+              globalThis.fetch = (url, init) =>
+                originalFetch(
+                  String(url) ===
+                    "https://ai-gateway.vercel.sh/v3/ai/language-model"
+                    ? `${cassetteURL}/ai-gateway/v3/ai/language-model`
+                    : url,
+                  init,
+                );
+            }
+            try {
+              const model =
+                sdkMajorVersion === 6
+                  ? "vercel/auto"
+                  : (await import("ai-sdk-v6-latest")).gateway("vercel/auto");
+              const result = await instrumentedAI.generateText({
+                model,
+                prompt: "Reply with the single word blue.",
+                maxOutputTokens: 32,
+                maxRetries: 0,
+              });
+              const gateway = result.providerMetadata.gateway;
+              assert.equal(gateway.router.slug, "auto");
+              // Compare the span to the recorded response before normalizing costs.
+              currentSpan().log({
+                metadata: {
+                  servedModel: gateway.routing.canonicalSlug,
+                  finalProvider: gateway.routing.finalProvider,
+                  gatewayCost: gateway.cost,
+                },
+              });
+            } finally {
+              globalThis.fetch = originalFetch;
+            }
+          },
+        );
+      }
+
       if (sdkMajorVersion >= 5 && options.directModelWrapping) {
         await runDirectModelCalls();
       }

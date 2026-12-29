@@ -752,6 +752,53 @@ export function defineAISDKInstrumentationAssertions(options: {
       ).toBe("string");
     });
 
+    if (options.sdkMajorVersion >= 6) {
+      test(
+        "attributes vercel/auto to the served model once",
+        testConfig,
+        () => {
+          const operation = findLatestSpan(
+            events,
+            "ai-sdk-auto-routing-operation",
+          );
+          expectOperationParentedByRoot(
+            operation,
+            findLatestSpan(events, ROOT_NAME),
+          );
+          const parents = findChildSpans(
+            events,
+            "generateText",
+            operation?.span.id,
+          );
+          expect(parents).toHaveLength(1);
+          const children = findChildSpans(
+            events,
+            "doGenerate",
+            parents[0].span.id,
+          );
+          expect(children).toHaveLength(1);
+          expectAISDKModelChildSpan(children[0]);
+          const recorded = operation?.row.metadata;
+          if (!isRecord(recorded)) throw new Error("Missing Gateway response");
+          expect(children[0].row.metadata).toMatchObject({
+            requested_model: "vercel/auto",
+            model: recorded.servedModel,
+            provider: "vercel_ai_gateway",
+            gateway: { router: "auto", final_provider: recorded.finalProvider },
+          });
+          expect(children[0].metrics?.estimated_cost).toBe(
+            Number(recorded.gatewayCost),
+          );
+          expect(parents[0].metrics?.estimated_cost).toBeUndefined();
+          for (const span of [parents[0], children[0]]) {
+            expect(JSON.stringify(span.row)).not.toMatch(
+              /clientSessionId|modelAttempts|continuationToken/,
+            );
+          }
+        },
+      );
+    }
+
     test("captures trace for generateText()", testConfig, () => {
       const root = findLatestSpan(events, ROOT_NAME);
       const trace = findGenerateTrace(events);
@@ -1087,9 +1134,11 @@ export function defineAISDKInstrumentationAssertions(options: {
           expect(streams).toHaveLength(1);
           expect(streams[0].span.type).toBe("function");
           expect(streams[0].span.ended).toBe(true);
-          expect(
-            findChildSpans(events, "doStream", streams[0].span.id),
-          ).toHaveLength(2);
+          const calls = findChildSpans(events, "doStream", streams[0].span.id);
+          expect(calls).toHaveLength(2);
+          for (const call of calls) {
+            expect(call.metrics?.estimated_cost).toEqual(expect.any(Number));
+          }
           for (const name of ["Steering.steer", "Steering.queue"]) {
             expect(
               findChildSpans(events, name, operation.span.id),

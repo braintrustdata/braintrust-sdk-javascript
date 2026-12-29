@@ -60,7 +60,7 @@ type StreamingResult<TChannel extends AnyAsyncChannel> = Exclude<
   AsyncIterable<unknown>
 >;
 
-type StreamingChannelSpanConfig<TChannel extends AnyAsyncChannel> =
+export type StreamingChannelSpanConfig<TChannel extends AnyAsyncChannel> =
   ChannelConfig & {
     extractInput: (
       args: [...ArgsOf<TChannel>, ...any[]],
@@ -134,7 +134,11 @@ type SyncStreamChannelSpanConfig<TChannel extends AnySyncStreamChannel> =
       input: unknown;
       metadata: unknown;
     };
-    extractChunkMetadata?: (chunk: unknown) => Record<string, unknown>;
+    extractFromChunk?: (chunk: ChunkOf<TChannel>) => {
+      metadata: Record<string, unknown>;
+      metrics?: Record<string, number>;
+    };
+    extractChatCompletionOutput?: (choices: unknown) => unknown;
     extractFromEvent?: (event: ChunkOf<TChannel>) => {
       output?: unknown;
       metrics?: Record<string, number>;
@@ -151,7 +155,7 @@ type SyncStreamChannelSpanConfig<TChannel extends AnySyncStreamChannel> =
   };
 
 type SyncStreamLike<TStreamEvent> = {
-  on(event: "chunk", handler: (payload?: unknown) => void): unknown;
+  on(event: "chunk", handler: (payload: TStreamEvent) => void): unknown;
   on(
     event: "chatCompletion",
     handler: (payload?: { choices?: unknown }) => void,
@@ -726,10 +730,12 @@ export function traceSyncStreamCall<TChannel extends AnyAsyncChannel>(
       const streamMetadata = new Map<string, unknown>();
 
       stream.on("chunk", (chunk) => {
-        if (config.extractChunkMetadata) {
+        if (config.extractFromChunk) {
           let metadata: Record<string, unknown> | undefined;
           try {
-            metadata = config.extractChunkMetadata(chunk);
+            const extracted = config.extractFromChunk(chunk);
+            metadata = extracted.metadata;
+            if (extracted.metrics) span.log({ metrics: extracted.metrics });
           } catch (error) {
             debugLogger.error(
               `Error extracting stream metadata for ${channelName}:`,
@@ -761,7 +767,9 @@ export function traceSyncStreamCall<TChannel extends AnyAsyncChannel>(
         try {
           if (hasChoices(completion)) {
             span.log({
-              output: completion.choices,
+              output: config.extractChatCompletionOutput
+                ? config.extractChatCompletionOutput(completion.choices)
+                : completion.choices,
             });
           }
         } catch (error) {
