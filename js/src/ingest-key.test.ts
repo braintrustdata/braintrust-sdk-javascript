@@ -14,9 +14,11 @@ import {
   Attachment,
   BraintrustState,
   initLogger,
+  _internalExportParentSynchronously,
   type InitLoggerOptions,
   _internalStartSpan,
   extractTraceContextFromHeaders,
+  type startSpan,
   traced,
 } from "./logger/core";
 import { configureNode } from "./node/config";
@@ -139,6 +141,17 @@ describe("configuration", () => {
     },
   );
 
+  test("a missing credential error mentions ingest keys", async () => {
+    const { logger, onFlushError } = setup({ ingestKey: undefined });
+
+    logger.log({ input: "question" });
+    await logger.flush();
+
+    expect(String(onFlushError.mock.calls[0][0])).toContain(
+      "BRAINTRUST_INGEST_KEY",
+    );
+  });
+
   test("apiKey takes precedence over ingestKey", async () => {
     const { logger, requests } = setup({ apiKey: "sk-normal" });
 
@@ -222,7 +235,10 @@ describe("configuration", () => {
     await later.flush();
 
     expect(getApiKeySync).not.toHaveBeenCalled();
-    expect(exported.data.compute_object_metadata_args).toEqual({});
+    expect(exported.data.compute_object_metadata_args).toEqual({
+      project_name: null,
+      project_id: null,
+    });
     expect(span.inject()).not.toHaveProperty("baggage");
     expect(requests.map((r) => r.url)).toEqual([
       "https://api.ingest.test/ingest",
@@ -385,7 +401,10 @@ describe("propagation", () => {
     await logger.flush();
 
     expect(headers).not.toHaveProperty("baggage");
-    expect(exported.data.compute_object_metadata_args).toEqual({});
+    expect(exported.data.compute_object_metadata_args).toEqual({
+      project_name: null,
+      project_id: null,
+    });
     expect(loggedRows(requests)[0]).not.toHaveProperty("project_id");
   });
 
@@ -439,6 +458,55 @@ describe("propagation", () => {
     expect(rows).toHaveLength(2);
     expect(rows[1].span_parents).toEqual([span.spanId]);
     expect(rows[1]).not.toHaveProperty("project_id");
+  });
+
+  test.each([{ project_name: null, project_id: null }, {}, undefined])(
+    "parents with the project %j keep the trace",
+    async (compute_object_metadata_args) => {
+      const { logger, requests, state } = setup();
+      const parent = new SpanComponentsV4({
+        object_type: SpanObjectTypeV3.PROJECT_LOGS,
+        compute_object_metadata_args,
+        row_id: "row",
+        span_id: "b7ad6b7169203331",
+        root_span_id: "0af7651916cd43dd8448eb211c80319c",
+      } as ConstructorParameters<typeof SpanComponentsV4>[0]).toStr();
+
+      _internalStartSpan({ state, parent }).end();
+      await logger.flush();
+
+      const [row] = loggedRows(requests);
+      expect(row.root_span_id).toBe("0af7651916cd43dd8448eb211c80319c");
+      expect(row.span_parents).toEqual(["b7ad6b7169203331"]);
+      expect(row).not.toHaveProperty("project_id");
+    },
+  );
+
+  test("parents exported synchronously keep the trace without a project", async () => {
+    const { fetch } = createFetch();
+    const logger = initLogger({ ingestKey: INGEST_KEY, fetch });
+    const exportData = (parent: typeof logger | ReturnType<typeof startSpan>) =>
+      SpanComponentsV4.fromStr(_internalExportParentSynchronously(parent)!)
+        .data;
+    const noProject = {
+      object_type: SpanObjectTypeV3.PROJECT_LOGS,
+      compute_object_metadata_args: { project_name: null, project_id: null },
+    };
+
+    expect(exportData(logger)).toEqual(noProject);
+
+    const span = logger.startSpan();
+    const ids = {
+      row_id: span.id,
+      span_id: span.spanId,
+      root_span_id: span.rootSpanId,
+    };
+    expect(exportData(span)).toEqual({ ...noProject, ...ids });
+    // The flush resolves the placeholder project of the span.
+    await logger.flush();
+    expect(exportData(span)).toEqual({ ...noProject, ...ids });
+    span.end();
+    await logger.flush();
   });
 
   test("links report that ingest keys can't generate them", async () => {
@@ -748,7 +816,7 @@ describe("attachments", () => {
     expect(upload).not.toHaveBeenCalled();
     expect(requests).toEqual([]);
     expect(onFlushError).toHaveBeenCalledWith(
-      expect.objectContaining({ message: expect.stringMatching(/api key/) }),
+      expect.objectContaining({ message: expect.stringMatching(/API key/) }),
     );
   });
 });

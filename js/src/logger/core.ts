@@ -154,6 +154,9 @@ const MAX_KEEPALIVE_BYTES = 60 * 1024;
 // pins rows to the key's project. Rows still need an object ID until the
 // background logger strips it, so they use this placeholder.
 const INGEST_KEY_PROJECT_ID = "ingest-key-project";
+// Exports with an ingest key can't name the project. Released Python SDKs can
+// only read them if these fields are present.
+const INGEST_KEY_EXPORT_ARGS = { project_name: null, project_id: null };
 // The data plane rejects the whole batch if a row sets any of these fields,
 // even to null. Keep in sync with `INGEST_KEY_BLOCKED_FIELDS` in the backend.
 const INGEST_KEY_BLOCKED_FIELDS = [
@@ -2829,20 +2832,11 @@ function spanComponentsToObjectIdLambda(
     const ret = components.data.object_id;
     return async () => ret;
   }
-  if (!components.data.compute_object_metadata_args) {
-    throw new Error(
-      "Impossible: must provide either objectId or computeObjectMetadataArgs",
-    );
-  }
   switch (components.data.object_type) {
     case SpanObjectTypeV3.EXPERIMENT:
-      throw new Error(
-        "Impossible: computeObjectMetadataArgs not supported for experiments",
-      );
+      throw new Error("Impossible: experiments must provide an objectId");
     case SpanObjectTypeV3.PLAYGROUND_LOGS:
-      throw new Error(
-        "Impossible: computeObjectMetadataArgs not supported for prompt sessions",
-      );
+      throw new Error("Impossible: prompt sessions must provide an objectId");
     case SpanObjectTypeV3.PROJECT_LOGS:
       return async () =>
         (
@@ -3389,7 +3383,7 @@ export class Logger implements Exportable {
       // See SpanImpl.export().
       return new (getSpanComponentsClass())({
         object_type: SpanObjectTypeV3.PROJECT_LOGS,
-        compute_object_metadata_args: {},
+        compute_object_metadata_args: INGEST_KEY_EXPORT_ARGS,
       }).toStr();
     }
     // Note: it is important that the object id we are checking for
@@ -4747,7 +4741,11 @@ async function computeLoggerMetadata(
   state: BraintrustState,
   { project_name, project_id, project_group_name }: ProjectMetadataArgs,
 ) {
-  await state.login({});
+  // An ingest key login started by `initLogger()` may still be pending. Another
+  // login without its credential would conflict with it.
+  if (!state.usesIngestKey) {
+    await state.login({});
+  }
   if (state.usesIngestKey) {
     return {
       org_id: "",
@@ -5197,7 +5195,7 @@ export async function loginToState(
 
   if (!apiKey) {
     throw new Error(
-      "Please specify an api key (e.g. by setting BRAINTRUST_API_KEY).",
+      "Please specify an API key or an ingest key (e.g. by setting BRAINTRUST_API_KEY or BRAINTRUST_INGEST_KEY).",
     );
   } else if (apiKey === TEST_API_KEY) {
     // This is a weird hook that lets us skip logging in and mocking out the org info.
@@ -5439,10 +5437,21 @@ export function _internalExportParentSynchronously(
     return parent.toStr();
   }
 
+  const { usesIngestKey } = _internalGetGlobalState();
   if ("getParentInfo" in parent) {
     const parentInfo = parent.getParentInfo();
     if (!parentInfo) {
       return undefined;
+    }
+    if (usesIngestKey) {
+      // See SpanImpl.export().
+      return new SpanComponentsV4({
+        object_type: SpanObjectTypeV3.PROJECT_LOGS,
+        compute_object_metadata_args: INGEST_KEY_EXPORT_ARGS,
+        row_id: parent.id,
+        root_span_id: parent.rootSpanId,
+        span_id: parent.spanId,
+      }).toStr();
     }
     const objectId = parentInfo.objectId.getSync().value;
     if (!objectId && !parentInfo.computeObjectMetadataArgs) {
@@ -5462,6 +5471,12 @@ export function _internalExportParentSynchronously(
     }).toStr();
   }
 
+  if (usesIngestKey) {
+    return new SpanComponentsV4({
+      object_type: SpanObjectTypeV3.PROJECT_LOGS,
+      compute_object_metadata_args: INGEST_KEY_EXPORT_ARGS,
+    }).toStr();
+  }
   const components = braintrustParentToComponents(parent._getOtelParent());
   if (!components) {
     return undefined;
@@ -7367,12 +7382,10 @@ export class SpanImpl implements Span {
   public async export(): Promise<string> {
     if (this._state.usesIngestKey) {
       // Ingest key loggers don't know their project, so the export carries
-      // none. This SDK resolves it to the ingest key's project, and other
-      // receivers fall back to their default project. `inject()` lets
-      // receivers log to their own project instead.
+      // none. The trace and span IDs are enough to place child spans.
       return new (getSpanComponentsClass())({
         object_type: SpanObjectTypeV3.PROJECT_LOGS,
-        compute_object_metadata_args: {},
+        compute_object_metadata_args: INGEST_KEY_EXPORT_ARGS,
         row_id: this.id,
         span_id: this._spanId,
         root_span_id: this._rootSpanId,
