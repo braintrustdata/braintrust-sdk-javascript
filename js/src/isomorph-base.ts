@@ -38,6 +38,8 @@ export interface Common {
   getPastNAncestors: (n?: number, remote?: string) => Promise<string[]>;
   getEnv: (name: string) => string | undefined;
   getBraintrustApiKey: () => Promise<string | undefined>;
+  // Synchronous `getBraintrustApiKey`, for platforms that read key files.
+  getBraintrustApiKeySync?: () => string | undefined;
   getCallerLocation: () => CallerLocation | undefined;
   newAsyncLocalStorage: <T>() => IsoAsyncLocalStorage<T>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

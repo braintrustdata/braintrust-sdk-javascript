@@ -1,0 +1,38 @@
+{
+  "span_tree": [
+    {
+      "name": "ingest-key-root",
+      "type": "task",
+      "children": [
+        {
+          "name": "ingest-key-child",
+          "children": [],
+          "input": {
+            "step": "child",
+            "testRunId": "<run:1>"
+          },
+          "output": {
+            "propagatedHeaders": [
+              "traceparent"
+            ]
+          },
+          "metadata": {
+            "kind": "ingest-key-child",
+            "testRunId": "<run:1>"
+          }
+        }
+      ],
+      "input": {
+        "scenario": "ingest-key-logging",
+        "testRunId": "<run:1>"
+      },
+      "output": {
+        "status": "ok"
+      },
+      "metadata": {
+        "scenario": "ingest-key-logging",
+        "testRunId": "<run:1>"
+      }
+    }
+  ]
+}

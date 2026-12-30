@@ -175,6 +175,7 @@ export class TypedAttachmentProcessor {
   async process<T extends object>(
     record: T,
     captureAttachments = isAutoCaptureAttachmentsEnabled(),
+    uploadAttachments = true,
   ): Promise<T> {
     if (this.uploadFailed || !captureAttachments) return record;
     const payload = record as { input?: unknown; output?: unknown };
@@ -239,6 +240,9 @@ export class TypedAttachmentProcessor {
     } catch {
       return record;
     }
+    // Ingest keys can't upload attachments. The data plane replaces the
+    // references with a placeholder.
+    if (!uploadAttachments) return converted;
     for (const attachment of attachments) {
       try {
         const status = await attachment.upload();

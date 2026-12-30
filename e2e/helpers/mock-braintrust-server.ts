@@ -429,7 +429,7 @@ export async function startMockBraintrustServer(
     if (
       options.isolateProductionLogIds &&
       testRunId &&
-      capturedRequest.path === "/logs3" &&
+      ["/logs3", "/ingest"].includes(capturedRequest.path) &&
       Array.isArray(jsonBody.rows)
     ) {
       // Replayed provider batches reuse deterministic row IDs. Namespace only
@@ -440,6 +440,20 @@ export async function startMockBraintrustServer(
           changed = true;
         }
       }
+    }
+
+    let path = capturedRequest.path;
+    if (path === "/ingest" && Array.isArray(jsonBody.rows)) {
+      // Ingest key rows have no project ID, because the data plane pins them
+      // to the key's project. Forwarding uses an API key, so pin the rows to
+      // the forwarding project and send them to the regular endpoint instead.
+      for (const row of jsonBody.rows) {
+        if (isRecord(row)) {
+          row.project_id = prodForwarding.projectId;
+        }
+      }
+      path = "/logs3";
+      changed = true;
     }
 
     if ("org_id" in jsonBody) {
@@ -457,6 +471,7 @@ export async function startMockBraintrustServer(
 
     return {
       ...capturedRequest,
+      path,
       jsonBody: jsonBody as JsonValue,
       rawBody: JSON.stringify(jsonBody),
     };
@@ -761,7 +776,7 @@ export async function startMockBraintrustServer(
 
         if (
           capturedRequest.method === "POST" &&
-          capturedRequest.path === "/logs3"
+          ["/logs3", "/ingest"].includes(capturedRequest.path)
         ) {
           const payload = parsePayload(capturedRequest);
           if (payload) {

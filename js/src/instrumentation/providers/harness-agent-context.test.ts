@@ -33,6 +33,7 @@ function serializableSpan(exported = vi.fn()): Span {
     id: "row-id",
     rootSpanId: "root-span-id",
     spanId: "span-id",
+    state: _internalGetGlobalState,
   } as unknown as Span;
 }
 

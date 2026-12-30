@@ -15,6 +15,11 @@
     ]
   },
   {
+    "scenarioDirName": "ingest-key-logging",
+    "label": "Ingest key logging",
+    "metadataScenario": "ingest-key-logging"
+  },
+  {
     "scenarioDirName": "trace-context-and-continuation",
     "label": "Trace continuation and inline scorers",
     "metadataScenario": "trace-context-and-continuation"
