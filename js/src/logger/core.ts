@@ -5437,13 +5437,12 @@ export function _internalExportParentSynchronously(
     return parent.toStr();
   }
 
-  const { usesIngestKey } = _internalGetGlobalState();
   if ("getParentInfo" in parent) {
     const parentInfo = parent.getParentInfo();
     if (!parentInfo) {
       return undefined;
     }
-    if (usesIngestKey) {
+    if (parent.state().usesIngestKey) {
       // See SpanImpl.export().
       return new SpanComponentsV4({
         object_type: SpanObjectTypeV3.PROJECT_LOGS,
@@ -5471,7 +5470,7 @@ export function _internalExportParentSynchronously(
     }).toStr();
   }
 
-  if (usesIngestKey) {
+  if ("loggingState" in parent && parent.loggingState.usesIngestKey) {
     return new SpanComponentsV4({
       object_type: SpanObjectTypeV3.PROJECT_LOGS,
       compute_object_metadata_args: INGEST_KEY_EXPORT_ARGS,

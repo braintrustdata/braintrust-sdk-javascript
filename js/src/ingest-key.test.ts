@@ -483,8 +483,7 @@ describe("propagation", () => {
   );
 
   test("parents exported synchronously keep the trace without a project", async () => {
-    const { fetch } = createFetch();
-    const logger = initLogger({ ingestKey: INGEST_KEY, fetch });
+    const { logger } = setup();
     const exportData = (parent: typeof logger | ReturnType<typeof startSpan>) =>
       SpanComponentsV4.fromStr(_internalExportParentSynchronously(parent)!)
         .data;
@@ -505,8 +504,6 @@ describe("propagation", () => {
     // The flush resolves the placeholder project of the span.
     await logger.flush();
     expect(exportData(span)).toEqual({ ...noProject, ...ids });
-    span.end();
-    await logger.flush();
   });
 
   test("links report that ingest keys can't generate them", async () => {
