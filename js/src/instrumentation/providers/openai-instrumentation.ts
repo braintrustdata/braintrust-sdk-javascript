@@ -850,7 +850,7 @@ export function aggregateChatCompletionChunks(
             );
           }
 
-          if (toolDelta.id !== undefined) {
+          if (toolDelta.id) {
             aggregatedToolCall.id = toolDelta.id;
           }
           if (toolDelta.type !== undefined) {

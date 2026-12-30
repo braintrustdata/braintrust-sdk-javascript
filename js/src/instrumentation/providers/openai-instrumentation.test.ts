@@ -860,7 +860,7 @@ describe("aggregateChatCompletionChunks", () => {
       ]);
     });
 
-    it("should aggregate tool calls by id", () => {
+    it("preserves the tool call ID when later chunks omit it or send an empty string", () => {
       const chunks = [
         {
           choices: [
@@ -903,6 +903,7 @@ describe("aggregateChatCompletionChunks", () => {
                 tool_calls: [
                   {
                     index: 0,
+                    id: "",
                     function: { arguments: 'NYC"}' },
                   },
                 ],
