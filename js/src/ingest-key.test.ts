@@ -20,6 +20,7 @@ import {
   extractTraceContextFromHeaders,
   type startSpan,
   traced,
+  updateSpan,
 } from "./logger/core";
 import { configureNode } from "./node/config";
 import { SpanComponentsV4, SpanObjectTypeV3 } from "../util";
@@ -481,6 +482,83 @@ describe("propagation", () => {
       expect(row).not.toHaveProperty("project_id");
     },
   );
+
+  test.each([
+    { projectId: "project-b", expected: "project-b" },
+    { projectName: "project-b", expected: "project-b" },
+    { expected: "Global" },
+  ])(
+    "receivers with an API key log to their own project: %j",
+    async ({ expected, ...options }) => {
+      const parentIds = {
+        row_id: "row",
+        span_id: "b7ad6b7169203331",
+        root_span_id: "0af7651916cd43dd8448eb211c80319c",
+      };
+      for (const compute_object_metadata_args of [
+        { project_name: null, project_id: null },
+        {},
+        undefined,
+      ]) {
+        const parent = new SpanComponentsV4({
+          object_type: SpanObjectTypeV3.PROJECT_LOGS,
+          compute_object_metadata_args,
+          ...parentIds,
+        } as ConstructorParameters<typeof SpanComponentsV4>[0]).toStr();
+        const { logger, requests, state, onFlushError } = setup(
+          { apiKey: "sk-normal", ingestKey: undefined, ...options },
+          // Creates projects whose ID equals their name.
+          ({ url, body }) =>
+            Response.json(
+              url.endsWith("/api/project/register")
+                ? {
+                    project: { id: body.project_name, name: body.project_name },
+                  }
+                : {},
+            ),
+        );
+
+        const child = _internalStartSpan({ state, parent });
+        const childExport = SpanComponentsV4.fromStr(await child.export());
+        child.end();
+        logger.startSpan({ parent } as object).end();
+        updateSpan({ state, exported: parent, output: "answer" });
+        await logger.flush();
+
+        expect(onFlushError).not.toHaveBeenCalled();
+        const rows = requests.flatMap((r) =>
+          r.url.endsWith("/logs3") ? r.body.rows : [],
+        );
+        expect(rows.map((r) => r.project_id)).toEqual(Array(3).fill(expected));
+        expect(rows.map((r) => r.root_span_id)).toEqual(
+          Array(3).fill(parentIds.root_span_id),
+        );
+        expect(rows.map((r) => r.span_parents)).toEqual([
+          [parentIds.span_id],
+          [parentIds.span_id],
+          undefined,
+        ]);
+        expect(childExport.data.compute_object_metadata_args).toEqual({
+          project_name: undefined,
+          project_id: undefined,
+          ...(options.projectName && { project_name: options.projectName }),
+          ...(options.projectId && { project_id: options.projectId }),
+        });
+      }
+    },
+  );
+
+  test("span permalinks don't use the project of another current logger", async () => {
+    const { logger, state } = setup(
+      { apiKey: "sk-normal", ingestKey: undefined, setCurrent: false },
+      () => Response.json({ project: { id: "global-id", name: "Global" } }),
+    );
+    initLogger({ state, projectId: "project-b" });
+
+    expect(await logger.startSpan().permalink()).toContain(
+      "object_id=global-id",
+    );
+  });
 
   test("parents exported synchronously keep the trace without a project", async () => {
     const { logger } = setup();

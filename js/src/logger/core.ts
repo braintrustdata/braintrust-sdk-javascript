@@ -2763,9 +2763,8 @@ export function updateSpan({
   updateSpanImpl({
     state: resolvedState,
     parentObjectType: components.data.object_type,
-    parentObjectId: new LazyValue(
-      spanComponentsToObjectIdLambda(resolvedState, components),
-    ),
+    parentObjectId: exportedParentObject(resolvedState, components)
+      .parentObjectId,
     id: components.data.row_id,
     root_span_id: components.data.root_span_id,
     span_id: components.data.span_id,
@@ -2790,9 +2789,8 @@ export function _internalResumeSpan({
   return new SpanImpl({
     state: resolvedState,
     parentObjectType: components.data.object_type,
-    parentObjectId: new LazyValue(
-      spanComponentsToObjectIdLambda(resolvedState, components),
-    ),
+    parentObjectId: exportedParentObject(resolvedState, components)
+      .parentObjectId,
     parentComputeObjectMetadataArgs: undefined,
     parentSpanIds: { parentSpanIds: [], rootSpanId: root_span_id },
     spanId: span_id,
@@ -2822,6 +2820,31 @@ export interface ParentSpanIds {
 export interface MultiParentSpanIds {
   parentSpanIds: string[];
   rootSpanId: string;
+}
+
+function exportedParentObject(
+  state: BraintrustState,
+  components: SpanComponentsV3,
+) {
+  const { object_type, object_id } = components.data;
+  const metadataArgs = components.data.compute_object_metadata_args;
+  // Exports of ingest key spans don't name a project. The trace and span IDs
+  // are enough to place their children, so log those to our own project.
+  if (
+    state.currentLogger &&
+    object_type === SpanObjectTypeV3.PROJECT_LOGS &&
+    !object_id &&
+    !metadataArgs?.project_id &&
+    !metadataArgs?.project_name
+  ) {
+    return state.currentLogger._getParentObject();
+  }
+  return {
+    parentObjectId: new LazyValue(
+      spanComponentsToObjectIdLambda(state, components),
+    ),
+    parentComputeObjectMetadataArgs: metadataArgs ?? undefined,
+  };
 }
 
 function spanComponentsToObjectIdLambda(
@@ -2860,10 +2883,10 @@ export async function spanComponentsToObjectId({
   components: SpanComponentsV3;
   state?: BraintrustState;
 }): Promise<string> {
-  return await spanComponentsToObjectIdLambda(
+  return await exportedParentObject(
     state ?? _internalGetGlobalState(),
     components,
-  )();
+  ).parentObjectId.get();
 }
 
 export const ERR_PERMALINK = "https://braintrust.dev/error-generating-link";
@@ -3412,6 +3435,17 @@ export class Logger implements Exportable {
    */
   public _getLinkBaseUrl(): string | null {
     return _getLinkBaseUrl(this.state, this.linkArgs);
+  }
+
+  /** @internal */
+  public _getParentObject(): {
+    parentObjectId: LazyValue<string>;
+    parentComputeObjectMetadataArgs: Record<string, any> | undefined;
+  } {
+    return {
+      parentObjectId: this.lazyId,
+      parentComputeObjectMetadataArgs: this.computeMetadataArgs,
+    };
   }
 
   /**
@@ -6371,11 +6405,7 @@ function startSpanImpl(
       ...spanArgs,
       state,
       parentObjectType: parentObject.data.object_type,
-      parentObjectId: new LazyValue(
-        spanComponentsToObjectIdLambda(state, parentObject),
-      ),
-      parentComputeObjectMetadataArgs:
-        parentObject.data.compute_object_metadata_args ?? undefined,
+      ...exportedParentObject(state, parentObject),
       parentSpanIds,
       propagatedEvent:
         args?.propagatedEvent ??
@@ -7481,6 +7511,9 @@ export class SpanImpl implements Span {
     if (this._state.usesIngestKey) {
       return getErrPermlink("links-not-supported-with-ingest-keys");
     }
+    // Unresolved exports may name no project. Then the link would use the
+    // current logger's project. `permalink()` reports errors.
+    await this.parentObjectId.get().catch(() => {});
     return await permalink(await this.export(), {
       state: this._state,
     });
