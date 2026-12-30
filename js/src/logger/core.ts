@@ -2835,7 +2835,8 @@ function exportedParentObject(
     object_type === SpanObjectTypeV3.PROJECT_LOGS &&
     !object_id &&
     !metadataArgs?.project_id &&
-    !metadataArgs?.project_name
+    !metadataArgs?.project_name &&
+    !metadataArgs?.project_group_name
   ) {
     return state.currentLogger._getParentObject();
   }

@@ -548,6 +548,28 @@ describe("propagation", () => {
     },
   );
 
+  test("receivers keep the project group of a parent without a project", async () => {
+    const { logger, requests, state } = setup(
+      { apiKey: "sk-normal", ingestKey: undefined, projectId: "project-b" },
+      () => Response.json({ project: { id: "group-project", name: "Global" } }),
+    );
+    // Log in first.
+    logger.log({ input: "question" });
+    await logger.flush();
+    const parent = new SpanComponentsV4({
+      object_type: SpanObjectTypeV3.PROJECT_LOGS,
+      compute_object_metadata_args: { project_group_name: "group-a" },
+    }).toStr();
+
+    _internalStartSpan({ state, parent }).end();
+    await logger.flush();
+
+    expect(
+      requests.find((r) => r.url.endsWith("/api/project/register"))?.body,
+    ).toMatchObject({ project_group_name: "group-a" });
+    expect(requests.at(-1)?.body.rows[0].project_id).toBe("group-project");
+  });
+
   test("span permalinks don't use the project of another current logger", async () => {
     const { logger, state } = setup(
       { apiKey: "sk-normal", ingestKey: undefined, setCurrent: false },
